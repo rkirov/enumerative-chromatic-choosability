@@ -17,3 +17,4 @@ import Outerplanar.MarkThreeFour
 import Outerplanar.ThirteenBlocks
 import Outerplanar.Sq15Runs
 import Outerplanar.FifteenBlocks
+import Outerplanar.Full

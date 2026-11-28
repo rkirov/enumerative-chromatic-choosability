@@ -9,9 +9,13 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # Six colourings matched on an edge
 
-The combinatorial core of the bound for 2-trees with three colours (a result of this
-repository's 2026-11 AI research collaboration; paper proof in the section "Fourth pass" of
-`ai_research_notes/OUTERPLANAR_K3_TRIANGLES_2026-11-10.md`).
+The combinatorial core of the bound for 2-trees with three colours. The six-family is due to
+Bradshaw, Masařík and Stacho, *Flexible list colorings in graphs with special degeneracy
+conditions*, J. Graph Theory 101(4) (2022) 717–745, Theorem 3.2, whose proof carries exactly this
+edge condition (their "admissible at every edge", Claim 3.3; arXiv:2006.15837). It was
+rediscovered independently in this repository's 2026-11 AI research collaboration; the paper
+proof formalized here (a monodromy-parity argument in place of their case analysis) is in the
+section "Fourth pass" of `ai_research_notes/OUTERPLANAR_K3_TRIANGLES_2026-11-10.md`.
 
 Six colourings, seen on an edge `uw` as two maps `p q : Fin 6 → ℕ`, are *matched*
 (`Matched (L u) (L w) p q`) when the two lists can be enumerated as `α, β : Fin 3 → ℕ` so that

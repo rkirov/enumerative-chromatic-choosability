@@ -817,8 +817,9 @@ record `ai_research_notes/OUTERPLANAR_PROOF_DRAFT_2026-11-09.md`, formalized in 
 neighbour, or an ear of at least `max m₀ 1` new vertices on an existing edge.  For `m₀ = 1` every
 block is an edge or an edge-retaining 2-sum of cycles; every outerplanar graph is such a graph.
 Mathlib has no planarity, so that inclusion is formal only for polygon dissections (the
-outerplanar graphs with a Hamiltonian cycle).  With three colours, triangles that do not all lie
-in one 2-tree seed remain open and are not claimed.
+outerplanar graphs with a Hamiltonian cycle).  With three colours and arbitrary triangles, every
+polygon dissection is `3`-ECC (`Outerplanar.Full.ecc_three_of_isDissection_full`; the four-state
+edge-automaton proof of agy, 2026-11-28 interactive session, formalized in `Outerplanar/Full/`).
 -/
 
 namespace Outerplanar
@@ -890,5 +891,10 @@ theorem ecc_of_isDissection {n k : ℕ} (hk : 4 ≤ k) (G : SimpleGraph (Fin n))
 theorem ecc_three_of_isDissection {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (h : IsDissection G) (htri : ∀ a b c : Fin n, G.Adj a b → G.Adj b c → ¬ G.Adj a c) :
     G.ECCAt 3 := sorry
+
+/-- **Every polygon dissection is `3`-ECC**, triangles included: `P(G, L) ≥ P(G, 3)` for every
+assignment `L` of 3-element lists. -/
+theorem Full.ecc_three_of_isDissection_full {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] (h : IsDissection G) : G.ECCAt 3 := sorry
 
 end Outerplanar
