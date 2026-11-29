@@ -8,3 +8,4 @@ import Outerplanar.SixEvenBuild
 import Outerplanar.Full
 import Outerplanar.FourBlocks
 import Outerplanar.Blocks
+import Outerplanar.CliqueAll
