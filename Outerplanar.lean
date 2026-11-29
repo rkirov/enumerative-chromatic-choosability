@@ -5,15 +5,4 @@ import Outerplanar.TransportFace
 import Outerplanar.TagBuilt
 import Outerplanar.NumTags
 import Outerplanar.SixEvenBuild
-import Outerplanar.LightTriangles
-import Outerplanar.SevenEven
-import Outerplanar.SevenVertex
-import Outerplanar.BallCrit
-import Outerplanar.SevenBlocks
-import Outerplanar.LongFaceGain
-import Outerplanar.SqMultiRuns
-import Outerplanar.SqHull17
-import Outerplanar.MarkThreeFour
-import Outerplanar.ThirteenBlocks
-import Outerplanar.Sq15Runs
-import Outerplanar.FifteenBlocks
+import Outerplanar.Full

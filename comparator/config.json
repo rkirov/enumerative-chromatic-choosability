@@ -94,7 +94,8 @@
     "Outerplanar.ecc_three_of_earBuilt",
     "Outerplanar.ecc_three_of_twoTree_seed",
     "Outerplanar.ecc_of_isDissection",
-    "Outerplanar.ecc_three_of_isDissection"
+    "Outerplanar.ecc_three_of_isDissection",
+    "Outerplanar.Full.ecc_three_of_isDissection_full"
   ],
   "permitted_axioms": [
     "propext",

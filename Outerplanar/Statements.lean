@@ -35,8 +35,10 @@ cycle (`Outerplanar/Dissection.lean`); for outerplanar graphs with cut vertices 
 
 "`k`-ECC" is the pointwise notion `SimpleGraph.ECCAt`; in the vocabulary of Kaul et al. and
 Allred–Mudrock these are the threshold statements `τ(G) ≤ 4`, resp. `τ(G) ≤ 3`. The case of
-three colours with triangles that do not all lie in one 2-tree seed (for instance a triangle
-closed by an ear below a longer face) is open.
+three colours with arbitrary triangles is settled later, in `Outerplanar/Full/`:
+`Outerplanar.Full.ecc_three_of_blocks_full` (every graph with a block decomposition into polygon
+dissections, i.e. every outerplanar graph, is `3`-ECC) and
+`Outerplanar.Full.ecc_three_of_isDissection_full` (every polygon dissection is `3`-ECC).
 
 ## Provenance
 
@@ -97,7 +99,9 @@ is handled by six proper list colourings that are matched on every edge, so that
 of every list is used by exactly two of them (`sixFam_of_twoTree`, `zgBound_twoTree`), after
 which the induction runs unchanged (`ZG_ge_from`). This contains `ecc_three_of_triangle_seed`.
 
-This is a result of this repository's 2026-11 AI research collaboration. With three colours,
+The six-family is Bradshaw–Masařík–Stacho, J. Graph Theory 101(4) (2022), Theorem 3.2
+(arXiv:2006.15837); the weighted bound and the induction around the seed are this repository's
+(2026-11 AI research collaboration). With three colours,
 triangles outside the seed (closed by a one-vertex ear on a later edge) remain open. -/
 theorem ecc_three_of_twoTree_seed {S₀ : Finset V} (h₀ : TwoTreeOn G S₀)
     (h : EarBuiltFrom G 2 S₀ univ) : G.ECCAt 3 :=

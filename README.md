@@ -108,7 +108,7 @@ at heights `≥ 7`.
 | `ListColoring/` | the formalization |
 | `Cacti/` | the cactus classification — beyond the paper, see below |
 | `Ladder/` | ladders are `k`-ECC for every `k ≥ 3` — beyond the paper, see below |
-| `Outerplanar/` | graphs built by pendant vertices and ears on edges — in particular outerplanar graphs with a Hamiltonian cycle — are `k`-ECC for every `k ≥ 4`, and 3-ECC when no ear closes a triangle (triangles are allowed in a 2-tree seed) — beyond the paper, see below |
+| `Outerplanar/` | **every outerplanar graph is 3-ECC** (`Outerplanar/Full/`); graphs built by pendant vertices and ears on edges are `k`-ECC for every `k ≥ 4`, and 3-ECC when no ear closes a triangle (triangles are allowed in a 2-tree seed) — beyond the paper, see below |
 | `Grid3/` | height-three grids are `k`-ECC for every `k ≥ 3` (`Grid3/Four/` is the `k = 4` case, `Grid3/Three/` the `k = 3` case) — beyond the paper, see below |
 | `GridGen/` | maximum-degree thresholds (`k ≥ ceil(5.67Δ)`; `Δ ≤ 3, 4` at `k ≥ 11, 16` by the degree-sensitive certificates); the column-lookback route, carried out at height four for `k ≥ 4` (`GridGen/Four/`) and height five for `k ≥ 5` (`GridGen/Five/`); and the gauge route, every rectangle at `k ≥ 7` (`GridGen/Gauge/`) |
 | `NonPersistence/` | Zhang–Dong's theorem, which refutes Kirov–Naimi §6 Question 2 |
@@ -409,8 +409,22 @@ same way from a triangle instead of from nothing, with ears of at least two vert
 (`Outerplanar.ecc_three_of_triangle_seed`). More generally the seed may be any 2-tree — an edge, then
 vertices joined to the two ends of an existing edge — so all triangles may lie in one triangulated
 region (`Outerplanar.ecc_three_of_twoTree_seed`; the seed carries six list colourings using every
-colour of every list twice). Three colours with triangles outside the seed, closed by an ear below a
-longer face, is **open**; no counterexample exists through ten vertices.
+colour of every list twice).
+
+**Every outerplanar graph is `3`-ECC**, triangles included: `P(G, L) ≥ P(G, 3)` for every assignment
+`L` of 3-element lists. Formally: every graph with a block decomposition into polygon dissections is
+`3`-ECC (`Outerplanar.Full.ecc_three_of_blocks_full`), and in particular every polygon dissection is
+(`Outerplanar.Full.ecc_three_of_isDissection_full`, claimed in the comparator). The proof (agy,
+2026-11-28 interactive session; source of record
+`ai_research_notes/OUTERPLANAR_FULL_3ECC_2026-11-28.md`, refereed in the R10–R15 rounds) carries a
+four-state invariant on the normalised pair profile of each edge — dominant, dominant with one
+exceptional cell, a "weak" state, and a lower bound on the product over every six-family of
+colourings (Bradshaw–Masařík–Stacho, J. Graph Theory 2022) — and shows it is closed under gluing a
+face of every length along an edge and under cut vertices. About 8,700 integer Gibbs certificates
+and exact finite checks, all evaluated by the kernel, close the triangles and squares
+(`Outerplanar/Full/SqData/`, `SqXData/`) and the short cases of long faces (`LongWData/`,
+`LongOneSData*`, `LongEvenData*`). Transfer-matrix bounds cover the rest of the long faces. The planar analogue fails: `K₂,₁₂` is
+planar and not `3`-ECC.
 
 The adjacency of the two attachment vertices is what separates this class from the series-parallel
 graphs, where `K₂,₁₂` already fails at three colours (`TwoDegenerate/`). The proof carries, for a
@@ -420,7 +434,7 @@ a bound on every fixed-point-free bijection between the two lists). Closure unde
 cycle reduces to a capacity lemma for partial covers of a cycle (`Outerplanar.cl_four_le`,
 `cl_three`), proved by induction on the number of colours: remove one cut thread and compare with
 the cover whose monodromy is a derangement. The lemma is false for three colours on the digon,
-which is exactly the triangle case left open. Source of record:
+which is why triangles need the separate argument of `Outerplanar/Full/`. Source of record:
 `ai_research_notes/OUTERPLANAR_PROOF_DRAFT_2026-11-09.md`. A result of the 2026-11 AI research
 collaboration, not of the paper; cacti (`Cacti/`) and ladders (`Ladder/`) are special cases, and
 Chi et al. (arXiv:2605.10861) classify theta graphs, which overlaps the case of two cycles sharing

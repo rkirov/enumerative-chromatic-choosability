@@ -59,17 +59,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [grid3-three, k2n, grid4, grid5, grid6, rest]
+        shard: [grid3-three, k2n, grid4, grid5, grid6, outerplanar, rest]
     steps:
       - uses: actions/checkout@v4
 
-      # Four shards replay kernel-decided certificates: grid3-three (about 80 min), grid4 (about
-      # 60), grid5 (about 30) and grid6 (about 20). The import closure of grid3-three's claim is
-      # Grid3/ and ListColoring/ (plus Mathlib); that of grid4, grid5 and grid6 is inside GridGen/
-      # and ListColoring/. Each is run only when its closure, the build configuration, or the
-      # comparator setup changed since the previous commit (push) or the base (pull request);
-      # manual and the weekly scheduled runs always run all of them. The other shards take
-      # minutes and always run.
+      # Five shards replay kernel-decided certificates: grid3-three (about 80 min), grid4 (about
+      # 60), grid5 (about 30), grid6 (about 20) and outerplanar (Outerplanar/Full/). The import
+      # closure of grid3-three's claim is Grid3/ and ListColoring/ (plus Mathlib); that of grid4,
+      # grid5 and grid6 is inside GridGen/ and ListColoring/; that of outerplanar is inside
+      # Outerplanar/, Cacti/ and ListColoring/. Each is run only when its closure, the build
+      # configuration, or the comparator setup changed since the previous commit (push) or the
+      # base (pull request); manual and the weekly scheduled runs always run all of them. The
+      # other shards take minutes and always run.
       - name: Decide whether this shard must run
         id: scope
         env:
@@ -84,6 +85,7 @@ jobs:
           case "$SHARD" in
             grid3-three)       own='Grid3/|Grid3\.lean$' ;;
             grid4|grid5|grid6) own='GridGen/|GridGen\.lean$' ;;
+            outerplanar)       own='Outerplanar/|Outerplanar\.lean$|Cacti/|Cacti\.lean$' ;;
             *)                 own='' ;;
           esac
           if [ -n "$own" ] && { [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; } \

@@ -25,8 +25,10 @@ geometric means, and a 2-tree has exactly six proper colourings from three colou
 
 With `ZG_ge_from` this allows any 2-tree — any number of triangles, as long as they form one
 triangulated region — in a graph built by pendant vertices and ears of at least two vertices on
-edges. This is a result of this repository's 2026-11 AI research collaboration; the paper proof
-is the section "Fourth pass" of `ai_research_notes/OUTERPLANAR_K3_TRIANGLES_2026-11-10.md`.
+edges. The six-family is Bradshaw–Masařík–Stacho, J. Graph Theory 101(4) (2022), Theorem 3.2
+(arXiv:2006.15837); the step from it to the weighted bound and its use as the seed of the
+induction are this repository's (2026-11 AI research collaboration; paper proof in the section
+"Fourth pass" of `ai_research_notes/OUTERPLANAR_K3_TRIANGLES_2026-11-10.md`).
 -/
 
 set_option linter.unusedSectionVars false
