@@ -50,6 +50,7 @@ SHARDS = {
     "outerplanar": [
         "Outerplanar.Full.ecc_three_of_isDissection_full",
         "Outerplanar.ecc_of_blocks_of_three_le",
+        "Outerplanar.ecc_of_not_K23",
     ],
 }
 ALL_SHARDS = list(SHARDS) + ["rest"]

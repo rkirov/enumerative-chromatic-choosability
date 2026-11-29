@@ -96,7 +96,8 @@
     "Outerplanar.ecc_of_isDissection",
     "Outerplanar.ecc_three_of_isDissection",
     "Outerplanar.Full.ecc_three_of_isDissection_full",
-    "Outerplanar.ecc_of_blocks_of_three_le"
+    "Outerplanar.ecc_of_blocks_of_three_le",
+    "Outerplanar.ecc_of_not_K23"
   ],
   "permitted_axioms": [
     "propext",
