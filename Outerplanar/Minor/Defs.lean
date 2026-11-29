@@ -34,7 +34,7 @@ variable {V : Type}
 /-- `H` is a minor of `G`: pairwise disjoint nonempty branch sets, each connected in `G` through
 its own vertices, with a `G`-edge between the branch sets of adjacent vertices of `H`. -/
 def IsMinor {W : Type} (H : SimpleGraph W) (G : SimpleGraph V) : Prop :=
-  ∃ B : W → Set V, (∀ w, (B w).Nonempty) ∧ (∀ w w', w ≠ w' → Disjoint (B w) (B w')) ∧
+  ∃ B : W → Set V, (∀ w, (B w).Nonempty) ∧ (∀ w w', w ≠ w' → ∀ x ∈ B w, x ∉ B w') ∧
     (∀ w, ∀ x ∈ B w, ∀ y ∈ B w, ∃ p : G.Walk x y, ∀ z ∈ p.support, z ∈ B w) ∧
     ∀ w w', H.Adj w w' → ∃ x ∈ B w, ∃ y ∈ B w', G.Adj x y
 
@@ -132,10 +132,10 @@ theorem theta_isMinor {H : SimpleGraph V} (h : Theta H) :
   · rintro (i | i)
     exacts [hLne i, hRne i]
   · rintro (i | i) (j | j) hne
-    · exact hLL i j (fun e => hne (e ▸ rfl))
-    · exact hLR i j
-    · exact (hLR j i).symm
-    · exact hRR i j (fun e => hne (e ▸ rfl))
+    · exact Set.disjoint_left.mp (hLL i j (fun e => hne (e ▸ rfl)))
+    · exact Set.disjoint_left.mp (hLR i j)
+    · exact Set.disjoint_left.mp (hLR j i).symm
+    · exact Set.disjoint_left.mp (hRR i j (fun e => hne (e ▸ rfl)))
   · rintro (i | i) x hx y hy
     exacts [(hL i).walk hx hy, (hR i).walk hx hy]
   · rintro (i | i) (j | j) hadj

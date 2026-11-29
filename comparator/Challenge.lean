@@ -950,3 +950,40 @@ theorem ecc_of_blocks_of_three_le {k : ℕ} (hk : 3 ≤ k) (D : BlockDecomp G ι
   sorry
 
 end Outerplanar
+
+/-! #### Graphs with no `K₂,₃` minor, at every `k ≥ 3`
+
+`IsMinor H G` (verbatim from `Outerplanar/Minor/Defs.lean`): pairwise disjoint nonempty branch
+sets in `G`, one for each vertex of `H`, each connected through its own vertices, with a `G`-edge
+between the branch sets of adjacent vertices of `H`. Outerplanar graphs are exactly the graphs
+with no `K₄` and no `K₂,₃` minor (Chartrand–Harary 1967), so the theorem below contains them.
+Proof: the existence lemma and block construction of `Outerplanar/Minor/` (Fable subagent,
+refereed by Claude, 2026-11-29), the clique lemma of `Outerplanar/CliqueLemma.lean`, and the
+outerplanar theorems above. The threshold `3` is best possible (two 4-cycles sharing a vertex).
+-/
+
+namespace Outerplanar
+
+open SimpleGraph
+
+variable {V : Type}
+
+/-- `H` is a minor of `G`: pairwise disjoint nonempty branch sets, each connected in `G` through
+its own vertices, with a `G`-edge between the branch sets of adjacent vertices of `H`. -/
+def IsMinor {W : Type} (H : SimpleGraph W) (G : SimpleGraph V) : Prop :=
+  ∃ B : W → Set V, (∀ w, (B w).Nonempty) ∧ (∀ w w', w ≠ w' → ∀ x ∈ B w, x ∉ B w') ∧
+    (∀ w, ∀ x ∈ B w, ∀ y ∈ B w, ∃ p : G.Walk x y, ∀ z ∈ p.support, z ∈ B w) ∧
+    ∀ w w', H.Adj w w' → ∃ x ∈ B w, ∃ y ∈ B w', G.Adj x y
+
+end Outerplanar
+
+namespace Outerplanar
+
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+/-- **Every graph with no `K₂,₃` minor is `k`-ECC for every `k ≥ 3`**: `P(G, L) ≥ P(G, k)` for
+every assignment `L` of `k`-element lists. In particular every outerplanar graph is. -/
+theorem ecc_of_not_K23 (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ} (hk : 3 ≤ k)
+    (h : ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin 3)) G) : G.ECCAt k := sorry
+
+end Outerplanar

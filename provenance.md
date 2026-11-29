@@ -309,6 +309,23 @@ published construction.
   block, and for light triangles. They are kept on the branch `outerplanar-partial-results`. The
   six-even-face theorem (`SixEvenBuild.lean`) stays, because `Full/` builds on it.
 
+* **Graphs with no `K₂,₃` minor are `k`-ECC for every `k ≥ 3` (`Outerplanar/Minor/`,
+  `Outerplanar/Clique*.lean`).** The theorem is `ecc_of_not_K23`, claimed in the comparator.
+  **New as far as we can determine.** It is a result of the 2026-11-29 session of the AI
+  research collaboration, with these parts:
+  - The clique lemma and its rooted form are by Claude (note
+    `ai_research_notes/K23_MINOR_FREE_EXPLORE_2026-11-29.md`). They use the relabelling-bijection
+    idea behind Egerváry-type rank-one dominance.
+  - The elementary existence proof (a minimum separation by a clique of size at most two, then
+    Theta certificates) is by a Fable subagent and was refereed by Claude
+    (`ai_research_notes/k23free/FABLE_EXISTENCE_IDEAS.md`).
+  - The formalization is by Claude subagents.
+
+  **Not ours:** the classical facts this matches. A 2-connected graph with no `K₂,₃` minor is
+  outerplanar or `K₄`, and outerplanar graphs are exactly the graphs with no `K₄` and no `K₂,₃`
+  minor (Chartrand–Harary 1967). Neither is used in the proof, which derives the block structure
+  it needs.
+
 * **The formalization itself.** As far as we can determine, list coloring and choosability had not
   been formalized in any proof assistant before this project.
 * **A Mathlib `TODO` discharged.** *A graph that is not 2-colourable contains an odd cycle* is listed
