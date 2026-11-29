@@ -402,8 +402,10 @@ earlier vertices — is `k`-ECC for every `k ≥ 4` (`Outerplanar.ecc_of_earBuil
 (`Outerplanar.ecc_three_of_earBuilt`). These are the graphs each of whose blocks is an edge or an
 edge-retaining 2-sum of cycles: all outerplanar graphs, 2-trees, books of cycles. Mathlib has no
 planarity, so the outerplanar case is formal for polygon dissections — the outerplanar graphs with a
-Hamiltonian cycle (`Outerplanar.ecc_of_isDissection`, `ecc_three_of_isDissection`) — and a remark
-for outerplanar graphs with cut vertices. In the vocabulary of the literature these are threshold
+Hamiltonian cycle (`Outerplanar.ecc_of_isDissection`, `ecc_three_of_isDissection`) — and, for
+`k ≥ 4`, for every graph given by a block decomposition into polygon dissections, cut vertices
+included (`Outerplanar.ecc_of_blocks_of_four_le`, via `earBuilt_of_blockDecomp` in
+`Outerplanar/FourBlocks.lean`). In the vocabulary of the literature these are threshold
 statements, `τ(G) ≤ 4` and `τ(G) ≤ 3`. At three colours one triangle is allowed: a graph built in the
 same way from a triangle instead of from nothing, with ears of at least two vertices, is `3`-ECC
 (`Outerplanar.ecc_three_of_triangle_seed`). More generally the seed may be any 2-tree — an edge, then
@@ -414,7 +416,11 @@ colour of every list twice).
 **Every outerplanar graph is `3`-ECC**, triangles included: `P(G, L) ≥ P(G, 3)` for every assignment
 `L` of 3-element lists. Formally: every graph with a block decomposition into polygon dissections is
 `3`-ECC (`Outerplanar.Full.ecc_three_of_blocks_full`), and in particular every polygon dissection is
-(`Outerplanar.Full.ecc_three_of_isDissection_full`, claimed in the comparator). The proof (agy,
+(`Outerplanar.Full.ecc_three_of_isDissection_full`, claimed in the comparator). Together with the
+`k ≥ 4` theorem: **every outerplanar graph is `k`-ECC for every `k ≥ 3`**, i.e. `τ(G) ≤ 3`
+(`Outerplanar.ecc_of_blocks_of_three_le`, for any block decomposition, cut vertices included;
+claimed in the comparator). The threshold is sharp: two 4-cycles sharing a vertex are not `2`-ECC
+(Kirov–Naimi, Theorem 2). The proof (agy,
 2026-11-28 interactive session; source of record
 `ai_research_notes/OUTERPLANAR_FULL_3ECC_2026-11-28.md`, refereed in the R10–R15 rounds) carries a
 four-state invariant on the normalised pair profile of each edge — dominant, dominant with one

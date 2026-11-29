@@ -898,3 +898,55 @@ theorem Full.ecc_three_of_isDissection_full {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (h : IsDissection G) : G.ECCAt 3 := sorry
 
 end Outerplanar
+
+/-! #### Outerplanar graphs with cut vertices, at every `k ≥ 3`
+
+A *block decomposition* (`BlockDecomp G ι`, verbatim from `Outerplanar/BlockModel.lean`): the
+blocks are polygon dissections or single edges, embedded injectively, carrying all edges of `G`,
+pairwise sharing at most one vertex, and arranged in a tree (deleting a block's edges disconnects
+its vertices). Every outerplanar graph has one (its blocks); Mathlib has no planarity, so that
+inclusion is not formalized. `k = 3` is the four-state automaton proof of `Outerplanar/Full/`;
+`k ≥ 4` is the ear construction (`Outerplanar/FourBlocks.lean`, Claude, 2026-11-29). The
+threshold `3` is best possible: two 4-cycles sharing a vertex are not 2-ECC (Kirov–Naimi,
+Theorem 2).
+-/
+
+namespace Outerplanar
+
+open Finset SimpleGraph
+
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+/-- The edges of a block, as unordered pairs of vertices of `G`. -/
+def blockEdgeSet {n : ℕ} (H : SimpleGraph (Fin n)) (ψ : Fin n → V) : Set (Sym2 V) :=
+  {e | ∃ a b, H.Adj a b ∧ s(ψ a, ψ b) = e}
+
+/-- **A decomposition of `G` into blocks that are polygon dissections** (or single edges),
+arranged in a tree. -/
+structure BlockDecomp (G : SimpleGraph V) (ι : Type) where
+  /-- The number of vertices of each block. -/
+  n : ι → ℕ
+  /-- Each block, as a graph on its polygon `0, 1, …, n i - 1`. -/
+  H : (i : ι) → SimpleGraph (Fin (n i))
+  /-- The vertices of each block in `G`. -/
+  ψ : (i : ι) → Fin (n i) → V
+  two_le : ∀ i, 2 ≤ n i
+  diss : ∀ i, IsDissection (H i)
+  inj : ∀ i, Function.Injective (ψ i)
+  /-- The edges of `G` are the edges of the blocks. -/
+  adj : ∀ x y, G.Adj x y ↔ ∃ i a b, (H i).Adj a b ∧ ψ i a = x ∧ ψ i b = y
+  /-- Two blocks share at most one vertex. -/
+  meet : ∀ i j, i ≠ j → ∀ a b a' b', ψ i a = ψ j a' → ψ i b = ψ j b' → a = b
+  /-- The blocks form a tree: without the edges of a block, its vertices are disconnected. -/
+  tree : ∀ i (y y' : Fin (n i)), y ≠ y' →
+    ¬ (G.deleteEdges (blockEdgeSet (H i) (ψ i))).Reachable (ψ i y) (ψ i y')
+
+variable {G : SimpleGraph V} [DecidableRel G.Adj] {ι : Type}
+
+/-- **Every outerplanar graph is `k`-ECC for every `k ≥ 3`**: every graph with a block
+decomposition into polygon dissections satisfies `P(G, L) ≥ P(G, k)` for every assignment `L` of
+`k`-element lists. -/
+theorem ecc_of_blocks_of_three_le {k : ℕ} (hk : 3 ≤ k) (D : BlockDecomp G ι) : G.ECCAt k :=
+  sorry
+
+end Outerplanar

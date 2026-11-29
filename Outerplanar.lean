@@ -6,3 +6,5 @@ import Outerplanar.TagBuilt
 import Outerplanar.NumTags
 import Outerplanar.SixEvenBuild
 import Outerplanar.Full
+import Outerplanar.FourBlocks
+import Outerplanar.Blocks
