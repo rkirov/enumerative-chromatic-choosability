@@ -9,8 +9,8 @@ import Outerplanar.TagBuiltV
 
 The induction of `Outerplanar/TagBuiltV.lean` with a fourth step: **reorienting an edge**, i.e.
 exchanging the demands carried by its two orientations. This is sound for class systems whose
-classes are invariant under transposing a profile (`ClassSys.Transposable`); all the classes of
-`Outerplanar/SevenEven.lean` are (`Outerplanar/SevenSwap.lean`).
+classes are invariant under transposing a profile (`ClassSys.Transposable`), such as the
+four-state automaton of `Outerplanar/Full/`.
 
 It is what the cut-vertex bookkeeping needs: a new block `B` at a cut vertex `x` starts with a
 pendant edge `xw`, whose demand is carried by `(x, w)`; after a reorientation it is carried by
