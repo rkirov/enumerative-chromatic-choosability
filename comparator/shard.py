@@ -14,7 +14,8 @@ isolate the kernel-decided certificates, whose replay dominates the running time
   k = 5 certificates in GridGen/Five/K5/,
   137,717 column types, and the dispatch modules);
 * grid6: the height-six grid theorem (the k = 6 certificates in GridGen/Six/BitData/ and ExData/);
-* outerplanar: full outerplanar 3-ECC (the Gibbs and exact certificates in Outerplanar/Full/);
+* outerplanar: full outerplanar 3-ECC and k-ECC for every k >= 3 with cut vertices (the Gibbs and
+  exact certificates in Outerplanar/Full/);
 * rest: every other claim, including any claim added to config.json later.
 
 config.json stays the single source of truth; `rest` is its complement, so the union of the
@@ -48,6 +49,7 @@ SHARDS = {
     ],
     "outerplanar": [
         "Outerplanar.Full.ecc_three_of_isDissection_full",
+        "Outerplanar.ecc_of_blocks_of_three_le",
     ],
 }
 ALL_SHARDS = list(SHARDS) + ["rest"]

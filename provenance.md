@@ -294,7 +294,9 @@ published construction.
 
 * **Every outerplanar graph is `3`-ECC (`Outerplanar/Full/`).** `P(G, L) ≥ P(G, 3)` for every
   3-list assignment, triangles included (`Outerplanar.Full.ecc_three_of_blocks_full`,
-  `ecc_three_of_isDissection_full`, comparator shard `outerplanar`). **New as far as we can
+  `ecc_three_of_isDissection_full`, comparator shard `outerplanar`). Combined with the `k ≥ 4`
+  ear construction: `ecc_of_blocks_of_three_le`, every graph with a block decomposition is
+  `k`-ECC for every `k ≥ 3` (also claimed). **New as far as we can
   determine.** The proof is agy's (2026-11-28 interactive session of the AI research
   collaboration): a four-state invariant on the normalised pair profile of each edge, closed
   under gluing faces and under cut vertices. The paper proof was refereed in rounds R10–R15

@@ -416,7 +416,11 @@ colour of every list twice).
 **Every outerplanar graph is `3`-ECC**, triangles included: `P(G, L) ≥ P(G, 3)` for every assignment
 `L` of 3-element lists. Formally: every graph with a block decomposition into polygon dissections is
 `3`-ECC (`Outerplanar.Full.ecc_three_of_blocks_full`), and in particular every polygon dissection is
-(`Outerplanar.Full.ecc_three_of_isDissection_full`, claimed in the comparator). The proof (agy,
+(`Outerplanar.Full.ecc_three_of_isDissection_full`, claimed in the comparator). Together with the
+`k ≥ 4` theorem: **every outerplanar graph is `k`-ECC for every `k ≥ 3`**, i.e. `τ(G) ≤ 3`
+(`Outerplanar.ecc_of_blocks_of_three_le`, for any block decomposition, cut vertices included;
+claimed in the comparator). The threshold is sharp: two 4-cycles sharing a vertex are not `2`-ECC
+(Kirov–Naimi, Theorem 2). The proof (agy,
 2026-11-28 interactive session; source of record
 `ai_research_notes/OUTERPLANAR_FULL_3ECC_2026-11-28.md`, refereed in the R10–R15 rounds) carries a
 four-state invariant on the normalised pair profile of each edge — dominant, dominant with one
