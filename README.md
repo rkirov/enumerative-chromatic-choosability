@@ -402,8 +402,10 @@ earlier vertices — is `k`-ECC for every `k ≥ 4` (`Outerplanar.ecc_of_earBuil
 (`Outerplanar.ecc_three_of_earBuilt`). These are the graphs each of whose blocks is an edge or an
 edge-retaining 2-sum of cycles: all outerplanar graphs, 2-trees, books of cycles. Mathlib has no
 planarity, so the outerplanar case is formal for polygon dissections — the outerplanar graphs with a
-Hamiltonian cycle (`Outerplanar.ecc_of_isDissection`, `ecc_three_of_isDissection`) — and a remark
-for outerplanar graphs with cut vertices. In the vocabulary of the literature these are threshold
+Hamiltonian cycle (`Outerplanar.ecc_of_isDissection`, `ecc_three_of_isDissection`) — and, for
+`k ≥ 4`, for every graph given by a block decomposition into polygon dissections, cut vertices
+included (`Outerplanar.ecc_of_blocks_of_four_le`, via `earBuilt_of_blockDecomp` in
+`Outerplanar/FourBlocks.lean`). In the vocabulary of the literature these are threshold
 statements, `τ(G) ≤ 4` and `τ(G) ≤ 3`. At three colours one triangle is allowed: a graph built in the
 same way from a triangle instead of from nothing, with ears of at least two vertices, is `3`-ECC
 (`Outerplanar.ecc_three_of_triangle_seed`). More generally the seed may be any 2-tree — an edge, then

@@ -269,7 +269,8 @@ published construction.
 * **Outerplanar graphs and ears on edges (`Outerplanar/`).** Graphs built by pendant vertices and
   ears on edges are `k`-ECC for `k ≥ 4`, and `3`-ECC when no ear closes a triangle
   (`ecc_of_earBuilt_of_four_le`, `ecc_three_of_earBuilt`; for polygon dissections
-  `ecc_of_isDissection`). **New as far as we can determine**, with one exception: maximal
+  `ecc_of_isDissection`; for `k ≥ 4` with cut vertices, given a block decomposition,
+  `ecc_of_blocks_of_four_le`, added 2026-11-29 by Claude: such graphs are ear-built). **New as far as we can determine**, with one exception: maximal
   outerplanar graphs are 2-trees, hence chordal, so they are ECC at every `n` by
   Kostochka–Sidorenko (the chordal row in §1); no other outerplanar result was found in the
   literature (2026-11). A result of the 2026-11 AI research collaboration, paper proof in
@@ -278,8 +279,9 @@ published construction.
   the twisted-cycle count reuses `Cacti/`. **Overlap:** Chi et al. (arXiv:2605.10861) classify
   theta graphs (two cycles sharing an edge is the smallest case here; only their abstract and
   main theorem were read); cacti and ladders are earlier special cases in this repository. The
-  inclusion of all outerplanar graphs in the class is formal only for those with a Hamiltonian
-  cycle. At three colours one triangle is allowed as the seed of the construction
+  inclusion of all outerplanar graphs in the class is formal for those with a Hamiltonian cycle
+  and for those given by a block decomposition (`earBuilt_of_blockDecomp`). Mathlib has no
+  planarity, so "outerplanar implies such a decomposition" is not formalized. At three colours one triangle is allowed as the seed of the construction
   (`ecc_three_of_triangle_seed`, same collaboration, 2026-11-10; the triangle's capacity bound is
   a short variant of the one-thread theorem and not taken from `Cacti/`), and more generally any
   2-tree (`ecc_three_of_twoTree_seed`, same collaboration, 2026-11-10). **Not ours:** the six
