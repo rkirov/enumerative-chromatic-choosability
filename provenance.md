@@ -269,8 +269,10 @@ published construction.
 * **Outerplanar graphs and ears on edges (`Outerplanar/`).** Graphs built by pendant vertices and
   ears on edges are `k`-ECC for `k ≥ 4`, and `3`-ECC when no ear closes a triangle
   (`ecc_of_earBuilt_of_four_le`, `ecc_three_of_earBuilt`; for polygon dissections
-  `ecc_of_isDissection`). **New as far as we can determine** (no outerplanar result was found in
-  the literature, 2026-11): a result of the 2026-11 AI research collaboration, paper proof in
+  `ecc_of_isDissection`). **New as far as we can determine**, with one exception: maximal
+  outerplanar graphs are 2-trees, hence chordal, so they are ECC at every `n` by
+  Kostochka–Sidorenko (the chordal row in §1); no other outerplanar result was found in the
+  literature (2026-11). A result of the 2026-11 AI research collaboration, paper proof in
   `ai_research_notes/OUTERPLANAR_PROOF_DRAFT_2026-11-09.md`, reviewed adversarially once before
   formalization. **Not ours:** Egerváry's theorem (1931), reproved in `Outerplanar/Egervary.lean`;
   the twisted-cycle count reuses `Cacti/`. **Overlap:** Chi et al. (arXiv:2605.10861) classify
@@ -280,9 +282,28 @@ published construction.
   cycle. At three colours one triangle is allowed as the seed of the construction
   (`ecc_three_of_triangle_seed`, same collaboration, 2026-11-10; the triangle's capacity bound is
   a short variant of the one-thread theorem and not taken from `Cacti/`), and more generally any
-  2-tree (`ecc_three_of_twoTree_seed`, same collaboration, 2026-11-10; the six-colouring argument
-  is new here, and a literature search found no prior result on 2-trees or outerplanar graphs for
-  the list colour function). Three colours with triangles outside the seed is open.
+  2-tree (`ecc_three_of_twoTree_seed`, same collaboration, 2026-11-10). **Not ours:** the six
+  colourings matched on every edge of a 2-tree are Bradshaw–Masařík–Stacho, *Flexible list
+  colorings in graphs with special degeneracy conditions*, J. Graph Theory 101(4) (2022) 717–745,
+  Theorem 3.2 (arXiv:2006.15837). They were rediscovered here and are formalized with a different
+  proof (a monodromy-parity argument, `Outerplanar/SixFamily.lean`). A 2-tree on its own is
+  chordal and already covered by Kostochka–Sidorenko. What is new is the bound when ears are glued
+  onto the seed.
+
+* **Every outerplanar graph is `3`-ECC (`Outerplanar/Full/`).** `P(G, L) ≥ P(G, 3)` for every
+  3-list assignment, triangles included (`Outerplanar.Full.ecc_three_of_blocks_full`,
+  `ecc_three_of_isDissection_full`, comparator shard `outerplanar`). **New as far as we can
+  determine.** The proof is agy's (2026-11-28 interactive session of the AI research
+  collaboration): a four-state invariant on the normalised pair profile of each edge, closed
+  under gluing faces and under cut vertices. The paper proof was refereed in rounds R10–R15
+  (`ai_research_notes/OUTERPLANAR_FULL_3ECC_2026-11-28.md` and the blueprint
+  `OUTERPLANAR_LONG_FACES_LEAN_BLUEPRINT_2026-11-28.md`), and the formalization is by Claude
+  subagents. **Not ours:** the six-families in the strongest state, which are
+  Bradshaw–Masařík–Stacho 2022 as above. The block-decomposition model (`BlockModel.lean`) comes
+  from an earlier round of the same collaboration. Some intermediate theorems were removed on
+  2026-11-29 because this result subsumes them: those for at most 7, 13 or 15 even faces per
+  block, and for light triangles. They are kept on the branch `outerplanar-partial-results`. The
+  six-even-face theorem (`SixEvenBuild.lean`) stays, because `Full/` builds on it.
 
 * **The formalization itself.** As far as we can determine, list coloring and choosability had not
   been formalized in any proof assistant before this project.
