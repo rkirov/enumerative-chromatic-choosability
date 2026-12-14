@@ -11,3 +11,4 @@ import Outerplanar.Blocks
 import Outerplanar.CliqueAll
 import Outerplanar.Minor.Induction
 import Outerplanar.Minor.BlockBuild
+import Outerplanar.Wecc.Main
