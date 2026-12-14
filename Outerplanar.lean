@@ -12,3 +12,4 @@ import Outerplanar.CliqueAll
 import Outerplanar.Minor.Induction
 import Outerplanar.Minor.BlockBuild
 import Outerplanar.Wecc.Main
+import Outerplanar.Wecc.ThetaMain
