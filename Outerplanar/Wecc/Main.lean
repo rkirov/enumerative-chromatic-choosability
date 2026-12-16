@@ -10,8 +10,8 @@ import Outerplanar.Wecc.K2n
 
 `EarBlockBuilt G 1 k univ` builds `G` from pendant vertices, ears on edges, hanging cliques, and
 hanging blocks that are weighted `k`-ECC (`Outerplanar/Wecc/Hanging.lean`). Copies of `K₂,ₙ`
-qualify when `((k - 1) / (k - 2))ⁿ ≤ 5` and `k ≥ 4` (`Outerplanar/Wecc/K2n.lean`); in particular
-copies of `K₂,₃` for every `k ≥ 4`, in any labelling (any vertex may be the root).
+qualify when `((k - 1) / (k - 2))ⁿ ≤ 81 / 16` and `k ≥ 4` (`Outerplanar/Wecc/K2n.lean`); in particular
+copies of `K₂,₃` and `K₂,₄` for every `k ≥ 4`, in any labelling (any vertex may be the root).
 
 Since an ear on an edge of a block, repeated, glues an outerplanar piece onto that edge, this
 covers Theorem 5 of the note: three `xy`-outerplanar strips glued at non-adjacent `x`, `y`, in
@@ -44,5 +44,9 @@ theorem wecc_of_iso_K2n {n k : ℕ} (e : H ≃g K2n n) (hk : 4 ≤ k)
 /-- **A copy of `K₂,₃` is a weighted `k`-ECC block for every `k ≥ 4`.** -/
 theorem wecc_of_iso_K23 {k : ℕ} (e : H ≃g K2n 3) (hk : 4 ≤ k) : WECC H k :=
   (wecc_K23 hk).iso e.symm
+
+/-- A copy of K₂,₄ can hang at any vertex for k ≥ 4. -/
+theorem wecc_of_iso_K24 {k : ℕ} (e : H ≃g K2n 4) (hk : 4 ≤ k) : WECC H k :=
+  (wecc_K24 hk).iso e.symm
 
 end Outerplanar

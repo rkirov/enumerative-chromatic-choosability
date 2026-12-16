@@ -19,7 +19,8 @@ Real-analytic and bookkeeping lemmas used by `Outerplanar/Wecc/StripOne.lean`:
 ## Provenance
 
 Paper proof: `ai_research_notes/k24free/FABLE_TWO_ROOT_IDEAS.md`, §5 (Lemma 2, Theorems 5a and
-5b), refereed in `ai_research_notes/k24free/REFEREE_TWO_ROOT.md`.
+5b), refereed in `ai_research_notes/k24free/REFEREE_TWO_ROOT.md`. The extension to
+81 / 16 is from `ai_research_notes/k24free/pr4/WeightedK24.lean`.
 -/
 
 namespace Outerplanar.Wecc
@@ -59,40 +60,52 @@ theorem amgm_log {F : Finset ℕ} (hF : F.Nonempty) {v : ℕ → ℝ} (hv : ∀ 
   rw [mul_add, h2] at h3
   linarith
 
-/-- The polynomial behind the small-pair estimate: `((1-a)(1-b))² ≤ 1 - a - b` when
-`a + b ≤ 9/10`. -/
+/-- Retain a factor of `1 - u/12` in the quartic bound for small exposed mass. -/
+theorem small_pair_slack {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 9 / 10) :
+    (1 - u / 2) ^ 4 ≤ (1 - u) * (1 - u / 12) := by
+  have h1 := sub_nonneg.mpr hu'
+  have h2 : 0 ≤ 11 / 12 - 17 / 12 * u + 1 / 2 * u ^ 2 - 1 / 16 * u ^ 3 := by
+    nlinarith [sq_nonneg (9 / 10 - u), mul_nonneg (sq_nonneg (9 / 10 - u)) h1]
+  nlinarith [mul_nonneg hu h2]
+
+/-- The original small-pair polynomial follows by dropping the extra factor. -/
 theorem small_pair_poly {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b ≤ 9 / 10) :
     ((1 - a) * (1 - b)) ^ 2 ≤ 1 - a - b := by
-  set h := (a + b) / 2 with hh
-  have hh0 : 0 ≤ h := by rw [hh]; linarith
-  have hd : 0 ≤ 9 / 20 - h := by rw [hh]; linarith
-  have hg : 0 ≤ 2 - 6 * h + 4 * h ^ 2 - h ^ 3 := by
-    nlinarith [mul_nonneg hd hd, mul_nonneg (mul_nonneg hd hd) hd]
-  have h4 : (1 - h) ^ 4 ≤ 1 - 2 * h := by nlinarith [mul_nonneg hh0 hg]
-  have hX0 : 0 ≤ (1 - a) * (1 - b) := mul_nonneg (by linarith) (by linarith)
-  have hX1 : (1 - a) * (1 - b) ≤ (1 - h) ^ 2 := by
-    rw [hh]; nlinarith [sq_nonneg (a - b)]
-  have h5 : ((1 - a) * (1 - b)) ^ 2 ≤ ((1 - h) ^ 2) ^ 2 := pow_le_pow_left₀ hX0 hX1 2
-  have h6 : 1 - 2 * h = 1 - a - b := by rw [hh]; ring
-  calc ((1 - a) * (1 - b)) ^ 2 ≤ ((1 - h) ^ 2) ^ 2 := h5
-    _ = (1 - h) ^ 4 := by ring
-    _ ≤ 1 - 2 * h := h4
-    _ = 1 - a - b := h6
+  have h := small_pair_slack (add_nonneg ha hb) hab
+  have hp : (1 - a) * (1 - b) ≤ (1 - (a + b) / 2) ^ 2 := by
+    nlinarith [sq_nonneg (a - b)]
+  have hx : 0 ≤ (1 - a) * (1 - b) := mul_nonneg (by linarith) (by linarith)
+  nlinarith [pow_le_pow_left₀ hx hp 2, mul_nonneg (show 0 ≤ 1 - (a + b) by linarith)
+    (add_nonneg ha hb)]
 
-/-- **Exposed pair of small mass** (Theorem 5b, `u ≤ 9/10`). -/
+/-- At `R = 81 / 16` the logarithmic interaction has coefficient `R - 2 = 49 / 16`. -/
 theorem strip_small_pair {a b k : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b ≤ 9 / 10)
     (hk : 4 ≤ k) :
-    0 ≤ 3 * (Real.log (1 - a - b) - Real.log (1 - a) - Real.log (1 - b))
+    0 ≤ (49 / 16) * (Real.log (1 - a - b) - Real.log (1 - a) - Real.log (1 - b))
       - (k - 1) * (Real.log (1 - a) + Real.log (1 - b)) := by
-  have hla : Real.log (1 - a) ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
-  have hlb : Real.log (1 - b) ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
-  have hpos : 0 < (1 - a) * (1 - b) := mul_pos (by linarith) (by linarith)
-  have key := Real.log_le_log (pow_pos hpos 2) (small_pair_poly ha hb hab)
-  rw [Real.log_pow, Real.log_mul (by linarith) (by linarith)] at key
-  push_cast at key
-  have h := mul_nonneg (by linarith : (0 : ℝ) ≤ k - 4)
-    (by linarith : (0 : ℝ) ≤ -(Real.log (1 - a) + Real.log (1 - b)))
-  nlinarith
+  set u := a + b with hu
+  have h0 : 0 ≤ u := by linarith
+  have poly : (1 - u / 2) ^ 4 ≤ (1 - a - b) * (1 - u / 12) := by
+    rw [show 1 - a - b = 1 - u by linarith]
+    exact small_pair_slack h0 hab
+  have hp : 0 < 1 - u / 2 := by linarith
+  have hd : 0 < 1 - u / 12 := by linarith
+  have h := Real.log_le_log (pow_pos hp 4) poly
+  rw [Real.log_pow, Real.log_mul (by linarith) hd.ne'] at h
+  push_cast at h
+  have happ := Real.log_le_log (mul_pos (show 0 < 1 - a by linarith)
+    (show 0 < 1 - b by linarith)) (show (1 - a) * (1 - b) ≤ (1 - u / 2) ^ 2 by
+      rw [hu]; nlinarith [sq_nonneg (a - b)])
+  rw [Real.log_mul (by linarith) (by linarith), Real.log_pow] at happ
+  push_cast at happ
+  have hc := Real.log_le_sub_one_of_pos hd
+  have ht := Real.log_le_sub_one_of_pos (inv_pos.mpr hp)
+  rw [Real.log_inv] at ht
+  have hi : (1 - u / 2)⁻¹ ≤ 1 + u := by rw [inv_le_iff_one_le_mul₀ hp]; nlinarith
+  have hs := mul_nonneg (sub_nonneg.mpr hk)
+    (neg_nonneg.mpr (Real.log_nonpos hp.le (by linarith)))
+  have hs' := mul_le_mul_of_nonneg_left happ (show 0 ≤ k - 1 by linarith)
+  linarith
 
 /-- `3^n ≥ (n+1)²` for `n ≥ 2`. -/
 theorem three_pow_ge (n : ℕ) (hn : 2 ≤ n) : (n + 1) ^ 2 ≤ 3 ^ n := by
@@ -124,9 +137,9 @@ for the pair. Here `L` has `n + 2` colours. -/
 theorem strip_large_pair {L : Finset ℕ} {n : ℕ} (hn : 2 ≤ n) (hL : L.card = n + 2)
     {t : ℕ → ℝ} (htpos : ∀ e ∈ L, 0 < t e) (hsum : ∑ e ∈ L, t e = 1)
     {p q : ℕ} (hp : p ∈ L) (hq : q ∈ L) (hpq : p ≠ q) (hu : 9 / 10 < t p + t q) :
-    0 ≤ 5 * (∑ e ∈ L, Real.log (1 - t e) - ((n : ℝ) + 2) * Real.log ((n : ℝ) + 1)
+    0 ≤ (81 / 16) * (∑ e ∈ L, Real.log (1 - t e) - ((n : ℝ) + 2) * Real.log ((n : ℝ) + 1)
           - ∑ e ∈ L, Real.log (t e))
-      + (3 * (Real.log (1 - t p - t q) - Real.log (1 - t p) - Real.log (1 - t q))
+      + ((49 / 16) * (Real.log (1 - t p - t q) - Real.log (1 - t p) - Real.log (1 - t q))
           - ((n : ℝ) + 1) * (Real.log (1 - t p) + Real.log (1 - t q))) := by
   have hq' : q ∈ L.erase p := mem_erase.2 ⟨hpq.symm, hq⟩
   set rest := (L.erase p).erase q with hrest
@@ -166,17 +179,24 @@ theorem strip_large_pair {L : Finset ℕ} {n : ℕ} (hn : 2 ≤ n) (hL : L.card 
     exact Real.log_le_log hvpos (by norm_num; linarith)
   -- numbers
   have hnum := large_pair_num n hn
-  have h410 : 3 * Real.log 10 ≤ 5 * Real.log 4 := by
-    have := Real.log_le_log (by norm_num) (by norm_num : (10 : ℝ) ^ 3 ≤ 4 ^ 5)
-    rw [Real.log_pow, Real.log_pow] at this
+  -- Retain one copy of the pair term to cover the stronger numerical bound.
+  have hpair : Real.log (1 - t p) + Real.log (1 - t q) ≤ -Real.log 2 := by
+    rw [← Real.log_mul (by linarith) (by linarith), ← Real.log_inv]
+    apply Real.log_le_log (mul_pos (by linarith) (by linarith))
+    norm_num
+    nlinarith
+  have h410 : (49 / 16) * Real.log 10 ≤ (81 / 16) * Real.log 4 + Real.log 2 := by
+    have := Real.log_le_log (by norm_num) (by norm_num : (10 : ℝ) ^ 49 ≤ 4 ^ 81 * 2 ^ 16)
+    rw [Real.log_pow, Real.log_mul (by norm_num) (by norm_num), Real.log_pow,
+      Real.log_pow] at this
     push_cast at this
     linarith
   have h910 : Real.log (9 / 10) = Real.log 9 - Real.log 10 := Real.log_div (by norm_num) (by norm_num)
   rw [h910] at hl_rest
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hA := mul_nonneg (by linarith : (0 : ℝ) ≤ (n : ℝ) - 1)
+  have hA := mul_nonneg (by linarith : (0 : ℝ) ≤ (n : ℝ) - 2)
     (by linarith : (0 : ℝ) ≤ -(Real.log (1 - t p) + Real.log (1 - t q)))
-  have hB := mul_le_mul_of_nonneg_left hlv (by linarith : (0 : ℝ) ≤ 5 * (n : ℝ) - 3)
+  have hB := mul_le_mul_of_nonneg_left hlv (by linarith : (0 : ℝ) ≤ (81 / 16) * (n : ℝ) - (49 / 16))
   rw [hsplit (fun e => Real.log (1 - t e)), hsplit (fun e => Real.log (t e)), hv]
   linarith
 

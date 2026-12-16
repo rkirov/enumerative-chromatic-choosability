@@ -12,5 +12,6 @@ import Outerplanar.CliqueAll
 import Outerplanar.Minor.Induction
 import Outerplanar.Minor.BlockBuild
 import Outerplanar.Wecc.Main
+import Outerplanar.Wecc.StripBoundary
 import Outerplanar.Wecc.ThetaMain
 import Outerplanar.Wecc.CaseTwo

@@ -19,13 +19,13 @@ pairs `(c, τ c)` and `λ_A` elsewhere has all row and column sums `1 / k`. The 
   `λ_D Σ_c log W(c, τ c) + λ_A Σ_{d ≠ τ c} log W(c, d)
      ≥ k λ_D log (k - 1) + k (k - 1) λ_A log (k - 2) + log (gmean L ω)`.
 
-* `si_one` — `SI_τ(R)` holds for a one-vertex strip when `k ≥ 3` and `R ≤ 2`, or `k ≥ 4` and
-  `R ≤ 5`.
+* `si_one_extended` — `SI_τ(R)` holds for a one-vertex strip when `k ≥ 3` and `R ≤ 2`, or `k ≥ 4` and
+  `R ≤ 81 / 16`.
 * `si_one_core` — the same for weights normalised to sum `1`, multiplied through by
   `k (R + k - 1)`. Proof: write `log (1 - t_c - t_d) = ℓ_c + ℓ_d + κ_cd` with `ℓ, κ ≤ 0`
   supported on `L`; compare with the constant instance `S = T = L` (two AM–GMs), losing only
-  the exposed pairs `(p, τ p)`, which cost nothing for `R ≤ 2`; for `2 < R ≤ 5` interpolate
-  between `R = 2` and `R = 5`, where pairs of mass `≤ 9/10` are paid by a polynomial
+  the exposed pairs `(p, τ p)`, which cost nothing for `R ≤ 2`; for `2 < R ≤ 81 / 16` interpolate
+  between `R = 2` and `R = 81 / 16`, where pairs of mass `≤ 9/10` are paid by a polynomial
   inequality and the (at most one) heavier pair by the slack of the first AM–GM.
 
 ## Provenance
@@ -92,11 +92,11 @@ theorem oneW_pos {L : Finset ℕ} (hL : 3 ≤ L.card) {t : ℕ → ℝ} (htpos :
 
 /-- The final linear combination. -/
 theorem si_one_combine {R k L1 L2 G Λ K₀ SS ST A B D YY : ℝ}
-    (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ k ∧ R ≤ 5)) (hR : 0 ≤ R)
+    (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ k ∧ R ≤ 81 / 16)) (hR : 0 ≤ R)
     (hYY : K₀ - D - D ≤ YY) (hSS : Λ ≤ SS + B) (hST : Λ ≤ ST + A)
     (hAM1 : k * L1 + G ≤ Λ) (hAM2 : k * (k - 1) * L2 + (k - 1) * G ≤ 2 * (k - 1) * Λ + K₀)
     (hA : A ≤ 0) (hB : B ≤ 0) (hD : D ≤ 0)
-    (hHard : 4 ≤ k → 0 ≤ 5 * (Λ - k * L1 - G) + (3 * D - (k - 1) * (A + B))) :
+    (hHard : 4 ≤ k → 0 ≤ (81 / 16) * (Λ - k * L1 - G) + ((49 / 16) * D - (k - 1) * (A + B))) :
     R * k * L1 + k * (k - 1) * L2 + (R + k - 1) * G
       ≤ R * (SS + B + D) + ((k - 1) * SS + (k - 1) * ST + YY) := by
   have hk3 : 3 ≤ k := by rcases hkR with h | h <;> linarith
@@ -108,19 +108,19 @@ theorem si_one_combine {R k L1 L2 G Λ K₀ SS ST A B D YY : ℝ}
     have h2 : 0 ≤ (R - 2) * D := mul_nonneg_of_nonpos_of_nonpos (by linarith) hD
     have h3 : 0 ≤ (k - 1) * (-(A + B)) := mul_nonneg (by linarith) (by linarith)
     linarith
-  · have hk4 : 4 ≤ k ∧ R ≤ 5 := by
+  · have hk4 : 4 ≤ k ∧ R ≤ 81 / 16 := by
       rcases hkR with h | h
       · exact absurd h.2 hR2
       · exact h
-    have h1 : 0 ≤ (5 - R) * (2 * (Λ - k * L1 - G) - (k - 1) * (A + B)) :=
+    have h1 : 0 ≤ (81 / 16 - R) * (2 * (Λ - k * L1 - G) - (k - 1) * (A + B)) :=
       mul_nonneg (by linarith) (by nlinarith)
-    have h2 : 0 ≤ (R - 2) * (5 * (Λ - k * L1 - G) + (3 * D - (k - 1) * (A + B))) :=
+    have h2 : 0 ≤ (R - 2) * ((81 / 16) * (Λ - k * L1 - G) + ((49 / 16) * D - (k - 1) * (A + B))) :=
       mul_nonneg (by linarith) (hHard hk4.1)
     linarith
 
 /-- **The strip inequality for a one-vertex strip**, for normalised weights `t`
 (`Σ_L t = 1`, `t = 0` off `L`), multiplied through by `k (R + k - 1)`. -/
-theorem si_one_core {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ k ∧ R ≤ 5)) (hR : 0 ≤ R)
+theorem si_one_core {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ k ∧ R ≤ 81 / 16)) (hR : 0 ≤ R)
     {S T L : Finset ℕ} (hT : T.card = k) (hL : L.card = k)
     (τ : ℕ → ℕ) (hτ : Set.BijOn τ S T) (hτI : ∀ c ∈ S, c ∈ T → τ c = c)
     {t : ℕ → ℝ} (ht0 : ∀ e, e ∉ L → t e = 0) (htpos : ∀ e ∈ L, 0 < t e)
@@ -248,9 +248,9 @@ theorem si_one_core {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ 
     · simp [h, hκd]
     · simp [h]
   -- the exposed pairs (Theorem 5b)
-  have hHard : (4 : ℝ) ≤ k → 0 ≤ 5 * (∑ e ∈ L, ℓ e - k * Real.log ((k : ℝ) - 1)
+  have hHard : (4 : ℝ) ≤ k → 0 ≤ (81 / 16) * (∑ e ∈ L, ℓ e - k * Real.log ((k : ℝ) - 1)
         - ∑ e ∈ L, Real.log (t e))
-      + (3 * ∑ c ∈ S, κ c (τ c) - ((k : ℝ) - 1)
+      + ((49 / 16) * ∑ c ∈ S, κ c (τ c) - ((k : ℝ) - 1)
           * (∑ c ∈ S with τ c ≠ c, ℓ c + ∑ c ∈ S with τ c ≠ c, ℓ (τ c))) := by
     intro hk4
     have hk4' : 4 ≤ k := by exact_mod_cast hk4
@@ -270,26 +270,26 @@ theorem si_one_core {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ 
         exact hτ.injOn (hPS a ha).1 (hPS b hb).1 hab
       rw [Finset.sum_add_distrib, himg, ← Finset.sum_union hdisj, ← hsum]
       exact sum_le_sum_of_nonneg_supp ht ht0
-    have hβ : ∀ c ∈ P, 3 * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c))
-        = 3 * (Real.log (1 - t c - t (τ c)) - Real.log (1 - t c) - Real.log (1 - t (τ c)))
+    have hβ : ∀ c ∈ P, (49 / 16) * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c))
+        = (49 / 16) * (Real.log (1 - t c - t (τ c)) - Real.log (1 - t c) - Real.log (1 - t (τ c)))
           - ((k : ℝ) - 1) * (Real.log (1 - t c) + Real.log (1 - t (τ c))) := by
       intro c hc
       rw [hκ, ite_eq_right (Ne.symm (hPS c hc).2), hℓ, hℓ]
     have hsmall : ∀ c ∈ P, t c + t (τ c) ≤ 9 / 10 →
-        0 ≤ 3 * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c)) := by
+        0 ≤ (49 / 16) * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c)) := by
       intro c hc h
       rw [hβ c hc]
       exact strip_small_pair (ht c) (ht (τ c)) h hk4
-    have hsplit : 3 * ∑ c ∈ S, κ c (τ c) - ((k : ℝ) - 1)
+    have hsplit : (49 / 16) * ∑ c ∈ S, κ c (τ c) - ((k : ℝ) - 1)
           * (∑ c ∈ P, ℓ c + ∑ c ∈ P, ℓ (τ c))
-        = ∑ c ∈ P, (3 * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c))) := by
+        = ∑ c ∈ P, ((49 / 16) * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c))) := by
       rw [hDP, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
         Finset.sum_add_distrib]
     rw [hsplit]
     by_cases hbig : ∃ c ∈ P, 9 / 10 < t c + t (τ c)
     · obtain ⟨c₀, hc₀, hbig⟩ := hbig
       rw [← Finset.add_sum_erase _ _ hc₀]
-      have hrest : 0 ≤ ∑ c ∈ P.erase c₀, (3 * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c))) := by
+      have hrest : 0 ≤ ∑ c ∈ P.erase c₀, ((49 / 16) * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c))) := by
         apply Finset.sum_nonneg
         intro c hc
         apply hsmall c (mem_of_mem_erase hc)
@@ -298,8 +298,8 @@ theorem si_one_core {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ 
             (fun i _ => add_nonneg (ht i) (ht (τ i))) hc
         have h2 := Finset.add_sum_erase P (fun x => t x + t (τ x)) hc₀
         linarith
-      have hc0 : 0 ≤ 5 * (∑ e ∈ L, ℓ e - k * Real.log ((k : ℝ) - 1) - ∑ e ∈ L, Real.log (t e))
-          + (3 * κ c₀ (τ c₀) - ((k : ℝ) - 1) * (ℓ c₀ + ℓ (τ c₀))) := by
+      have hc0 : 0 ≤ (81 / 16) * (∑ e ∈ L, ℓ e - k * Real.log ((k : ℝ) - 1) - ∑ e ∈ L, Real.log (t e))
+          + ((49 / 16) * κ c₀ (τ c₀) - ((k : ℝ) - 1) * (ℓ c₀ + ℓ (τ c₀))) := by
         by_cases hin : c₀ ∈ L ∧ τ c₀ ∈ L
         · have hlarge := strip_large_pair (n := k - 2) (by omega) (by omega) htpos hsum hin.1
             hin.2 (Ne.symm (hPS c₀ hc₀).2) hbig
@@ -316,10 +316,10 @@ theorem si_one_core {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ 
           linarith
       linarith
     · push Not at hbig
-      have : 0 ≤ ∑ c ∈ P, (3 * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c))) :=
+      have : 0 ≤ ∑ c ∈ P, ((49 / 16) * κ c (τ c) - ((k : ℝ) - 1) * (ℓ c + ℓ (τ c))) :=
         Finset.sum_nonneg fun c hc => hsmall c hc (hbig c hc)
       linarith
-  have hkR' : ((3 : ℝ) ≤ k ∧ R ≤ 2) ∨ ((4 : ℝ) ≤ k ∧ R ≤ 5) := by
+  have hkR' : ((3 : ℝ) ≤ k ∧ R ≤ 2) ∨ ((4 : ℝ) ≤ k ∧ R ≤ 81 / 16) := by
     rcases hkR with h | h
     · exact Or.inl ⟨by exact_mod_cast h.1, h.2⟩
     · exact Or.inr ⟨by exact_mod_cast h.1, h.2⟩
@@ -329,7 +329,7 @@ theorem si_one_core {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ 
     (Finset.sum_nonpos fun c _ => hκ0 c (τ c)) hHard
 
 /-- **The strip inequality for a one-vertex strip.** -/
-theorem si_one {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ k ∧ R ≤ 5)) (hR : 0 ≤ R)
+theorem si_one_extended {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ k ∧ R ≤ 81 / 16)) (hR : 0 ≤ R)
     {S T L : Finset ℕ} (hS : S.card = k) (hT : T.card = k) (hL : L.card = k)
     (τ : ℕ → ℕ) (hτ : Set.BijOn τ S T) (hτI : ∀ c ∈ S, c ∈ T → τ c = c)
     {ω : ℕ → ℝ} (hω : ∀ e ∈ L, 0 < ω e) :
@@ -398,5 +398,17 @@ theorem si_one {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ k ∧
   have e4 : lam * (R + k - 1) * ∑ e ∈ L, Real.log (t e)
       = (k : ℝ)⁻¹ * ∑ e ∈ L, Real.log (t e) := by rw [e2]
   linarith
+
+/-- The original one-vertex bound, used by the theta proof. -/
+theorem si_one {k : ℕ} {R : ℝ} (hkR : (3 ≤ k ∧ R ≤ 2) ∨ (4 ≤ k ∧ R ≤ 5)) (hR : 0 ≤ R)
+    {S T L : Finset ℕ} (hS : S.card = k) (hT : T.card = k) (hL : L.card = k)
+    (τ : ℕ → ℕ) (hτ : Set.BijOn τ S T) (hτI : ∀ c ∈ S, c ∈ T → τ c = c)
+    {ω : ℕ → ℝ} (hω : ∀ e ∈ L, 0 < ω e) :
+    (k : ℝ) * (R * (1 / (k * (R + k - 1)))) * Real.log ((k : ℝ) - 1)
+        + (k : ℝ) * ((k : ℝ) - 1) * (1 / (k * (R + k - 1))) * Real.log ((k : ℝ) - 2)
+        + Real.log (gmean L ω)
+      ≤ (R * (1 / (k * (R + k - 1)))) * ∑ c ∈ S, Real.log (oneW L ω c (τ c))
+        + (1 / (k * (R + k - 1))) * ∑ c ∈ S, ∑ d ∈ T with d ≠ τ c, Real.log (oneW L ω c d) :=
+  si_one_extended (hkR.imp_right fun h => ⟨h.1, by linarith [h.2]⟩) hR hS hT hL τ hτ hτI hω
 
 end Outerplanar.Wecc

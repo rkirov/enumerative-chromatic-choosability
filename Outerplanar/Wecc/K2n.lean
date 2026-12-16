@@ -13,10 +13,10 @@ import Outerplanar.CliqueLemma
 `Σ_{c, d} ωx c ωy d ∏_i oneW (L zᵢ) (ω zᵢ) c d` (`wZ_K2n`), so the two-root criterion
 (`Outerplanar/Wecc/TwoRoot.lean`) applies with `D = k - 1`, `A = k - 2` and
 `R = ((k - 1) / (k - 2))ⁿ`; the strip inequality for one-vertex strips
-(`Outerplanar/Wecc/StripOne.lean`) holds for `R ≤ 2` (`k ≥ 3`) and for `R ≤ 5` (`k ≥ 4`).
+(`Outerplanar/Wecc/StripOne.lean`) holds for `R ≤ 2` (`k ≥ 3`) and for `R ≤ 81 / 16` (`k ≥ 4`).
 
-* `wecc_K2n` — `K₂,ₙ` is weighted `k`-ECC when `k ≥ 3` and `Rⁿ ≤ 2`, or `k ≥ 4` and `Rⁿ ≤ 5`;
-* `wecc_K23` — `K₂,₃` is weighted `k`-ECC for every `k ≥ 4`.
+* `wecc_K2n_extended` — `K₂,ₙ` is weighted `k`-ECC when `k ≥ 3` and `R ≤ 2`, or `k ≥ 4` and `R ≤ 81 / 16`;
+* `wecc_K23`, `wecc_K24` — each of `K₂,₃` and `K₂,₄` is weighted `k`-ECC for every `k ≥ 4`.
 
 ## Provenance
 
@@ -24,7 +24,7 @@ import Outerplanar.CliqueLemma
 `ai_research_notes/k24free/REFEREE_TWO_ROOT.md` (2026-11 AI research collaboration on this
 repository).
 
-Formalized by Claude.
+Formalized by Claude. Endpoint extension and weighted K₂,₄ by Codex (December 2026).
 -/
 
 set_option linter.unusedSectionVars false
@@ -196,10 +196,10 @@ theorem oneW_pos_of_card {k : ℕ} (hk : 3 ≤ k) {L : Finset ℕ} (hL : L.card 
   omega
 
 /-- **`K₂,ₙ` is weighted `k`-ECC** when `k ≥ 3` and `((k - 1) / (k - 2))ⁿ ≤ 2`, or `k ≥ 4` and
-`((k - 1) / (k - 2))ⁿ ≤ 5`. -/
-theorem wecc_K2n {k : ℕ}
+`((k - 1) / (k - 2))ⁿ ≤ 81 / 16`. -/
+theorem wecc_K2n_extended {k : ℕ}
     (hkR : (3 ≤ k ∧ (((k : ℝ) - 1) / ((k : ℝ) - 2)) ^ n ≤ 2) ∨
-      (4 ≤ k ∧ (((k : ℝ) - 1) / ((k : ℝ) - 2)) ^ n ≤ 5)) :
+      (4 ≤ k ∧ (((k : ℝ) - 1) / ((k : ℝ) - 2)) ^ n ≤ 81 / 16)) :
     WECC (K2n n) k := by
   have hk : 3 ≤ k := by rcases hkR with h | h <;> omega
   have hk3 : (3 : ℝ) ≤ k := by exact_mod_cast hk
@@ -216,7 +216,7 @@ theorem wecc_K2n {k : ℕ}
         rw [Finset.prod_const, Finset.prod_const, card_univ, Fintype.card_fin, div_pow]
       rw [hR]
       unfold SI lamA
-      exact si_one (by rcases hkR with h | h; exacts [Or.inl h, Or.inr h])
+      exact si_one_extended (by rcases hkR with h | h; exacts [Or.inl h, Or.inr h])
         (pow_nonneg (div_nonneg (by linarith) (by linarith)) _) (hL _) (hL _) (hL _) τ hτ hfix
         (hω _))
     (ω (.inl 0)) (ω (.inl 1)) (hω _) (hω _)
@@ -230,6 +230,13 @@ theorem wecc_K2n {k : ℕ}
           ∏ i, gmean (L (.inr i)) (ω (.inr i)) := by ring
     _ ≤ _ := key
 
+/-- The original bound for a collection of one-vertex strips. -/
+theorem wecc_K2n {k : ℕ}
+    (hkR : (3 ≤ k ∧ (((k : ℝ) - 1) / ((k : ℝ) - 2)) ^ n ≤ 2) ∨
+      (4 ≤ k ∧ (((k : ℝ) - 1) / ((k : ℝ) - 2)) ^ n ≤ 5)) :
+    WECC (K2n n) k :=
+  wecc_K2n_extended (hkR.imp_right fun h => ⟨h.1, by linarith [h.2]⟩)
+
 /-- **`K₂,₃` is weighted `k`-ECC for every `k ≥ 4`.** -/
 theorem wecc_K23 {k : ℕ} (hk : 4 ≤ k) : WECC (K2n 3) k := by
   refine wecc_K2n (Or.inr ⟨hk, ?_⟩)
@@ -240,5 +247,16 @@ theorem wecc_K23 {k : ℕ} (hk : 4 ≤ k) : WECC (K2n 3) k := by
   have h0 : 0 ≤ ((k : ℝ) - 1) / ((k : ℝ) - 2) := div_nonneg (by linarith) (by linarith)
   calc (((k : ℝ) - 1) / ((k : ℝ) - 2)) ^ 3 ≤ (3 / 2) ^ 3 := pow_le_pow_left₀ h0 h1 3
     _ ≤ 5 := by norm_num
+
+/-- **`K₂,₄` is weighted `k`-ECC for every `k ≥ 4`.** -/
+theorem wecc_K24 {k : ℕ} (hk : 4 ≤ k) : WECC (K2n 4) k := by
+  refine wecc_K2n_extended (Or.inr ⟨hk, ?_⟩)
+  have hk4 : (4 : ℝ) ≤ k := by exact_mod_cast hk
+  have h1 : ((k : ℝ) - 1) / ((k : ℝ) - 2) ≤ 3 / 2 := by
+    rw [div_le_div_iff₀ (by linarith) (by norm_num)]
+    linarith
+  have h0 : 0 ≤ ((k : ℝ) - 1) / ((k : ℝ) - 2) := div_nonneg (by linarith) (by linarith)
+  calc (((k : ℝ) - 1) / ((k : ℝ) - 2)) ^ 4 ≤ (3 / 2) ^ 4 := pow_le_pow_left₀ h0 h1 4
+    _ ≤ 81 / 16 := by norm_num
 
 end Outerplanar.Wecc
