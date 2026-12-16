@@ -15,6 +15,10 @@ Two independent developments share this library.
    (Height three is proved directly in `Grid3/`.)
    See `ai_research_notes/GRID_REVIEW_2026-09-02.md` §5.6.
 
+At height seven and six colours, [Seven/](Seven/README.md) proves a conditional
+reduction to width-independent column counts. The integer transfer bounds and
+averaging are checked in Lean. Constructing `GridGen.Seven.ColumnCounts` is still open.
+
 A third, `Gauge/`, proves every rectangular grid ECC at `k ≥ 7` (see
 [`Gauge/README.md`](Gauge/README.md)). The rest of this file is about the polymer route.
 
