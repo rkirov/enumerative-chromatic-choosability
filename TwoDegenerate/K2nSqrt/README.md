@@ -1,22 +1,32 @@
 # A two-endpoint proof for K₂,ₙ and a one-step extension of counterexamples
 
-**Lean status, 16 December 2026.** [Monotonicity.lean](Monotonicity.lean) proves
-the first implication below and the existence of a first failing width in
-(2(k−1)², 4(k−1)²] for k ≥ 6. [Endpoints.lean](Endpoints.lean) proves the
-two-endpoint inequality. [Step.lean](Step.lean) uses the existing mixed-class
-AM–GM estimate instead of counting misses in §2. [Periodic.lean](Periodic.lean)
-evaluates the four types at 4(k−1)² and extends by copies of the first hub.
-The sharper window in §§3–4 remains a paper argument.
+## Checked results
+
+[Monotonicity.lean](Monotonicity.lean) proves the following statements in Lean.
+
+* At every list size, ECC for K₂,ₙ₊₁ implies ECC for K₂,ₙ.
+* Starting at k ≥ 2, increasing the list size and decreasing the width preserve ECC.
+* For k ≥ 6 put m = k − 1 and C = 4 log(2)m². ECC holds for n ≤ C−7 and
+  fails for n ≥ C+7. The **first failing integer** is strictly between C−7
+  and C+8, with the extra unit due to rounding. It also lies in (2m², 4m²].
+
+Consequently the leading constant in τ(K₂,ₙ) is 1/√(4 log 2). This asymptotic
+statement follows by inverting the inequalities. Lean checks the finite
+inequalities and monotonicity directly.
 
 The argument uses the class estimates already
 proved in [Classes.lean](Classes.lean). The push into the hub union, the one-private
 case and the four-type witness come from [Kaul et al., Lemmas 5, 6 and 11](https://arxiv.org/pdf/2207.04831).
-Their Conjecture 8 asks for the first implication below. No priority claim is intended.
+Their Conjecture 8 asks for the first implication above. No priority claim is intended.
 
-* For each positive integer k, ECC at k for K₂,ₙ₊₁ implies ECC at k for K₂,ₙ.
-* For k ≥ 6, put m = k − 1, ρ = 1 − 1/m, q = 1 − 1/m², δ = −log q and
-  N = 4 log(2)/δ. Then n ≤ N implies ECC at k, and n ≥ N + 2 implies failure.
-  At most two integers are left to test. This gives τ(K₂,ₙ) ∼ √(n/(4 log 2))
+## Sharper target on paper
+
+The following two-integer window is still a paper argument. Sections 1–2
+explain the method, with the implementation differences in §5.
+
+For k ≥ 6, put m = k − 1, ρ = 1 − 1/m, q = 1 − 1/m², δ = −log q and
+N = 4 log(2)/δ. Then n ≤ N implies ECC at k, and n ≥ N + 2 implies failure.
+At most two integers are left to test. This gives τ(K₂,ₙ) ∼ √(n/(4 log 2))
   since N = 4 log(2)(k−1)² − 2 log 2 + O(k⁻²) increases with k.
 
 The main simplification is to hold the common-colour omission parameter fixed
@@ -146,19 +156,35 @@ $$
 The left side decreases for m ≥ 5 and starts at 1200 exp(−29/4) < 1
 (use exp(1) > 27/10 and exp(1/4) ≥ 5/4). Hence D+M+H < k and O ≤ kmz.
 
-## 5. Formalization map
+## 5. How the checked window works
 
-1. `interpolate` proves the concavity lemma in the free variables z,w, then `two_endpoints` and `comparison` specialize it using
-   `pow_eq_exp`, `lowerG_le_sum` and `termPQ`. They reuse the case split in
-   `colConst_le_sum`. No change to the existing checked analytic proof is needed.
-2. `mixed_large` bounds M alone by 2kmz under strict failure. `rectangle`
-   proves the required decrease by summing over its discounted rectangle. For monotonicity alone the only witness evaluation needed
-   is n = 4m². At this width H ≤ 4/e and M ≤ 4(m−1)exp(−2m), so H+M < 2.
-   Then apply §2 repeatedly to this overlapping witness.
-3. Open work. Add §3 and the four residues of §4 for the sharp window.
-4. For the monotonicity statement at k = 3,4,5 use [the exact Lean ranges](../K2n/Main.lean).
-   At k = 2, n ≤ 3 follows from forests, the four-cycle and K₂,₃.
-   At n ≥ 4 give the hubs disjoint pairs and forbid each of the four hub
-   choices by a right list consisting of that pair, extending arbitrarily.
-   At k = 1 the comparison is immediate (zero ordinary colourings for n ≥ 1,
-   equality at n = 0).
+1. In [Endpoints.lean](Endpoints.lean), `interpolate` proves concavity with w
+   free. The two endpoints cover n ≤ 2m², extended to 4m² for disjoint hubs.
+   The proof uses `lowerG_le_sum` and `termPQ` from [Classes.lean](Classes.lean).
+2. In [Step.lean](Step.lean), `mixed_large` shows that when n ≥ 2m² and the
+   normalized lower bound is strictly below the target, the mixed term alone
+   is at least 2kmz. Indeed the diagonal term forces rw ≤ s+1/8, leaving a
+   gain of at least exp(k−3) ≥ k over z in the mixed exponential.
+   Thus `rectangle` can discount just the larger mixed rectangle in §2.
+   To reach C−7, `near_target` applies (1) with
+   log a ≥ a−1−(a−1)². The loss (a−1)² is at most 1/(m²−1)
+   and nδ/4 ≤ log 2−1/(m²−1). Hence D+H ≥ k and the mixed
+   term covers the entire remaining target.
+3. In [Periodic.lean](Periodic.lean), take b = ⌊n/4⌋. If n ≥ C+7 then
+   b ≥ m² log 2 + 1. At width 4b the normalized count is at most
+
+   $$m-1+((m-1)^2+4(m-1))e^{-2b/m}+4e^{-b/m^2}.$$
+
+   The second term is strictly less than 2/(1+m²) and the last is at
+   most 2m²/(1+m²) by `batch_decay`. The total is below k. Appending
+   copies of A cannot increase the normalized count, so the same strict
+   comparison holds at n. This extension is independent of the monotonicity theorem.
+4. [Monotonicity.lean](Monotonicity.lean) combines the estimates with the
+   [exact ranges at three, four and five](../K2n/Main.lean). For k = 2,
+   appending A suffices at positive widths since the target is constant.
+   For persistence in k the large-k windows are disjoint and ordered.
+   A disjoint two-list witness at width four handles the step from two to three.
+
+To reach the sharper paper window, formalize the omission factors in §3 for
+s = 2 and compute the four residues in §4 before estimating the mixed contribution.
+The current proof deliberately rounds down to a full batch of four.

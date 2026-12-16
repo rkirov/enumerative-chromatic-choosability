@@ -55,6 +55,45 @@ private lemma mixed_large {r w : ℝ} (hk : 6 ≤ k) (hr : 1 ≤ r)
   apply mul_le_mul_of_nonneg_right _ (exp_pos _).le
   nlinarith only [mul_le_mul hmul he hk0.le (mul_nonneg hr0.le hs0.le)]
 
+private lemma near_target {r w : ℝ} (hk : 6 ≤ k) (hr : 1 ≤ r)
+    (hs : 2 ≤ (k:ℝ)-r) (hw : 0 ≤ w)
+    (hn : (n:ℝ)+7 ≤ 4*log 2*((k:ℝ)-1)^2) :
+    target k (n*ell k) (n*del k) ≤ lowerG k r (n*ell k) (n*del k) (del k/ell k) w := by
+  have h : (6:ℝ) ≤ k := by exact_mod_cast hk
+  have hk3 : 3 ≤ k := by omega
+  have hk0 : (0:ℝ) < k := by linarith
+  have hk2 : (0:ℝ) < k-2 := by linarith
+  have ha := (rate_bounds hk).1
+  have ha0 := div_nonneg (del_nonneg hk3) (ell_pos hk3).le
+  by_cases hsmall : (n:ℝ) ≤ 2*((k:ℝ)-1)^2
+  · exact two_endpoints hk (Nat.cast_nonneg _) (.inr hr) hs hw
+      (by rw [ite_eq_right (by linarith : r ≠ 0)]; exact hsmall)
+  have hd : del k/ell k ≤ 1/((k:ℝ)-2) := by
+    rw [div_le_iff₀ (ell_pos hk3)]
+    refine (del_le hk3).trans (le_trans ?_ (mul_le_mul_of_nonneg_left (ell_ge hk3)
+      (by positivity : 0 ≤ 1/((k:ℝ)-2))))
+    exact le_of_eq (by field_simp)
+  have he : (1+3*(del k/ell k)/4-1)^2 ≤ 1/((k:ℝ)*(k-2)) := by
+    refine (pow_le_pow_left₀ (by linarith : 0 ≤ 1+3*(del k/ell k)/4-1)
+      (by linarith : 1+3*(del k/ell k)/4-1 ≤ 3*(1/((k:ℝ)-2))/4) 2).trans ?_
+    field_simp
+    linarith
+  have hy : (n:ℝ)*del k/4 + 1/((k:ℝ)*(k-2)) ≤ log 2 := by
+    refine le_trans (add_le_add_left (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (del_le hk3) (Nat.cast_nonneg n)) (by norm_num : (0:ℝ) ≤ 4)) _) ?_
+    field_simp
+    linarith [log_two_lt_d9]
+  have hp := private_bound (r := r) (w := w) (y := n*del k/4) hs (by linarith)
+    (by linarith : 1 ≤ 1+3*(del k/ell k)/4) (by linarith) (le_refl (0:ℝ)) (by linarith)
+  by_contra! hf
+  have hm := mixed_large hk hr hs hw (le_of_not_ge hsmall) hf
+  have ho := mul_nonneg (mul_nonneg (show 0 ≤ r by linarith) (sub_nonneg.mpr hr))
+    (exp_pos (-(n*ell k)-n*del k+(2+del k/ell k)*w)).le
+  have ht : 0 ≤ (k:ℝ)*(k-1)*exp (-(n*ell k)-n*del k) :=
+    mul_nonneg (mul_nonneg hk0.le (by linarith)) (exp_pos _).le
+  unfold target lowerG at hf
+  linarith only [hp,hm,ho,hf,ht]
+
 /-- The real comparison used to bridge ECC and fibre products. -/
 noncomputable def ordinary (k n : ℕ) : ℝ :=
   (k:ℝ)*(k-1)^n + k*((k:ℝ)-1)*(k-2)^n
@@ -167,9 +206,7 @@ private lemma overlap_step (hk : 6 ≤ k) (hA : A.card = k) (hB : B.card = k)
     have : ((A ∩ B).card:ℝ)+1+1 ≤ k := by exact_mod_cast hrk
     linarith
   have hr1 : (1 : ℝ) ≤ (A ∩ B).card := by exact_mod_cast hr
-  have hs1 : (1 : ℝ) ≤ k - (A ∩ B).card := by
-    have : ((A ∩ B).card : ℝ) + 1 ≤ k := by exact_mod_cast hrk.le
-    linarith
+  have hs1 : (1 : ℝ) ≤ k - (A ∩ B).card := by linarith
   have hPc : ((A \ B).card : ℝ) = k - (A ∩ B).card := by
     have := card_sdiff_add_card_inter A B
     rw [hA] at this
@@ -205,7 +242,7 @@ private lemma overlap_step (hk : 6 ≤ k) (hA : A.card = k) (hB : B.card = k)
 /-- Either the width is small or we have the comparison one step later.
 The disjoint case needs only the width bound. -/
 theorem comparison (hk : 6 ≤ k) (hlim : (n:ℝ) ≤ 4*((k:ℝ)-1)^2)
-    (hstep : (n:ℝ) ≤ 2*((k:ℝ)-1)^2 ∨
+    (hstep : ((n:ℝ) ≤ 2*((k:ℝ)-1)^2 ∨ (n:ℝ)+7 ≤ 4*log 2*((k:ℝ)-1)^2) ∨
       (completeBipartiteGraph (Fin 2) (Fin (n+1))).ECCAt k) :
     (completeBipartiteGraph (Fin 2) (Fin n)).ECCAt k := by
   have hk3 : 3 ≤ k := by omega
@@ -252,20 +289,28 @@ theorem comparison (hk : 6 ≤ k) (hlim : (n:ℝ) ≤ 4*((k:ℝ)-1)^2)
           exact hPQ
   rcases Nat.lt_or_ge ((A ∩ B).card + 1) k with h2 | h2
   · -- `1 ≤ r ≤ k - 2`.
+    have hr : (1:ℝ) ≤ (A ∩ B).card := by exact_mod_cast h1
+    have hs : 2 ≤ (k:ℝ)-(A ∩ B).card := by
+      have : ((A ∩ B).card:ℝ)+1+1 ≤ k := by exact_mod_cast h2
+      linarith
+    let w := ell k * (n * (A ∩ B).card - ∑ w, ((A ∩ B ∩ T w).card : ℝ)) / (A ∩ B).card
+    have hw : 0 ≤ w := by
+      apply div_nonneg _ (Nat.cast_nonneg _)
+      apply mul_nonneg (ell_pos hk3).le
+      have : ∑ w, ((A ∩ B ∩ T w).card : ℝ) ≤ ∑ _w : Fin n, ((A ∩ B).card : ℝ) :=
+        sum_le_sum fun w _ => by exact_mod_cast card_le_card inter_subset_left
+      rw [sum_const_fin] at this
+      linarith
     by_cases hn : (n:ℝ) ≤ 2*((k:ℝ)-1)^2
-    case neg =>
+    · have hle := two_endpoints (n := n) hk (Nat.cast_nonneg n) (.inr hr) hs hw
+        (by rw [ite_eq_right (by linarith : ((A ∩ B).card:ℝ) ≠ 0)]; exact hn)
+      exact (mul_le_mul_of_nonneg_left hle hpow0).trans
+        (lowerG_le_sum hk3 hA hB hTsub hT h1 h2.le)
+    rcases hstep with hnear|he
+    case inr =>
       rw [pow_mul_target hk3]
-      exact overlap_step hk hA hB hTsub hT h1 h2 (hstep.resolve_left hn) (le_of_not_ge hn)
-    have hle := two_endpoints (r := (A ∩ B).card) (n := n) hk (Nat.cast_nonneg n)
-      (.inr (by exact_mod_cast h1))
-      (by have : ((A ∩ B).card : ℝ) + 1 + 1 ≤ k := by exact_mod_cast h2
-          linarith)
-      (w := ell k * (n * (A ∩ B).card - ∑ w, ((A ∩ B ∩ T w).card : ℝ)) / (A ∩ B).card) (by
-        apply div_nonneg _ (Nat.cast_nonneg _)
-        apply mul_nonneg (ell_pos hk3).le
-        have : ∑ w, ((A ∩ B ∩ T w).card : ℝ) ≤ ∑ _w : Fin n, ((A ∩ B).card : ℝ) :=
-          sum_le_sum fun w _ => by exact_mod_cast card_le_card inter_subset_left
-        rw [sum_const_fin] at this; linarith) (by simp [show (A ∩ B).card ≠ 0 by omega, hn])
+      exact overlap_step hk hA hB hTsub hT h1 h2 he (le_of_not_ge hn)
+    have hle := near_target hk hr hs hw (hnear.resolve_left hn)
     exact (mul_le_mul_of_nonneg_left hle hpow0).trans
       (lowerG_le_sum hk3 hA hB hTsub hT h1 h2.le)
   rcases Nat.lt_or_ge (A ∩ B).card k with h3 | h3
@@ -290,6 +335,14 @@ theorem completeBipartite_two_eccAt_twice_sq (hk : 6 ≤ k) (hn : n ≤ 2*(k-1)^
   have h : (n:ℝ) ≤ 2*((k:ℝ)-1)^2 := by
     have h' : (n:ℝ) ≤ 2*((k-1:ℕ):ℝ)^2 := by exact_mod_cast hn
     rwa [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one] at h'
-  exact comparison hk (by linarith [sq_nonneg ((k:ℝ)-1)]) (.inl h)
+  exact comparison hk (by linarith [sq_nonneg ((k:ℝ)-1)]) (.inl (.inl h))
+
+/-- A constant additive error on the positive side of the transition,
+from the two-endpoint proof and mixed-class estimate developed here. -/
+theorem eccAt_near (hk : 6 ≤ k) (hn : (n:ℝ)+7 ≤ 4*log 2*((k:ℝ)-1)^2) :
+    (completeBipartiteGraph (Fin 2) (Fin n)).ECCAt k := by
+  refine comparison hk ?_ (.inl (.inr hn))
+  nlinarith [mul_le_mul_of_nonneg_right (show log 2 ≤ 1 by linarith [log_two_lt_d9])
+    (sq_nonneg ((k:ℝ)-1))]
 
 end SimpleGraph.TwoDegenerate.K2nSqrt

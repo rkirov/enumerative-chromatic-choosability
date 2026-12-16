@@ -105,9 +105,10 @@ lemma tail_bound {k x : ℝ} (hk : 6 ≤ k) (hx : 5/3*(k-1) ≤ x) :
   rw [exp_neg, ← div_eq_mul_inv, div_le_iff₀ (exp_pos _)]
   nlinarith only [h₁,h₂,h₃,mul_nonneg h (show 0 ≤ k-6 by linarith)]
 
-lemma private_bound {s r a y w : ℝ} (hs : 2 ≤ s) (hr : 0 ≤ r)
-    (ha : 1 ≤ a) (ha' : a ≤ 1+3/16) (hy : y ≤ 25/48) :
-    r+s+1/8 ≤ r * exp w + s^2*exp (-y-r/s*a*w) := by
+lemma private_bound {s r a y w z : ℝ} (hs : 2 ≤ s) (hr : 0 ≤ r)
+    (ha : 1 ≤ a) (ha' : a ≤ 1+3/16) (hz0 : 0 ≤ z)
+    (hy : z ≤ log 2 - y - (a-1)^2) :
+    r+s+z ≤ r * exp w + s^2*exp (-y-r/s*a*w) := by
   have hs0 : 0 < s := by linarith
   have ha0 : 0 < a := by linarith
   have hlog : a-1-(a-1)^2 ≤ log a := by
@@ -117,18 +118,19 @@ lemma private_bound {s r a y w : ℝ} (hs : 2 ≤ s) (hr : 0 ≤ r)
     rw [sub_mul, inv_mul_cancel₀ ha0.ne'] at h'
     apply le_of_mul_le_mul_right _ ha0
     nlinarith only [h', mul_nonneg (sq_nonneg (a-1)) (sub_nonneg.mpr ha)]
-  have hls := (log_two_gt_d9.le.trans (log_le_log (by norm_num) hs))
-  have bound : a + 1/8 ≤ 1 + log a + log s - y := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr ha')]
+  have hls := log_le_log (by norm_num) hs
+  have bound : a + z ≤ 1 + log a + log s - y := by
+    linarith
   have h := linear_add_exp_ge ha0 hs0 (show 0 < s^2*exp (-y) by positivity) (r/s*w)
   rw [show a*(s^2*exp (-y))/s = a*s*exp (-y) by field_simp,
     log_mul (by positivity) (by positivity), log_mul ha0.ne' hs0.ne', log_exp,
     show s*(r/s*w) = r*w by field_simp,
     mul_assoc (s^2), ← exp_add, show -y + -(a*(r/s*w)) = -y-r/s*a*w by ring] at h
   have he := mul_le_mul_of_nonneg_left (add_one_le_exp w) hr
-  have hz : s+1/8 ≤ s/a*(1+(log a+log s + -y)) := by
+  have hz : s+z ≤ s/a*(1+(log a+log s + -y)) := by
     rw [div_mul_eq_mul_div, le_div_iff₀ ha0]
-    nlinarith only [mul_le_mul_of_nonneg_left bound hs0.le,hs,ha']
+    nlinarith only [mul_le_mul_of_nonneg_left bound hs0.le,
+      mul_nonneg (show 0 ≤ s-a by linarith) hz0]
   linarith only [hz,he,h]
 
 lemma rate_bounds {k : ℕ} (hk : 6 ≤ k) :
@@ -194,7 +196,9 @@ theorem two_endpoints {k : ℕ} {r n w : ℝ} (hk : 6 ≤ k) (hn : 0 ≤ n)
     refine (target_tail hk le_rfl).trans ?_
     simp only [lowerG]
     have hp := private_bound (r := r) (w := w) (y := 2*((k:ℝ)-1)^2 * del k / 4)
-      hs hr0 (by linarith : 1 ≤ 1+3*(del k/ell k)/4) (by linarith) (by linarith)
+      hs hr0 (by linarith : 1 ≤ 1+3*(del k/ell k)/4) (by linarith)
+      (by norm_num : (0:ℝ) ≤ 1/8) (by
+        nlinarith [log_two_gt_d9, mul_nonneg ha0 (sub_nonneg.mpr ha)])
     have hO := mul_nonneg (mul_nonneg hr0 (sub_nonneg.mpr hr1))
       (exp_pos (-(2*((k:ℝ)-1)^2*ell k)-2*((k:ℝ)-1)^2*del k+(2+del k/ell k)*w)).le
     refine le_trans ?_ (le_add_of_nonneg_right (mul_nonneg

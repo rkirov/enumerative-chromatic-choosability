@@ -128,6 +128,10 @@ for every list size. In namespace `SimpleGraph.TwoDegenerate`,
 * `completeBipartite_two_eccAt_antitone` descends to every smaller width.
 * `completeBipartite_two_eccAt_cutoff` gives the first failure N for k ≥ 6,
   with 2(k−1)² < N ≤ 4(k−1)² and ECC exactly for n < N.
+* `completeBipartite_two_eccAt_window` sharpens this to C−7 < N < C+8,
+  where C = 4 log(2)(k−1)².
+* `completeBipartite_two_eccAt_mono` allows the list size to increase
+  from any k ≥ 2 while the width decreases or stays fixed.
 
 The [proof guide](K2nSqrt/README.md) separates the checked argument from
 the proposed sharper window. Build with `lake build TwoDegenerate`.

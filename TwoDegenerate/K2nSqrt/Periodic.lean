@@ -8,7 +8,7 @@ import TwoDegenerate.K2nSqrt.Step
 # A single witness for all large widths
 
 Evaluate the four types of Kaul et al. (arXiv:2207.04831, Lemma 11)
-at width 4(k−1)². The count there beats even the diagonal term of the
+at a multiple of four just above 4 log(2) (k−1)². The count there beats even the diagonal term of the
 ordinary count, so each further right list can be a copy of the first hub.
 The uniform estimate and extension argument are from this project.
 -/
@@ -93,49 +93,76 @@ private lemma repeat_batch {U V W X : Finset ℕ} (hU : U.card = k) (hV : V.card
     simp only [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
     ring
 
-private lemma batch_estimate {m : ℝ} {q : ℕ} (hm : 5 ≤ m) (hq : (q:ℝ) = m^2) :
+private lemma batch_decay {m t : ℝ} (hm : 5 ≤ m) (ht : m^2*log 2+1 ≤ t) :
+    ((m-1)^2+4*(m-1))*exp (-(2*t/m)) + 4*exp (-(t/m^2)) < 2 := by
+  have hm0 : 0 < m := by linarith
+  have h2 : 25 ≤ m^2 := by nlinarith
+  have ht' : 11/8*m ≤ 2*t/m := by
+    rw [le_div_iff₀ hm0]
+    nlinarith only [ht, mul_le_mul_of_nonneg_left
+      (show (11:ℝ)/16 ≤ log 2 by linarith [log_two_gt_d9]) (sq_nonneg m)]
+  have he : 7/10*m^4 ≤ exp (2*t/m) := by
+    have hu : 27/10*(11/32*m) ≤ exp (11/32*m) := by
+      have h := exp_ge_tangent (11/32*m) 1
+      nlinarith only [h,mul_le_mul_of_nonneg_right
+        (show (27:ℝ)/10 ≤ exp 1 by linarith [exp_one_gt_d9]) hm0.le]
+    refine le_trans ?_ (exp_le_exp.mpr ht')
+    rw [show 11/8*m = (4:ℕ)*(11/32*m) by norm_num; ring, exp_nat_mul]
+    refine le_trans ?_ (pow_le_pow_left₀ (by positivity) hu 4)
+    linarith only [show 0 ≤ m^4 by positivity]
+  have ha : ((m-1)^2+4*(m-1))*exp (-(2*t/m)) < 2/(1+m^2) := by
+    rw [exp_neg, ← div_eq_mul_inv, div_lt_div_iff₀ (exp_pos _) (by positivity)]
+    have hc : (m-1)^2+4*(m-1) ≤ 4/3*m^2 := by nlinarith [sq_nonneg (m-3)]
+    have hd := mul_le_mul_of_nonneg_right hc (show 0 ≤ 1+m^2 by positivity)
+    nlinarith only [he,hd,mul_nonneg (sub_nonneg.mpr h2) (sq_nonneg m),h2]
+  have hb : 4*exp (-(t/m^2)) ≤ 2*m^2/(1+m^2) := by
+    have hq : log 2+1/m^2 ≤ t/m^2 := by field_simp; linarith
+    have he' := exp_le_exp.mpr hq
+    rw [exp_add, exp_log (by norm_num : (0:ℝ) < 2)] at he'
+    rw [exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (exp_pos _) (by positivity)]
+    have h := add_one_le_exp (1/m^2)
+    have h' := mul_le_mul_of_nonneg_left h (sq_nonneg m)
+    rw [mul_add, mul_div_cancel₀ _ (by positivity : m^2 ≠ 0)] at h'
+    linarith only [h',mul_le_mul_of_nonneg_left he' (sq_nonneg m)]
+  refine lt_of_lt_of_eq (add_lt_add_of_lt_of_le ha hb) ?_
+  field_simp
+
+private lemma batch_estimate {m : ℝ} {q : ℕ} (hm : 5 ≤ m) (hq : m^2*log 2+1 ≤ q) :
     (m-1)*(m^4)^q + ((m-1)^2+4*(m-1))*(m^2*(m-1)^2)^q +
       4*(m^2*(m-1)*(m+1))^q < (m+1)*m^(4*q) := by
   have hm0 : 0 < m := by linarith
   have hm1 : 0 ≤ m-1 := by linarith
-  have a : (m^2*(m-1)^2)^q ≤ (m^4)^q * exp (-(2*m)) := by
+  have a : (m^2*(m-1)^2)^q ≤ (m^4)^q * exp (-(2*q/m)) := by
     have h : m-1 ≤ m * exp (-1/m) := by
       have h := mul_le_mul_of_nonneg_left (add_one_le_exp (-1/m)) hm0.le
       rw [mul_add, mul_div_cancel₀ _ hm0.ne'] at h
       linarith
     have h' := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm1 h 2) (sq_nonneg m)
-    have e : (m^4 * exp (2*(-1/m)))^q = (m^4)^q * exp (-(2*m)) := by
-      rw [mul_pow, ← exp_nat_mul, hq, show m^2*(2*(-1/m)) = -(2*m) by field_simp]
+    have e : (m^4 * exp (2*(-1/m)))^q = (m^4)^q * exp (-(2*q/m)) := by
+      rw [mul_pow, ← exp_nat_mul, show (q:ℝ)*(2*(-1/m)) = -(2*q/m) by ring]
     rw [← e]
     apply pow_le_pow_left₀ (by positivity)
     rw [two_mul, exp_add]
     linarith
-  have b : (m^2*(m-1)*(m+1))^q ≤ (m^4)^q * exp (-1) := by
+  have b : (m^2*(m-1)*(m+1))^q ≤ (m^4)^q * exp (-(q/m^2)) := by
     have h := mul_le_mul_of_nonneg_left (add_one_le_exp (-1/m^2)) (show 0 ≤ m^4 by positivity)
     have h' : m^2*(m-1)*(m+1) ≤ m^4*exp (-1/m^2) := by
       refine le_trans (le_of_eq ?_) h
       field_simp
       ring
     have hb := pow_le_pow_left₀ (by positivity) h' q
-    rw [mul_pow (m^4), ← exp_nat_mul, hq, mul_div_cancel₀ _ (by positivity : m^2 ≠ 0)] at hb
+    rw [mul_pow (m^4), ← exp_nat_mul, show (q:ℝ)*(-1/m^2) = -(q/m^2) by ring] at hb
     exact hb
-  have ht := tail_bound (k := m+1) (x := 2*m) (by linarith) (by linarith)
-  have ht' : ((m-1)^2+4*(m-1))*exp (-(2*m)) ≤ 1/4 := by
-    nlinarith only [ht,mul_le_mul_of_nonneg_right
-      (show (m-1)^2+4*(m-1) ≤ 2*((m+1)*(m+1-1)) by nlinarith) (exp_pos (-(2*m))).le]
-  have hb : exp (-1) ≤ 2/5 := by
-    rw [exp_neg, inv_le_comm₀ (exp_pos _) (by norm_num)]
-    linarith [exp_one_gt_d9]
   rw [pow_mul]
   have hp : 0 < (m^4)^q := by positivity
   linarith only [mul_le_mul_of_nonneg_left a
     (show 0 ≤ (m-1)^2+4*(m-1) by positivity), b,
-    mul_le_mul_of_nonneg_left ht' hp.le, mul_le_mul_of_nonneg_left hb hp.le, hp]
+    mul_lt_mul_of_pos_left (batch_decay hm hq) hp]
 
 private lemma batch_sum {I : Finset ℕ} {u v x y : ℕ} (hk : 6 ≤ k)
     (hc : I.card + 2 = k) (hu : u ∉ I) (hv : v ∉ I) (hx : x ∉ I) (hy : y ∉ I)
     (huv : u ≠ v) (hux : u ≠ x) (huy : u ≠ y) (hvx : v ≠ x) (hvy : v ≠ y)
-    (hxy : x ≠ y) (q : ℕ) (hq : (q:ℝ) = ((k:ℝ)-1)^2) :
+    (hxy : x ≠ y) (q : ℕ) (hq : ((k:ℝ)-1)^2*log 2+1 ≤ q) :
     (∑ a ∈ insert u (insert v I), ∑ b ∈ insert x (insert y I),
       (batch (insert u (insert x I)) (insert v (insert y I))
         (insert u (insert y I)) (insert v (insert x I)) a b)^q) <
@@ -264,9 +291,8 @@ private lemma batch_sum {I : Finset ℕ} {u v x y : ℕ} (hk : 6 ≤ k)
   rw [show (k:ℝ)=m+1 by unfold m; ring, add_sub_cancel_right]
   linarith only [hII,h]
 
-/-- Beyond four times the square, a single periodic witness suffices.
-This general bound uses the four list types of Kaul et al., Lemma 11. -/
-theorem not_eccAt_four_sq (hk : 6 ≤ k) (hn : 4*(k-1)^2 ≤ n) :
+private lemma periodic_fail {q : ℕ} (hk : 6 ≤ k)
+    (hq : ((k:ℝ)-1)^2*log 2+1 ≤ q) (hn : 4*q ≤ n) :
     ¬ (completeBipartiteGraph (Fin 2) (Fin n)).ECCAt k := by
   let I := range (k-2)
   have hc : I.card+2 = k := by simp [I]; omega
@@ -275,11 +301,29 @@ theorem not_eccAt_four_sq (hk : 6 ≤ k) (hn : 4*(k-1)^2 ≤ n) :
     rw [card_insert_of_notMem (by simp [I]; omega), card_insert_of_notMem (by simp [I]; omega)]
     omega
   obtain ⟨T,hT,h⟩ := repeat_batch (ho 0 2 (by decide)) (ho 1 3 (by decide))
-    (ho 0 3 (by decide)) (ho 1 2 (by decide)) ((k-1)^2)
+    (ho 0 3 (by decide)) (ho 1 2 (by decide)) q
   refine below_diag (by omega : 2 ≤ k) (ho 0 1 (by decide)) (ho 2 3 (by decide)) hT ?_ n hn
   simp only [h]
-  refine batch_sum hk hc ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ _ ?_
-  all_goals first | omega | (simp [I]; done) | (simp [I]; omega) |
-    (push_cast [Nat.cast_sub (by omega : 1 ≤ k)]; rfl)
+  refine batch_sum hk hc ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ q hq
+  all_goals first | omega | (simp [I]; done) | (simp [I]; omega)
+
+/-- The Kaul et al. four types evaluated just past the estimated transition.
+The constant additive error estimate is from this project. -/
+theorem not_eccAt_near (hk : 6 ≤ k) (hn : 4*log 2*((k:ℝ)-1)^2+7 ≤ n) :
+    ¬ (completeBipartiteGraph (Fin 2) (Fin n)).ECCAt k := by
+  refine periodic_fail (q := n/4) hk ?_ (by omega)
+  have h : (n:ℝ) ≤ 4*((n/4:ℕ):ℝ)+3 := by
+    exact_mod_cast (show n ≤ 4*(n/4)+3 by omega)
+  linarith
+
+/-- A simpler polynomial consequence of the estimate for the periodic witness. -/
+theorem not_eccAt_four_sq (hk : 6 ≤ k) (hn : 4*(k-1)^2 ≤ n) :
+    ¬ (completeBipartiteGraph (Fin 2) (Fin n)).ECCAt k := by
+  refine not_eccAt_near hk ?_
+  have h : (6:ℝ) ≤ k := by exact_mod_cast hk
+  have he : 4*((k-1:ℕ):ℝ)^2 ≤ n := by exact_mod_cast hn
+  rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one] at he
+  nlinarith [mul_le_mul_of_nonneg_left (show log 2 ≤ 3/4 by linarith [log_two_lt_d9])
+    (sq_nonneg ((k:ℝ)-1))]
 
 end SimpleGraph.TwoDegenerate.K2nSqrt

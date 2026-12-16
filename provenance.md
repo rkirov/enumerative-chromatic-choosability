@@ -124,9 +124,11 @@ published construction.
 * **Monotonicity of ECC in n for K₂,ₙ** (`TwoDegenerate/K2nSqrt/Monotonicity.lean`).
   The statement is Conjecture 8 of Kaul et al. (arXiv:2207.04831).
   The two-endpoint interpolation, extension by the hub with the larger mixed
-  rectangle, and estimate at 4(k−1)² were developed here. The push, the
+  rectangle, and bounds for the periodic witness were developed here. The push, the
   overlap k−1 lemma and the witness family are their Lemmas 5, 6 and 11.
-  The resulting first failing width lies in (2(k−1)², 4(k−1)²] for k ≥ 6.
+  For k ≥ 6 the first failure lies strictly between
+  C−7 and C+8 with C = 4 log(2)(k−1)². Combining these estimates with the
+  small-list cases proves persistence in list size for K₂,ₙ starting at k ≥ 2.
 
 * **`τ(K₂,ₙ) = O(√n)` (`TwoDegenerate/K2nSqrt/`).** `K₂,ₙ` is ECC at every `k ≥ 300` with
   `n ≤ k²` (`SimpleGraph.TwoDegenerate.K2nSqrt.completeBipartite_two_eccAt_of_sq_le`). Kaul–Kumar–

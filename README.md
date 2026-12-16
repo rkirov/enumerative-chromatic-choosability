@@ -113,7 +113,7 @@ at heights `≥ 7`.
 | `GridGen/` | maximum-degree thresholds (`k ≥ ceil(5.67Δ)`; `Δ ≤ 3, 4` at `k ≥ 11, 16` by the degree-sensitive certificates); the column-lookback route, carried out at height four for `k ≥ 4` (`GridGen/Four/`) and height five for `k ≥ 5` (`GridGen/Five/`); and the gauge route, every rectangle at `k ≥ 7` (`GridGen/Gauge/`) |
 | `NonPersistence/` | Zhang–Dong's theorem, which refutes Kirov–Naimi §6 Question 2 |
 | `ProductCounterexample/` | a clique times a star (Borowiecki–Jendrol'–Král'–Miškuf, Kaul–Mudrock) is not `k`-ECC, which refutes Kirov–Naimi §6 Question 1 |
-| `TwoDegenerate/` | `K₂,₂₆` is not 4-ECC (refuting a uniform 2-degenerate-graph conjecture); `K₂,ₙ` is 3-, 4-, 5-ECC exactly for `n ≤ 11, 25, 43`; `τ(K₂,ₙ) = O(√n)` (first failure in `(2(k−1)², 4(k−1)²]` for `k ≥ 6`), monotonicity in n for every k |
+| `TwoDegenerate/` | `K₂,₂₆` is not 4-ECC (refuting a uniform 2-degenerate-graph conjecture); `K₂,ₙ` is 3-, 4-, 5-ECC exactly for `n ≤ 11, 25, 43`; `τ(K₂,ₙ) = O(√n)` (first failure at `4 log(2)(k−1)² + O(1)`), monotonicity in n for every k |
 | `OpenProblems.lean` | Kirov–Naimi §6's questions, both **refuted**; one known remark is still asserted with `sorry` |
 | `formalization.yaml` | registry metadata (mathlib-initiative v0.4): sources, main results, fidelity, and the `alignment` map from every numbered result of the paper, and every result beyond it, to its Lean name, file and status |
 | `book/` | a Verso textbook companion (see `book/README.md`) |
@@ -379,13 +379,14 @@ with the paper's proofs, the generator, and the remaining research direction.
 ### Monotonicity in n and the square-root bound
 
 For fixed k, ECC for `K₂,ₙ₊₁` implies ECC for `K₂,ₙ`. This proves Conjecture 8 of
-[Kaul et al.](https://arxiv.org/pdf/2207.04831). For every k ≥ 6 there is a
-first failing width N with **2(k−1)² < N ≤ 4(k−1)²**. In particular the
-threshold grows on the order of √n.
+[Kaul et al.](https://arxiv.org/pdf/2207.04831). For every k ≥ 2, ECC also
+persists as the list size increases. For k ≥ 6 let C = 4 log(2)(k−1)².
+ECC holds for n ≤ C−7 and fails for n ≥ C+7, so the first failing width
+is **4 log(2)(k−1)² + O(1)**.
 
 [The Lean statements](TwoDegenerate/K2nSqrt/Monotonicity.lean) are
-`SimpleGraph.TwoDegenerate.completeBipartite_two_eccAt_of_succ` and
-`…completeBipartite_two_eccAt_cutoff`. The proof interpolates between two widths
+`SimpleGraph.TwoDegenerate.completeBipartite_two_eccAt_of_succ`,
+`…completeBipartite_two_eccAt_mono` and `…completeBipartite_two_eccAt_window`. The proof interpolates between two widths
 in the ratio of ordinary fibre counts. When the hubs overlap, appending one of
 their lists extends a counterexample. A single periodic witness handles larger
 widths. See the [proof guide](TwoDegenerate/K2nSqrt/README.md).

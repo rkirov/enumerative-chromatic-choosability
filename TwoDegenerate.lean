@@ -21,6 +21,7 @@ kernel-checked AM–GM branch-and-bound certificate (`TwoDegenerate/K2n/Checker.
 `TwoDegenerate/K2n/R0.lean` … `R4.lean`).
 
 `TwoDegenerate.K2nSqrt.Monotonicity` proves Conjecture 8 of Kaul et al. (arXiv:2207.04831).
-At fixed k, ECC for K₂,ₙ₊₁ implies ECC for K₂,ₙ. For k ≥ 6 the first failure lies in
-(2(k−1)², 4(k−1)²]. See `K2nSqrt/README.md` for the proof and the sharper research target.
+At fixed k, ECC for K₂,ₙ₊₁ implies ECC for K₂,ₙ. At fixed n, ECC persists as k increases
+from any k ≥ 2. For k ≥ 6 the first failing width lies strictly between C−7 and C+8,
+where C = 4 log(2)(k−1)². See `K2nSqrt/README.md` for the proof and the sharper target.
 -/
