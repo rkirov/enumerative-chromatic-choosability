@@ -113,7 +113,7 @@ at heights `≥ 7`.
 | `GridGen/` | maximum-degree thresholds (`k ≥ ceil(5.67Δ)`; `Δ ≤ 3, 4` at `k ≥ 11, 16` by the degree-sensitive certificates); the column-lookback route, carried out at height four for `k ≥ 4` (`GridGen/Four/`) and height five for `k ≥ 5` (`GridGen/Five/`); and the gauge route, every rectangle at `k ≥ 7` (`GridGen/Gauge/`) |
 | `NonPersistence/` | Zhang–Dong's theorem, which refutes Kirov–Naimi §6 Question 2 |
 | `ProductCounterexample/` | a clique times a star (Borowiecki–Jendrol'–Král'–Miškuf, Kaul–Mudrock) is not `k`-ECC, which refutes Kirov–Naimi §6 Question 1 |
-| `TwoDegenerate/` | `K₂,₂₆` is not 4-ECC (refuting a uniform 2-degenerate-graph conjecture); `K₂,ₙ` is 3-, 4-, 5-ECC exactly for `n ≤ 11, 25, 43`; `τ(K₂,ₙ) = O(√n)` (`K₂,ₙ` is `k`-ECC for `k ≥ 300`, `n ≤ k²`) |
+| `TwoDegenerate/` | `K₂,₂₆` is not 4-ECC (refuting a uniform 2-degenerate-graph conjecture); `K₂,ₙ` is 3-, 4-, 5-ECC exactly for `n ≤ 11, 25, 43`; `τ(K₂,ₙ) = O(√n)` (first failure in `(2(k−1)², 4(k−1)²]` for `k ≥ 6`), monotonicity in n for every k |
 | `OpenProblems.lean` | Kirov–Naimi §6's questions, both **refuted**; one known remark is still asserted with `sorry` |
 | `formalization.yaml` | registry metadata (mathlib-initiative v0.4): sources, main results, fidelity, and the `alignment` map from every numbered result of the paper, and every result beyond it, to its Lean name, file and status |
 | `book/` | a Verso textbook companion (see `book/README.md`) |
@@ -376,22 +376,19 @@ The negative side is Kaul et al.'s Lemma 11 family with an induction on `n / 4`,
 appeal to a companion paper for large `n`. `TwoDegenerate/README.md` has the details, a comparison
 with the paper's proofs, the generator, and the remaining research direction.
 
-### `τ(K₂,ₙ) = O(√n)`
+### Monotonicity in n and the square-root bound
 
-> `K₂,ₙ` is enumeratively chromatic-choosable at every `k ≥ 300` with `n ≤ k²`
-> (`SimpleGraph.TwoDegenerate.K2nSqrt.completeBipartite_two_eccAt_of_sq_le`), so
-> `τ(K₂,ₙ) ≤ max(300, ⌊√n⌋ + 1)` (`…completeBipartite_two_eccAt_of_sqrt_lt`).
+For fixed k, ECC for `K₂,ₙ₊₁` implies ECC for `K₂,ₙ`. This proves Conjecture 8 of
+[Kaul et al.](https://arxiv.org/pdf/2207.04831). For every k ≥ 6 there is a
+first failing width N with **2(k−1)² < N ≤ 4(k−1)²**. In particular the
+threshold grows on the order of √n.
 
-Kaul, Kumar, Mudrock, Rewers, Shin and To (arXiv:2202.03431) proved `τ(K₂,ₗ) − χ_ℓ(K₂,ₗ) ≥ C√l`
-and conjectured `τ(K₂,ₗ) = Θ(√l)` (their Conjecture 5); the best upper bound in the literature was
-linear, `⌈(n + 2.05)/1.24⌉` (arXiv:2207.04831, Theorem 9). With their lower bound, the theorem
-above proves the conjecture. The argument is new: push the right lists into `A ∪ B`, split the hub
-pairs into four classes (equal shared colours, distinct shared colours, one shared and one private,
-two private), apply AM–GM inside each class with the class averages computed exactly per list
-type, and close the resulting inequality in `(k, r, n, w)` — `r` the hub overlap, `w` how many
-shared colours the right lists miss — with four regimes of tangent-line bounds for `exp`
-(`TwoDegenerate/K2nSqrt/`). Overlap `k − 1` is their Lemma 6, reproved. The constant 300 only
-keeps the error terms crude; numerically the argument works from `k ≈ 20`.
+[The Lean statements](TwoDegenerate/K2nSqrt/Monotonicity.lean) are
+`SimpleGraph.TwoDegenerate.completeBipartite_two_eccAt_of_succ` and
+`…completeBipartite_two_eccAt_cutoff`. The proof interpolates between two widths
+in the ratio of ordinary fibre counts. When the hubs overlap, appending one of
+their lists extends a counterexample. A single periodic witness handles larger
+widths. See the [proof guide](TwoDegenerate/K2nSqrt/README.md).
 
 ## Beyond the paper: outerplanar graphs and ears on edges
 

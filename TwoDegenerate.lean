@@ -5,6 +5,7 @@ Released under Apache 2.0 license.
 import TwoDegenerate.Counterexample
 import TwoDegenerate.K2n.Main
 import TwoDegenerate.K2nSqrt.Main
+import TwoDegenerate.K2nSqrt.Monotonicity
 
 /-!
 # Two-degenerate graphs and enumerative chromatic choosability
@@ -19,9 +20,7 @@ numeric inequality per hub-list overlap (`TwoDegenerate/K2n/Reduction.lean`), ea
 kernel-checked AM–GM branch-and-bound certificate (`TwoDegenerate/K2n/Checker.lean`,
 `TwoDegenerate/K2n/R0.lean` … `R4.lean`).
 
-`TwoDegenerate.K2nSqrt.Main` proves that `K₂,ₙ` is ECC at every `k ≥ 300` with `n ≤ k²`, so
-`τ(K₂,ₙ) = O(√n)`; with Theorem 4 of Kaul–Kumar–Mudrock–Rewers–Shin–To (arXiv:2202.03431) this
-settles their Conjecture 5, `τ(K₂,ₙ) = Θ(√n)`. The proof is class AM–GM over the hub-colour pairs
-(`TwoDegenerate/K2nSqrt/Classes.lean`) and a four-regime real inequality
-(`TwoDegenerate/K2nSqrt/Analytic.lean`).
+`TwoDegenerate.K2nSqrt.Monotonicity` proves Conjecture 8 of Kaul et al. (arXiv:2207.04831).
+At fixed k, ECC for K₂,ₙ₊₁ implies ECC for K₂,ₙ. For k ≥ 6 the first failure lies in
+(2(k−1)², 4(k−1)²]. See `K2nSqrt/README.md` for the proof and the sharper research target.
 -/

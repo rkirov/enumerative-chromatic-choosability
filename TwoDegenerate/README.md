@@ -119,7 +119,20 @@ python3 TwoDegenerate/K2n/gen_k2n.py            # rewrite Keys/, Cert/, Positive
 python3 TwoDegenerate/K2n/gen_k2n.py --check    # confirm the committed files (needs numpy)
 ```
 
-## `τ(K₂,ₙ) = O(√n)` (`K2nSqrt/`)
+## Monotonicity and the first failing width
+
+[Monotonicity.lean](K2nSqrt/Monotonicity.lean) proves Conjecture 8 of Kaul et al.
+for every list size. In namespace `SimpleGraph.TwoDegenerate`,
+
+* `completeBipartite_two_eccAt_of_succ` descends one width.
+* `completeBipartite_two_eccAt_antitone` descends to every smaller width.
+* `completeBipartite_two_eccAt_cutoff` gives the first failure N for k ≥ 6,
+  with 2(k−1)² < N ≤ 4(k−1)² and ECC exactly for n < N.
+
+The [proof guide](K2nSqrt/README.md) separates the checked argument from
+the proposed sharper window. Build with `lake build TwoDegenerate`.
+
+## Earlier square-root proof (`K2nSqrt/Main.lean`)
 
 ```lean
 SimpleGraph.TwoDegenerate.K2nSqrt.completeBipartite_two_eccAt_of_sq_le

@@ -121,6 +121,13 @@ published construction.
   `n` are ours (`TwoDegenerate/K2n/`). The list family of the negative side is their Lemma 11, and the
   push-into-`A ∪ B` step is their Lemma 5. Weighted AM–GM, and bounding convex relaxations by Lagrange
   duality, are standard. As far as a targeted search found, the three cases were open.
+* **Monotonicity of ECC in n for K₂,ₙ** (`TwoDegenerate/K2nSqrt/Monotonicity.lean`).
+  The statement is Conjecture 8 of Kaul et al. (arXiv:2207.04831).
+  The two-endpoint interpolation, extension by the hub with the larger mixed
+  rectangle, and estimate at 4(k−1)² were developed here. The push, the
+  overlap k−1 lemma and the witness family are their Lemmas 5, 6 and 11.
+  The resulting first failing width lies in (2(k−1)², 4(k−1)²] for k ≥ 6.
+
 * **`τ(K₂,ₙ) = O(√n)` (`TwoDegenerate/K2nSqrt/`).** `K₂,ₙ` is ECC at every `k ≥ 300` with
   `n ≤ k²` (`SimpleGraph.TwoDegenerate.K2nSqrt.completeBipartite_two_eccAt_of_sq_le`). Kaul–Kumar–
   Mudrock–Rewers–Shin–To, *On the List Color Function Threshold* (arXiv:2202.03431), prove the lower

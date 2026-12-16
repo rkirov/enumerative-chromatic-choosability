@@ -1,8 +1,14 @@
 # A two-endpoint proof for K₂,ₙ and a one-step extension of counterexamples
 
-**Status, 16 December 2026.** Paper proof for review and formalization. The new
-implications below have no Lean declarations yet. The checked results are listed
-in [the parent README](../README.md). The argument uses the class estimates already
+**Lean status, 16 December 2026.** [Monotonicity.lean](Monotonicity.lean) proves
+the first implication below and the existence of a first failing width in
+(2(k−1)², 4(k−1)²] for k ≥ 6. [Endpoints.lean](Endpoints.lean) proves the
+two-endpoint inequality. [Step.lean](Step.lean) uses the existing mixed-class
+AM–GM estimate instead of counting misses in §2. [Periodic.lean](Periodic.lean)
+evaluates the four types at 4(k−1)² and extends by copies of the first hub.
+The sharper window in §§3–4 remains a paper argument.
+
+The argument uses the class estimates already
 proved in [Classes.lean](Classes.lean). The push into the hub union, the one-private
 case and the four-type witness come from [Kaul et al., Lemmas 5, 6 and 11](https://arxiv.org/pdf/2207.04831).
 Their Conjecture 8 asks for the first implication below. No priority claim is intended.
@@ -140,16 +146,16 @@ $$
 The left side decreases for m ≥ 5 and starts at 1200 exp(−29/4) < 1
 (use exp(1) > 27/10 and exp(1/4) ≥ 5/4). Hence D+M+H < k and O ≤ kmz.
 
-## 5. Formalization order
+## 5. Formalization map
 
-1. Prove the concavity lemma in the free variables z,w, then specialize using
-   `pow_eq_exp`, `lowerG_le_sum` and `termPQ`. Reuse the case split in
+1. `interpolate` proves the concavity lemma in the free variables z,w, then `two_endpoints` and `comparison` specialize it using
+   `pow_eq_exp`, `lowerG_le_sum` and `termPQ`. They reuse the case split in
    `colConst_le_sum`. No change to the existing checked analytic proof is needed.
-2. Prove (2) with `prod_add_ge` and split the exact extension sum by
-   `sum_split`. For monotonicity alone the only witness evaluation needed
+2. `mixed_large` bounds M alone by 2kmz under strict failure. `rectangle`
+   proves the required decrease by summing over its discounted rectangle. For monotonicity alone the only witness evaluation needed
    is n = 4m². At this width H ≤ 4/e and M ≤ 4(m−1)exp(−2m), so H+M < 2.
    Then apply §2 repeatedly to this overlapping witness.
-3. Add §3 and the four residues of §4 for the sharp window.
+3. Open work. Add §3 and the four residues of §4 for the sharp window.
 4. For the monotonicity statement at k = 3,4,5 use [the exact Lean ranges](../K2n/Main.lean).
    At k = 2, n ≤ 3 follows from forests, the four-cycle and K₂,₃.
    At n ≥ 4 give the hubs disjoint pairs and forbid each of the four hub
