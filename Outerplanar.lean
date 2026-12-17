@@ -17,3 +17,4 @@ import Outerplanar.Wecc.ThetaMain
 import Outerplanar.Wecc.CaseTwo
 import Outerplanar.Wecc.K33
 import Outerplanar.Wecc.TriConeMain
+import Outerplanar.Wecc.WheelSpokeMain
