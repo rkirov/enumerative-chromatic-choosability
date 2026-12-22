@@ -26,4 +26,5 @@ import Outerplanar.Wecc.Calibration
 import Outerplanar.Wecc.Dichotomy.Conditional
 import Outerplanar.Wecc.Dichotomy.Cavity
 import Outerplanar.Wecc.Dichotomy.Decomp.Main
+import Outerplanar.Wecc.Dichotomy.Main
 import Outerplanar.Wecc.SeriesParallel.Budget

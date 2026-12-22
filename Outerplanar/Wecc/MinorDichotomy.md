@@ -1,9 +1,11 @@
 # A proposed proof of the minor-closed ECC dichotomy by bounded pair multiplicity
 
-**17 December 2026. Paper proof for independent review.** The graph-level
-sufficiency argument below has not been formalized. The
-[necessary direction](../Minor/ECCObstruction.lean) is checked in Lean.
-This proof uses external structural theorems, identified in §2.
+**17 December 2026; status updated 22 December 2026.** The dichotomy is
+proved in Lean: [`uniform_iff`](Dichotomy/Main.lean). The Lean proof follows
+§§3–5 with small changes, drops the explicit entropy surplus, and replaces
+§2 by a different, elementary construction with weaker bounds
+([`Decomp/`](Dichotomy/Decomp/Main.lean)). The argument of §2 below uses
+external structural theorems and is not formalized.
 It does not rely on the soft-hypergraph estimates or on a fan entropy
 reserve in earlier drafts. The [series-parallel argument](SeriesParallel/README.md)
 gives a much better bound in its special case and is independent of this one.
