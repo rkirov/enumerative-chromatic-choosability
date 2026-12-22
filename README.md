@@ -455,6 +455,24 @@ collaboration, not of the paper; cacti (`Cacti/`) and ladders (`Ladder/`) are sp
 Chi et al. (arXiv:2605.10861) classify theta graphs, which overlaps the case of two cycles sharing
 an edge.
 
+## Beyond the paper: which minor-closed classes have a uniform threshold
+
+`Outerplanar/Wecc/Dichotomy/` answers this for every minor-closed class of finite graphs: **the class
+is `k`-ECC for all large `k`, with one threshold for the whole class, iff it excludes some `K₂,ₜ` as a
+minor** (`uniform_iff`, claimed in the comparator). A single `k ≥ 6` at which the whole class is
+`k`-ECC already suffices (`uniform_tfae`).
+
+* Necessity: `K₂,ₙ` with `n ≥ 4(k-1)²` is not `k`-ECC for `k ≥ 6` (`Outerplanar/Minor/ECCObstruction.lean`,
+  from the lists of Kaul et al., arXiv:2207.04831, Lemma 11).
+* Sufficiency, for weighted `k`-ECC: a graph without a `K₂,ₜ` minor has a tree decomposition in which
+  the size of the bags and the number of bags containing a given pair are bounded in `t`
+  (`Decomp/Main.lean`); such a decomposition gives weighted `k`-ECC for all large `k`
+  (`wecc_of_treeDec`, `Cavity.lean`).
+
+The threshold `dichK t` is an explicit polynomial, far from sharp (about `4·10⁵³` at `t = 4`), and
+says nothing about small `k`. A result of the December 2026 AI research collaboration; credits and
+related literature are in `provenance.md`.
+
 ## Standard of proof
 
 * No `sorry`, `admit`, or `native_decide` anywhere in `ListColoring/`, `Cacti/`,

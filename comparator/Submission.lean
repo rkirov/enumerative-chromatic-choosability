@@ -32,6 +32,8 @@ Section 18 is proved in `GridGen/Gauge/Seven/Assemble7.lean`: every rectangular 
 `k ≥ 7`.
 Section 21 is proved in `ProductCounterexample/Main.lean`: a clique times a star refutes
 Kirov–Naimi's Question 1.
+Section 23 is proved in `Outerplanar/Wecc/Dichotomy/Main.lean`: a minor-closed class has a uniform
+ECC threshold iff it excludes some `K₂,ₜ`.
 
 The comparator matches the placeholder statements of `Challenge.lean` against declarations of the
 same fully-qualified names in this module's environment. Every one of them is proved in the

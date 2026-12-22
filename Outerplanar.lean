@@ -20,7 +20,6 @@ import Outerplanar.Wecc.TriConeMain
 import Outerplanar.Wecc.WheelSpokeMain
 import Outerplanar.Wecc.WheelUncond
 import Outerplanar.Wecc.WheelFive
-import Outerplanar.Wecc.WheelSmall
 import Outerplanar.Minor.ECCObstruction
 import Outerplanar.Wecc.Calibration
 import Outerplanar.Wecc.Dichotomy.Conditional
@@ -28,3 +27,7 @@ import Outerplanar.Wecc.Dichotomy.Cavity
 import Outerplanar.Wecc.Dichotomy.Decomp.Main
 import Outerplanar.Wecc.Dichotomy.Main
 import Outerplanar.Wecc.SeriesParallel.Budget
+
+/-! `Outerplanar.Wecc.WheelSmall` (wheels with strips at every `k ≥ 5`) is not imported here: it rests
+on the kernel-checked certificates of `Wecc/P1Cert/`, 147 modules that take about 1.5 hours to build.
+Build it with `lake build Outerplanar.Wecc.WheelSmall`. -/

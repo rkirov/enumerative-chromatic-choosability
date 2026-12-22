@@ -22,8 +22,9 @@ packing has fewer than `t` members, the count does not grow with the depth of th
 ## Provenance
 
 Paper proof: `ai_research_notes/MINOR_DICHOTOMY_STAGE3_PROOF.md`, §5 (Claude, 2026-12-22). It
-replaces §2 of `Outerplanar/Wecc/MinorDichotomy.md`, which has better bounds. Guoli Ding's work on
-graphs without large `K₂,ₙ` minors describes their structure in more detail.
+replaces §2 of `Outerplanar/Wecc/MinorDichotomy.md`, which has better bounds. Guoli Ding
+(arXiv:1702.01355, Theorem 1.5) describes the structure of graphs without a large `K₂,ₙ` minor in more
+detail; see `provenance.md` for this and other related literature.
 Formalized by Claude.
 -/
 

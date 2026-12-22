@@ -811,15 +811,13 @@ end ProductCounterexample
 
 /-! ### 22. Graphs built by pendant vertices and ears on edges (outerplanar graphs)
 
-Not from the paper.  Results of the 2026-11 AI research collaboration on this repository; source of
-record `ai_research_notes/OUTERPLANAR_PROOF_DRAFT_2026-11-09.md`, formalized in `Outerplanar/`.
+Not from the paper; see `provenance.md`.  Proved in `Outerplanar/`.
 `EarBuilt G m₀ univ` says `G` is built from nothing by adding a vertex with at most one earlier
 neighbour, or an ear of at least `max m₀ 1` new vertices on an existing edge.  For `m₀ = 1` every
 block is an edge or an edge-retaining 2-sum of cycles; every outerplanar graph is such a graph.
 Mathlib has no planarity, so that inclusion is formal only for polygon dissections (the
 outerplanar graphs with a Hamiltonian cycle).  With three colours and arbitrary triangles, every
-polygon dissection is `3`-ECC (`Outerplanar.Full.ecc_three_of_isDissection_full`; the four-state
-edge-automaton proof of agy, 2026-11-28 interactive session, formalized in `Outerplanar/Full/`).
+polygon dissection is `3`-ECC (`Outerplanar.Full.ecc_three_of_isDissection_full`).
 -/
 
 namespace Outerplanar
@@ -946,20 +944,14 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {ι : Type}
 /-- **Every outerplanar graph is `k`-ECC for every `k ≥ 3`**: every graph with a block
 decomposition into polygon dissections satisfies `P(G, L) ≥ P(G, k)` for every assignment `L` of
 `k`-element lists. -/
-theorem ecc_of_blocks_of_three_le {k : ℕ} (hk : 3 ≤ k) (D : BlockDecomp G ι) : G.ECCAt k :=
-  sorry
+theorem ecc_of_blocks_of_three_le {k : ℕ} (hk : 3 ≤ k) (D : BlockDecomp G ι) : G.ECCAt k := sorry
 
 end Outerplanar
 
 /-! #### Graphs with no `K₂,₃` minor, at every `k ≥ 3`
 
-`IsMinor H G` (verbatim from `Outerplanar/Minor/Defs.lean`): pairwise disjoint nonempty branch
-sets in `G`, one for each vertex of `H`, each connected through its own vertices, with a `G`-edge
-between the branch sets of adjacent vertices of `H`. Outerplanar graphs are exactly the graphs
-with no `K₄` and no `K₂,₃` minor (Chartrand–Harary 1967), so the theorem below contains them.
-Proof: the existence lemma and block construction of `Outerplanar/Minor/` (Fable subagent,
-refereed by Claude, 2026-11-29), the clique lemma of `Outerplanar/CliqueLemma.lean`, and the
-outerplanar theorems above. The threshold `3` is best possible (two 4-cycles sharing a vertex).
+Outerplanar graphs are exactly the graphs with no `K₄` and no `K₂,₃` minor (Chartrand–Harary 1967),
+so the theorem below contains them. Proved in `Outerplanar/Minor/`. The threshold `3` is best possible (two 4-cycles sharing a vertex).
 -/
 
 namespace Outerplanar
@@ -975,15 +967,32 @@ def IsMinor {W : Type} (H : SimpleGraph W) (G : SimpleGraph V) : Prop :=
     (∀ w, ∀ x ∈ B w, ∀ y ∈ B w, ∃ p : G.Walk x y, ∀ z ∈ p.support, z ∈ B w) ∧
     ∀ w w', H.Adj w w' → ∃ x ∈ B w, ∃ y ∈ B w', G.Adj x y
 
-end Outerplanar
-
-namespace Outerplanar
-
-variable {V : Type} [Fintype V] [DecidableEq V]
+variable [Fintype V] [DecidableEq V]
 
 /-- **Every graph with no `K₂,₃` minor is `k`-ECC for every `k ≥ 3`**: `P(G, L) ≥ P(G, k)` for
 every assignment `L` of `k`-element lists. In particular every outerplanar graph is. -/
 theorem ecc_of_not_K23 (G : SimpleGraph V) [DecidableRel G.Adj] {k : ℕ} (hk : 3 ≤ k)
     (h : ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin 3)) G) : G.ECCAt k := sorry
+
+/-! ### 23. A minor-closed class has a uniform ECC threshold iff it excludes some `K₂,ₜ`
+
+Proved in `Outerplanar/Wecc/Dichotomy/`. -/
+
+/-- A class of graphs on small vertex types is closed under finite minors. -/
+def FiniteMinorClosed (C : ∀ {V : Type}, SimpleGraph V → Prop) : Prop :=
+  ∀ {V W : Type} [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W},
+    C G → IsMinor H G → C H
+
+/-- One list size at which every finite member of a class is ECC. -/
+def ClassECCAt (C : ∀ {V : Type}, SimpleGraph V → Prop) (k : ℕ) : Prop :=
+  ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
+    C G → G.ECCAt k
+
+/-- **The minor-closed ECC dichotomy.** A minor-closed class of finite graphs is `k`-ECC for all
+large `k`, uniformly over the class, if and only if it excludes some `K₂,ₜ` as a minor. -/
+theorem Wecc.Dichotomy.uniform_iff {C : ∀ {V : Type}, SimpleGraph V → Prop}
+    (hc : FiniteMinorClosed C) : (∃ k₀, ∀ k ≥ k₀, ClassECCAt C k) ↔
+      ∃ t : ℕ, ∀ {V : Type} [Fintype V] {G : SimpleGraph V}, C G →
+        ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin t)) G := sorry
 
 end Outerplanar

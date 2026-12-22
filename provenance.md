@@ -335,6 +335,41 @@ published construction.
   minor (Chartrand–Harary 1967). Neither is used in the proof, which derives the block structure
   it needs.
 
+* **The minor-closed dichotomy (`Outerplanar/Wecc/Dichotomy/`).** A minor-closed class of finite
+  graphs is `k`-ECC for all large `k`, with one threshold for the class, iff it excludes some `K₂,ₜ`
+  (`uniform_iff`); graphs without a `K₂,ₜ` minor are weighted `k`-ECC for every `k ≥ dichK t`
+  (`wecc_of_not_K2t`). The first is claimed in the comparator. **New as far as we can determine** (web
+  and arXiv search of 2026-12-22; no expert has been asked). It is a result of the AI research
+  collaboration of December 2026:
+  - The statement and the analytic half (balanced laws on a tree decomposition, the cavity estimate,
+    the labelling) are by Codex (`Outerplanar/Wecc/MinorDichotomy.md`), refereed by Claude.
+  - The bounded tree decomposition used in Lean (`Decomp/`) is by a Claude subagent and replaces §2
+    of that note. Its only referee is Lean.
+  - The formalization is by Claude.
+
+  **Not ours:**
+  - Necessity rests on the lists of Kaul et al., *Bounding the list color function threshold from
+    above* ([arXiv:2207.04831](https://arxiv.org/abs/2207.04831)), Lemma 11. That `τ(K₂,ₙ)` is
+    unbounded is due to Kaul, Kumar, Mudrock, Rewers, Shin and To
+    ([arXiv:2202.03431](https://arxiv.org/abs/2202.03431)).
+  - The structure of graphs without a large `K₂,ₙ` minor is due to Guoli Ding
+    ([arXiv:1702.01355](https://arxiv.org/abs/1702.01355), Theorem 1.5): iterated 2-sums of
+    outerplanar-like graphs and of bounded graphs with fans and strips added. A decomposition with
+    *some* bound on bags and pairs probably follows from it; we have not worked this out. What we
+    did not find stated is the bound on the number of bags containing a given pair, or explicit
+    bounds.
+  - Bounded treewidth without a `K₂,ₜ` minor is due to Bodlaender, van Leeuwen, Tan and Thilikos
+    (*On interval routing schemes and treewidth*, Inform. and Comput. 139 (1997), width `2t - 2`);
+    Liu and Yoo ([arXiv:2509.09895](https://arxiv.org/abs/2509.09895)) prove the best possible
+    width `t`, for every excluded apex-forest.
+  - The Erdős–Pósa property of connected subgraphs, balanced separators and the recursion on them
+    are standard.
+
+  **Related.** Excluding `K₂,ₜ` also governs uniform bounds for degree-truncated choosability of
+  2-connected graphs: Zhou, Zhu and Zhu ([arXiv:2308.15853](https://arxiv.org/abs/2308.15853)) and
+  H. Zhou ([arXiv:2610.36586](https://arxiv.org/abs/2610.36586)). That is a different problem, about
+  the existence of one colouring.
+
 * **The formalization itself.** As far as we can determine, list coloring and choosability had not
   been formalized in any proof assistant before this project.
 * **A Mathlib `TODO` discharged.** *A graph that is not 2-colourable contains an odd cycle* is listed
