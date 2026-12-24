@@ -386,6 +386,10 @@ published construction.
     interaction, with the maximum over the unmarked vertices inside the average over the marked ones.
     It keeps the order and the density bound of the first Lean proof. Reviewed and formalized by
     Claude; `Top/Quadratic.lean` is by Codex.
+  - **The linear lower bound for the threshold** (`le_threshold`, `Top/Lower.lean`) is a short remark by
+    Claude on a known graph: `K₄,₂,…,₂` with an even number `k` of parts is not `k`-choosable, by
+    H. Enomoto, K. Ohba, K. Ota and J. Sakamoto (Discrete Math. 244 (2002), 55–66), with the lists given
+    by J. Noel ([arXiv:1309.0225](https://arxiv.org/abs/1309.0225), Proposition 3.6).
 
   **Not ours:** Menger's theorem (`Top/Menger.lean`, the proof in Diestel, *Graph Theory*, §3.3);
   Weißauer's theorem on graphs without a large block

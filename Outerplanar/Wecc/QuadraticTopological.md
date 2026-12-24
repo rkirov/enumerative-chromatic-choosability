@@ -14,6 +14,8 @@ $$
  k\ge (336\cdot 4\,000\,000\,q)^2 .
 $$
 In particular the uniform threshold is $O(t^2)$. The constant is generous.
+A uniform threshold is at least $(t-2)/2$ ([Lower.lean](Dichotomy/Top/Lower.lean)),
+so the remaining gap is a factor of order $t$.
 The same conclusion holds for exclusion as an ordinary minor, since
 [every subdivision gives a minor](Dichotomy/Topological.lean).
 
