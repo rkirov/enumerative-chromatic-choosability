@@ -474,6 +474,14 @@ The threshold `dichK t` is an explicit polynomial, far from sharp (about `4·10�
 says nothing about small `k`. A result of the December 2026 AI research collaboration; credits and
 related literature are in `provenance.md`.
 
+### Extension to topological minors under review
+
+The [proposed extension](Outerplanar/Wecc/TopologicalDichotomy.md) asks whether the same
+classification holds for classes closed under topological minors, with subdivisions of
+`K₂,ₜ` as the obstructions. [Topological.lean](Outerplanar/Wecc/Dichotomy/Topological.lean)
+proves necessity and derives the classification conditional on `TopEdgeEstimate`.
+The paper argument for that estimate awaits independent review and formalization.
+
 ## Standard of proof
 
 * No `sorry`, `admit`, or `native_decide` anywhere in `ListColoring/`, `Cacti/`,

@@ -26,6 +26,7 @@ import Outerplanar.Wecc.Dichotomy.Conditional
 import Outerplanar.Wecc.Dichotomy.Cavity
 import Outerplanar.Wecc.Dichotomy.Decomp.Main
 import Outerplanar.Wecc.Dichotomy.Main
+import Outerplanar.Wecc.Dichotomy.Topological
 import Outerplanar.Wecc.SeriesParallel.Budget
 
 /-! `Outerplanar.Wecc.WheelSmall` (wheels with strips at every `k ≥ 5`) is not imported here: it rests
