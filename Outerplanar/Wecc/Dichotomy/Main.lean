@@ -15,7 +15,8 @@ import Outerplanar.Wecc.Dichotomy.Decomp.Main
   threshold for the whole class, if and only if it excludes some `K₂,ₜ` as a minor.
 * `uniform_tfae`: the same for weighted `k`-ECC, and `k`-ECC at a single `k ≥ 2` already suffices.
 
-The threshold is far from sharp, and nothing is said about small `k`. `ClassECCAt` quantifies over
+The threshold is far from sharp, and nothing is said about small `k`. `Top/TopMinor.lean` proves the same
+with a threshold quadratic in `t` (`wecc_of_not_isMinor`), by a different argument. `ClassECCAt` quantifies over
 graphs on vertex types in `Type`, which is no restriction for finite graphs.
 
 ## Provenance

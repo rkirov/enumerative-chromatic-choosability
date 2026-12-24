@@ -482,16 +482,17 @@ topological minor** (`topMinorClosed_iff`, `Outerplanar/Wecc/Dichotomy/Top/TopMi
 in the comparator). Weighted `k`-ECC and a single `k ≥ 2` can be added as in the minor-closed case
 (`topMinorClosed_tfae`). This covers, for example, all graphs of maximum degree at most `Δ`.
 
-A graph without a subdivision of `K₂,ₜ` is weighted `k`-ECC for every `k ≥ (336 · topC t)²`
-(`wecc_of_not_top`), a bound of the form `t^O(t)`, about `10⁷¹` at `t = 4`. The proof averages out the
-vertices one at a time, in an order in which every vertex is cut off from the later ones by at most
-`2t + 2` vertices. The first proof, by Codex, is in
-[TopologicalDichotomy.md](Outerplanar/Wecc/TopologicalDichotomy.md), with a comparison of the two.
+**The threshold is quadratic in `t`:** a graph without `K₂,ₜ` as a topological minor is weighted `k`-ECC
+for every `k ≥ (2688000000·(t+1))²` (`wecc_of_not_isTopMinor`), about `2·10²⁰` at `t = 4`. The same
+holds for ordinary minors (`wecc_of_not_isMinor`), which improves `dichK t` above. On the other side
+`K₂,ₜ₋₁` itself needs `k` of order at least `√t`, by the obstruction above. The true order is not known.
 
-A [proposed quadratic bound](Outerplanar/Wecc/QuadraticTopological.md) uses finite differences
-of the log interaction. [Quadratic.lean](Outerplanar/Wecc/Dichotomy/Top/Quadratic.lean) checks
-several intermediate estimates. The full improvement to `O(t²)` awaits independent review
-and formalization.
+The proof averages out the vertices one at a time, in an order in which every vertex is cut off from the
+later ones by at most `2t + 2` vertices, and controls finite differences of the logarithm of the
+remaining density. The argument is by Codex, in
+[QuadraticTopological.md](Outerplanar/Wecc/QuadraticTopological.md). The first proof of the
+classification, also by Codex, is in
+[TopologicalDichotomy.md](Outerplanar/Wecc/TopologicalDichotomy.md).
 
 ## Standard of proof
 

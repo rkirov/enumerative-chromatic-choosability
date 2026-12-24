@@ -1,15 +1,14 @@
 # A quadratic threshold for excluding a subdivision of $K_{2,t}$
 
-24 December 2026. **Proposed paper proof, for independent review.** The
-classification itself is already [proved](Dichotomy/Top/TopMinor.lean).
-[Quadratic.lean](Dichotomy/Top/Quadratic.lean) checks the logarithm's pair
-sum given its input bounds, the pair update and its consequences using
-the existing walk bounds. The new product and logarithm estimates and the full improved
-threshold are not yet Lean theorems.
+24 December 2026. **Proved in Lean**, for topological minors
+(`wecc_of_not_isTopMinor`) and for ordinary minors (`wecc_of_not_isMinor`), both in
+[TopMinor.lean](Dichotomy/Top/TopMinor.lean). The argument is by Codex. Claude
+reviewed it step by step, found no error, and formalized it; §7 lists where the
+Lean proof differs.
 
 ## 1. Claim and change of method
 
-**Claim.** Write $q=2t+2$. Every finite simple graph without a subdivision
+**Theorem.** Write $q=2t+2$. Every finite simple graph without a subdivision
 of $K_{2,t}$ is weighted $k$-ECC whenever
 $$
  k\ge (336\cdot 4\,000\,000\,q)^2 .
@@ -18,10 +17,11 @@ In particular the uniform threshold is $O(t^2)$. The constant is generous.
 The same conclusion holds for exclusion as an ordinary minor, since
 [every subdivision gives a minor](Dichotomy/Topological.lean).
 
-The existing [one-site proof](Dichotomy/Top/Main.lean) pays $(32q)^q$
-in the edge estimate. Its product expansion selects subsets of real edges.
-To keep the expansion small it gives each selected real neighbour a
-discount $1/(32q)$, then has to undo all discounts on a single scope.
+The first one-site proof (in Lean at commit 05d7366, since replaced by the
+present one) paid $(32q)^q$ in the edge estimate. Its product expansion
+selected subsets of real edges. To keep the expansion small it gave each
+selected real neighbour a discount $1/(32q)$, then had to undo all discounts
+on a single scope.
 Here we work with finite differences of the **whole** log interaction.
 Only the neighbours at which a difference is taken need a discount.
 All other real factors stay intact and have product bounded by $e^{4q/k}$.
@@ -272,7 +272,7 @@ using $E_u s=1$, $s\le2$ and $\prod p_i\ge1-\sum|p_i-1|$ for nonnegative
 entries. Thus $\|h\|_\infty\le1/16$, and $m_0(\omega)\le1/4$.
 
 By the absolutely convergent log series, (9), and the existing
-[power bound](Dichotomy/Top/Norm.lean) for union convolution,
+[power bound](Dichotomy/Top/Weights.lean) for union convolution,
 $$
 \begin{aligned}
  m_{ij}(D(\log I))
@@ -347,38 +347,33 @@ estimate is vacuous.
 
 ## 7. Review and formalization
 
-The main new proof obligations are the two versions of the product rule
-(9), the interchange of the anchor at (10), and the passage from (12)
-to the moment bounds (13). In particular taking a maximum **after**
+The points checked with most care in the review were the two versions of the
+product rule (9), the interchange of the anchor at (10), and the passage from
+(12) to the moment bounds (13). In particular taking a maximum **after**
 averaging the marks would invalidate the product proof. The factor $2k$
 in (5) follows from the triangle inequality for actual differences. An
 arbitrary array on $k^2$ points could lose the full factor $k^2$.
 
-For Lean use functions on the full vertex type, zeroing differences
-outside the remaining set by independence. Even the convolution in (9)
-may immediately be enlarged to the existing union convolution. This
-avoids defining a new product when using power bounds. The following
-pieces are checked in [Quadratic.lean](Dichotomy/Top/Quadratic.lean).
+| Here | In Lean ([Dichotomy/Top](Dichotomy/Top)) |
+|---|---|
+| differences and the arrays $D$, $K$ (§§3–4) | one norm `nm R B`, with $R=\varnothing$ for $D$ and $R=\{u\}$ for $K$; the two labels of a vertex form one configuration on `V × Bool` (`Diff`) |
+| the product rule (9) | `dif_mul`, `nm_mul`, `arr_mul` (`Diff`) |
+| the array exponential (12) | moment bounds whose parameters add under products (`Typ.mul`), applied to $(1+H/n)^n$ (`Expo`) |
+| the logarithm (14) | the same with partial sums and `wt₂_pwW` (`Expo`, `Weights`) |
+| (5), (10), (13) | `abs_inter_le` (`State`), `nm_inter`, `Site.wt₁_le`, `Site.wt₂_le` (`Site`) |
+| one step (15) | `Quadratic.pair_update`, `State.elim` |
+| the cavity and the limit (§6) | `cavity_of_pos`, `balanced_limit` (`Main`) |
 
-* `osc_le`, `osc_pins` and `interaction_bound` prove (5) given the
-  pair average bounds at each spectator assignment.
-* `log_pair` and `pair_update` give the sum in (14) and the update
-  (15) from the moment bounds and the absolute series comparison.
-* `Large.forward` and `Large.last` apply the graph estimates at this
-  rate, respectively for the induction and the final pair.
-
-For the remaining steps use the proof of
-`exists_state` in [Main.lean](Dichotomy/Top/Main.lean) as a guide.
-Store the single $F$, an upper bound on the changes of unary projections,
-a lower bound on $E F$, and (4). The existing theorem with the larger
-threshold can remain available during formalization.
+`Quadratic.lean` (Codex) contains the pointwise bound (5) from averages, the
+pair update and the graph estimates at this rate. The Lean proof stores the
+single function $F$, as here, without a representation by scopes.
 
 ### Reproduction
 
 Run the following from the repository root with NumPy available.
 
 ```sh
-lake build Outerplanar.Wecc.Dichotomy.Top.Quadratic
+lake build Outerplanar.Wecc.Dichotomy.Top.TopMinor
 python3 -B Outerplanar/Wecc/check_quadratic.py
 ```
 

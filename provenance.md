@@ -378,9 +378,14 @@ published construction.
   - The conjecture, the mixed averages and a first, incomplete proof are by Claude.
   - The first complete proof is by Codex (`Outerplanar/Wecc/TopologicalDichotomy.md`), reviewed by
     Claude. The inequality for the pair weights and the bounds independent of depth are due to it.
-  - The proof in Lean follows its outline with a different elimination order, a one-vertex expansion
-    and a direct bound for the densities. These changes and the formalization are by Claude; their
-    only referee is Lean.
+  - A first proof in Lean (commit 05d7366, threshold `t^O(t)`) follows its outline with a different
+    elimination order, a one-vertex expansion and a direct bound for the densities. These changes are
+    by Claude; their only referee is Lean.
+  - **The threshold `O(t²)`**, also for ordinary minors (`wecc_of_not_isTopMinor`, `wecc_of_not_isMinor`),
+    is by Codex (`Outerplanar/Wecc/QuadraticTopological.md`): finite differences of the log
+    interaction, with the maximum over the unmarked vertices inside the average over the marked ones.
+    It keeps the order and the density bound of the first Lean proof. Reviewed and formalized by
+    Claude; `Top/Quadratic.lean` is by Codex.
 
   **Not ours:** Menger's theorem (`Top/Menger.lean`, the proof in Diestel, *Graph Theory*, §3.3);
   Weißauer's theorem on graphs without a large block

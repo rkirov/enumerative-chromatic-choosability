@@ -2,27 +2,28 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license.
 -/
-import Outerplanar.Wecc.Dichotomy.Top.Norm
+import Outerplanar.Wecc.Dichotomy.Top.Dens
+import Outerplanar.Wecc.Dichotomy.Top.Expo
 
 /-!
 # Averaging out one vertex
 
-`Site.elim`: let `u` be averaged with a density `s ≤ 2` against a product of factors `1 + φ f`, each
-with a scope containing `u`. The result is `exp (∑ T, Δ T)` with new functions `Δ T` on scopes
-without `u`. They satisfy the same mixed bounds with one additional factor `θ`, up to a constant
-depending on the number of factors which are not small, and the weight of the new scopes containing
-a pair `i`, `j` is at most a constant times
+For a function `F` of the coordinates and a vertex `u`,
 
-  `(weight of the factors containing i and j) + (weight containing i) * (weight containing j)`.
+  `F x = eu u F x + una F u (x u) + inter u F x`,
 
-The factors listed in `Re` are the edges at `u`; they have weight one, and each comes with its own
-second vertex in `N`. The others are small.
+where `eu u F` is the average over the coordinate at `u`, `una F u` is the centred function of the
+coordinate at `u` and `inter u F` is the interaction of `u` with the other coordinates. The pair weight of
+`F` is `pw F i j = wt₂ (arr ∅ F) i j / 8`.
+
+`Site`: the interaction is bounded by `b`, and there are at most `q` further factors
+`M j (x u) (x j)`, `j ∈ N`. The average `site x` over `x u` of `s (x u) * exp (inter u F x) * ∏ j ∈ N, M j` is
+`1 + h` with `|h| ≤ 1 / 16`, and the weights of `h` are estimated by those of `F`
+(`Site.wt₀_le`, `Site.wt₁_le`, `Site.wt₂_le`).
 
 ## Provenance
 
-The estimate is (7) of `Outerplanar/Wecc/TopologicalDichotomy.md` (Codex) for a batch of one vertex,
-with a proof by the submultiplicative weights of `Expn` in place of a cluster expansion. Argument
-and formalization by Claude.
+`Outerplanar/Wecc/QuadraticTopological.md`, §§3–5 (Codex). Formalized by Claude.
 -/
 
 set_option linter.unusedSectionVars false
@@ -32,349 +33,427 @@ namespace Outerplanar.Wecc.Dichotomy
 open Finset
 open scoped BigOperators
 
-variable {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} [NeZero k] {ι : Type} [Fintype ι]
-  [DecidableEq ι] {N Q : Finset V} {θ Λ : ℝ} {u : V} {φ : ι → (V → Fin k) → ℝ}
-  {sc : ι → Finset V} {w v : ι → ℝ} {Re : Finset ι} {nb : ι → V} {s : Fin k → ℝ}
+variable {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} [NeZero k]
+  {F : (V → Fin k) → ℝ} {B : Finset V} {u i j : V}
 
-/-- The data of one averaging step. The weights `w` bound the factors, the weights `v` are used for
-counting. -/
-structure Site (θ Λ : ℝ) (N Q : Finset V) (u : V) (φ : ι → (V → Fin k) → ℝ) (sc : ι → Finset V)
-    (w v : ι → ℝ) (Re : Finset ι) (nb : ι → V) (s : Fin k → ℝ) : Prop where
-  par : Par θ Λ N
-  mem : ∀ f, u ∈ sc f
-  sub : ∀ f, (sc f).erase u ⊆ Q
-  triv : ∀ f, sc f = {u} → ∀ x, φ f x = 0
-  dep : ∀ f, Dep (sc f) (φ f)
-  bd : ∀ f, Bd θ (sc f) (φ f) (w f)
-  w_nonneg : ∀ f, 0 ≤ w f
-  v_nonneg : ∀ f, 0 ≤ v f
-  w_le : ∀ f, w f ≤ v f * if f ∈ Re then Λ else 1
-  nb_inj : ∀ f ∈ Re, ∀ g ∈ Re, nb f = nb g → f = g
-  nb_mem : ∀ f ∈ Re, nb f ∈ sc f ∧ nb f ∈ N ∧ nb f ≠ u
-  total : ∑ f, v f ≤ 1 / 16
+/-! ### The three parts of a function -/
+
+/-- The average over the coordinate at `u`. -/
+noncomputable def eu (u : V) (F : (V → Fin k) → ℝ) (x : V → Fin k) : ℝ :=
+  𝔼 i, F (Function.update x u i)
+
+/-- The centred function of the coordinate at `v`. -/
+noncomputable def una (F : (V → Fin k) → ℝ) (v : V) (i : Fin k) : ℝ :=
+  𝔼 x, F (Function.update x v i) - 𝔼 x, F x
+
+/-- The interaction of `u` with the other coordinates. -/
+noncomputable def inter (u : V) (F : (V → Fin k) → ℝ) (x : V → Fin k) : ℝ :=
+  F x - eu u F x - una F u (x u)
+
+/-- The pair weight. -/
+noncomputable def pw (F : (V → Fin k) → ℝ) (i j : V) : ℝ := wt₂ (arr ∅ F) i j / 8
+
+theorem pw_nonneg (F : (V → Fin k) → ℝ) (i j : V) : 0 ≤ pw F i j :=
+  div_nonneg (wt₂_nonneg (arr_nonneg _ _) _ _) (by norm_num)
+
+theorem pw_eq_zero {S : Finset V} (hF : Dep S F) (hj : j ∉ S) : pw F i j = 0 := by
+  rw [pw, wt₂, sum_eq_zero, zero_div]
+  intro B _
+  by_cases h : j ∈ B
+  · rw [arr_eq_zero hF fun h' => hj (h' h), zero_mul]
+  · simp [memb, h]
+
+theorem dep_eu (u : V) (F : (V → Fin k) → ℝ) : Dep (univ.erase u) (eu u F) := fun x y h => by
+  refine expect_congr rfl fun i _ => congrArg F (funext fun v => ?_)
+  by_cases hv : v = u
+  · subst hv; simp
+  · simp [hv, h v (mem_erase.mpr ⟨hv, mem_univ _⟩)]
+
+theorem Dep.eu {S : Finset V} (hF : Dep S F) : Dep (S.erase u) (eu u F) := fun x y h => by
+  refine expect_congr rfl fun i _ => hF _ _ fun v hv => ?_
+  by_cases hvu : v = u
+  · subst hvu; simp
+  · simp [hvu, h v (mem_erase.mpr ⟨hvu, hv⟩)]
+
+theorem expect_eu (u : V) (F : (V → Fin k) → ℝ) : 𝔼 x, eu u F x = 𝔼 x, F x := (expect_update u F).symm
+
+theorem una_avg (F : (V → Fin k) → ℝ) (v : V) : 𝔼 i, una F v i = 0 := by
+  unfold una
+  rw [expect_sub_distrib, Fintype.expect_const, expect_comm, ← expect_update, sub_self]
+
+theorem dif_update (hu : u ∉ B) (i : Fin k) (x y : V → Fin k) :
+    dif B (fun z => F (Function.update z u i)) x y = dif B F (Function.update x u i) y := by
+  refine sum_congr rfl fun A hA => ?_
+  rw [piecewise_update fun h => hu (mem_powerset.mp hA h)]
+
+theorem dif_eu (hu : u ∉ B) (x y : V → Fin k) :
+    dif B (eu u F) x y = 𝔼 i, dif B F (Function.update x u i) y := by
+  have h1 : dif B (eu u F) x y = 𝔼 i, dif B (fun z => F (Function.update z u i)) x y :=
+    dif_expect (fun (i : Fin k) z => F (Function.update z u i))
+  rw [h1]
+  exact expect_congr rfl fun i _ => dif_update hu i x y
+
+theorem dif_inter (hu : u ∉ B) (hB : B.Nonempty) (x y : V → Fin k) :
+    dif B (inter u F) x y = 𝔼 i, dif (insert u B) F x (Function.update y u i) := by
+  obtain ⟨v, hv⟩ := hB
+  have h0 : dif B (fun z => una F u (z u)) x y = 0 :=
+    dif_eq_zero (dep_coord (mem_singleton_self u) (una F u)) hv
+      fun h => hu (mem_singleton.mp h ▸ hv)
+  have h1 : dif B (inter u F) x y = dif B F x y - dif B (eu u F) x y := by
+    have e1 := dif_sub (B := B) (f := fun z => F z - eu u F z) (g := fun z => una F u (z u)) (x := x)
+      (y := y)
+    have e2 := dif_sub (B := B) (f := F) (g := eu u F) (x := x) (y := y)
+    rw [h0, sub_zero, e2] at e1
+    exact e1
+  have h2 : ∀ (z : V → Fin k) i, dif B F z (Function.update y u i) = dif B F z y := fun z i =>
+    dif_congr_right fun w hw => Function.update_of_ne (by rintro rfl; exact hu hw) _ _
+  simp only [dif_insert hu, Function.update_self, h2]
+  rw [h1, dif_eu hu, expect_sub_distrib, Fintype.expect_const]
+
+/-- The interaction at `u` is controlled by the differences marked at `u`. -/
+theorem nm_inter (hu : u ∉ B) (hB : B.Nonempty) :
+    nm {u} B (inter u F) ≤ nm ∅ (insert u B) F := by
+  have h1 : ∀ w, mx {u} B (inter u F) w
+      ≤ condE (univ.erase (u, true)) (mx ∅ (insert u B) F) w := by
+    intro w
+    refine mx_le fun x y hx hy => ?_
+    rw [dif_inter hu hB, condE_erase]
+    refine (abs_expect_le _ _).trans (expect_le_expect fun i _ => abs_dif_le_mx (fun v hv => ?_)
+      fun v hv => ?_)
+    · rw [Function.update_of_ne (by simp)]
+      exact hx v (by rw [union_empty, mem_insert] at hv; simpa [or_comm] using hv)
+    · by_cases h : v = u
+      · subst h; simp
+      · rw [Function.update_of_ne h, Function.update_of_ne (by simp [h])]
+        exact hy v ((mem_insert.mp hv).resolve_left h)
+  refine nm_le fun o w => (condE_mono h1 w).trans ?_
+  rw [condE_condE]
+  exact condE_le_nm inter_subset_left w
+
+theorem arr_inter (hu : u ∉ B) (hB : B.Nonempty) :
+    arr {u} (inter u F) B ≤ arr ∅ F (insert u B) / 8 := by
+  rw [arr_of_disjoint (disjoint_singleton_right.mpr hu), arr_empty_left, card_insert_of_notMem hu,
+    pow_succ]
+  have := mul_le_mul_of_nonneg_left (nm_inter (F := F) hu hB) (show (0 : ℝ) ≤ 8 ^ B.card by positivity)
+  linarith
+
+/-- Sums over the marks of the interaction. -/
+theorem sum_inter_le {φ : Finset V → ℝ} (h0 : φ ∅ = 0) (hφ : ∀ B, 0 ≤ φ B)
+    (hm : ∀ B, φ B ≤ φ (insert u B)) :
+    ∑ B, arr {u} (inter u F) B * φ B ≤ (∑ B, arr ∅ F B * (memb u B * φ B)) / 8 := by
+  have h1 : ∑ B, arr {u} (inter u F) B * φ B
+      = ∑ B with u ∉ B, arr {u} (inter u F) B * φ B := by
+    rw [sum_filter]
+    refine sum_congr rfl fun B _ => ?_
+    by_cases h : u ∈ B
+    · rw [arr_of_not_disjoint fun h' => disjoint_singleton_right.mp h' h, zero_mul]
+      simp [h]
+    · simp [h]
+  have h2 : ∑ B, arr ∅ F B * (memb u B * φ B) = ∑ B with u ∈ B, arr ∅ F B * φ B := by
+    rw [sum_filter]
+    exact sum_congr rfl fun B _ => by unfold memb; split_ifs <;> simp
+  have h3 : ∑ B with u ∈ B, arr ∅ F B * φ B
+      = ∑ B with u ∉ B, arr ∅ F (insert u B) * φ (insert u B) := by
+    refine sum_nbij' (fun B => B.erase u) (fun B => insert u B) ?_ ?_ ?_ ?_ ?_
+    · intro B _; simp
+    · intro B _; simp
+    · intro B hB; exact insert_erase (mem_filter.mp hB).2
+    · intro B hB; exact erase_insert (mem_filter.mp hB).2
+    · intro B hB; rw [insert_erase (mem_filter.mp hB).2]
+  rw [h1, h2, h3, sum_div]
+  refine sum_le_sum fun B hB => ?_
+  have hu : u ∉ B := (mem_filter.mp hB).2
+  rcases B.eq_empty_or_nonempty with rfl | hne
+  · rw [h0, mul_zero]
+    exact div_nonneg (mul_nonneg (arr_nonneg _ _ _) (hφ _)) (by norm_num)
+  · refine (mul_le_mul (arr_inter hu hne) (hm B) (hφ B)
+      (div_nonneg (arr_nonneg _ _ _) (by norm_num))).trans (le_of_eq (by ring))
+
+theorem memb_insert (i u : V) (B : Finset V) : memb i B ≤ memb i (insert u B) := by
+  unfold memb
+  by_cases h : i ∈ B
+  · rw [ite_eq_left h, ite_eq_left (mem_insert_of_mem h)]
+  · rw [ite_eq_right h]; split_ifs <;> norm_num
+
+/-- The pair weight of the differences marked at `u`. -/
+noncomputable def pw₃ (u : V) (F : (V → Fin k) → ℝ) (i j : V) : ℝ :=
+  (∑ B, arr ∅ F B * (memb u B * (memb i B * memb j B))) / 8
+
+theorem pw₃_nonneg (u : V) (F : (V → Fin k) → ℝ) (i j : V) : 0 ≤ pw₃ u F i j :=
+  div_nonneg (sum_nonneg fun _ _ => mul_nonneg (arr_nonneg _ _ _) (mul_nonneg (memb_nonneg _ _)
+    (mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _)))) (by norm_num)
+
+/-- The pair weights at `u`. -/
+noncomputable def pwu (u : V) (F : (V → Fin k) → ℝ) (i : V) : ℝ := if i = u then 0 else pw F u i
+
+theorem pwu_nonneg (i : V) : 0 ≤ pwu u F i := by
+  unfold pwu; split_ifs
+  · exact le_rfl
+  · exact pw_nonneg _ _ _
+
+theorem wt₁_inter (i : V) : wt₁ (arr {u} (inter u F)) i ≤ pwu u F i := by
+  unfold pwu
+  split_ifs with h
+  · subst h
+    refine le_of_eq (sum_eq_zero fun B _ => ?_)
+    by_cases h : i ∈ B
+    · rw [arr_of_not_disjoint fun h' => disjoint_singleton_right.mp h' h, zero_mul]
+    · simp [memb, h]
+  · exact sum_inter_le (by simp [memb]) (memb_nonneg i) (memb_insert i u)
+
+theorem wt₂_inter (i j : V) : wt₂ (arr {u} (inter u F)) i j ≤ pw₃ u F i j :=
+  sum_inter_le (φ := fun B => memb i B * memb j B) (by simp [memb])
+    (fun B => mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _))
+    fun B => mul_le_mul (memb_insert i u B) (memb_insert j u B) (memb_nonneg _ _) (memb_nonneg _ _)
+
+theorem wt₀_le_sum {ω : Finset V → ℝ} (hω : ∀ T, 0 ≤ ω T) : wt₀ ω ≤ ω ∅ + ∑ i, wt₁ ω i := by
+  have h1 : ∑ i, wt₁ ω i = ∑ T, ω T * ∑ i, memb i T := by
+    simp only [wt₁, mul_sum]; exact sum_comm
+  rw [h1, wt₀, ← add_sum_erase univ _ (mem_univ (∅ : Finset V)),
+    ← add_sum_erase univ (fun T => ω T * ∑ i, memb i T) (mem_univ (∅ : Finset V))]
+  have h2 : ω ∅ * ∑ i, memb i (∅ : Finset V) = 0 := by simp [memb]
+  rw [h2, zero_add]
+  refine add_le_add_right (sum_le_sum fun T hT => le_mul_of_one_le_right (hω T) ?_) _
+  obtain ⟨v, hv⟩ := nonempty_iff_ne_empty.mpr (ne_of_mem_erase hT)
+  refine le_trans (le_of_eq ?_) (single_le_sum (fun i _ => memb_nonneg i T) (mem_univ v))
+  simp [memb, hv]
+
+/-- The average over the coordinate at `u` loses the differences marked at `u`. -/
+theorem pw_eu (i j : V) : pw (eu u F) i j ≤ pw F i j - pw₃ u F i j := by
+  rw [pw, pw, pw₃, ← sub_div, wt₂, wt₂, ← sum_sub_distrib]
+  refine div_le_div_of_nonneg_right (sum_le_sum fun B _ => ?_) (by norm_num)
+  have h0 : 0 ≤ memb i B * memb j B := mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _)
+  by_cases hu : u ∈ B
+  · rw [arr_eq_zero (dep_eu u F) fun h => (mem_erase.mp (h hu)).1 rfl]
+    simp [memb, hu]
+  · have h1 : nm ∅ B (eu u F) ≤ nm ∅ B F := by
+      refine nm_mono_of fun w => mx_le fun x y hx hy => ?_
+      rw [dif_eu hu]
+      refine (abs_expect_le _ _).trans ((expect_le_expect fun i _ => abs_dif_le_mx (R := ∅) (w := w)
+        (fun v hv => ?_) hy).trans (le_of_eq (Fintype.expect_const _)))
+      rw [Function.update_of_ne fun e => hu (by rw [← e]; simpa using hv)]
+      exact hx v hv
+    have h2 : arr ∅ (eu u F) B ≤ arr ∅ F B := by
+      rw [arr_empty_left, arr_empty_left]
+      exact mul_le_mul_of_nonneg_left h1 (by positivity)
+    have h3 : memb u B = 0 := by simp [memb, hu]
+    rw [h3, zero_mul, mul_zero, sub_zero]
+    exact mul_le_mul_of_nonneg_right h2 h0
+
+/-! ### The average at the site -/
+
+/-- The factors at `u`. -/
+noncomputable def fac (u : V) (F : (V → Fin k) → ℝ) (M : V → Fin k → Fin k → ℝ) (N : Finset V)
+    (x : V → Fin k) : ℝ :=
+  Real.exp (inter u F x) * ∏ j ∈ N, M j (x u) (x j)
+
+/-- The average over the coordinate at `u`. -/
+noncomputable def site (u : V) (s : Fin k → ℝ) (J : (V → Fin k) → ℝ) (x : V → Fin k) : ℝ :=
+  𝔼 i, s i * J (Function.update x u i)
+
+theorem dep_site (u : V) (s : Fin k → ℝ) (J : (V → Fin k) → ℝ) : Dep (univ.erase u) (site u s J) :=
+  fun x y h => by
+    refine expect_congr rfl fun i _ => congrArg (fun z => s i * J z) (funext fun v => ?_)
+    by_cases hv : v = u
+    · subst hv; simp
+    · simp [hv, h v (mem_erase.mpr ⟨hv, mem_univ _⟩)]
+
+theorem arr_site {s : Fin k → ℝ} (hs0 : ∀ i, 0 ≤ s i) (hs : ∀ i, s i ≤ 2) (J : (V → Fin k) → ℝ)
+    (B : Finset V) : arr ∅ (site u s J) B ≤ 2 * arr {u} J B := by
+  by_cases hu : u ∈ B
+  · rw [arr_eq_zero (dep_site u s J) fun h => (mem_erase.mp (h hu)).1 rfl]
+    exact mul_nonneg zero_le_two (arr_nonneg _ _ _)
+  have h1 : ∀ w, mx ∅ B (site u s J) w
+      ≤ 2 * condE (univ.erase (u, false)) (mx {u} B J) w := by
+    intro w
+    refine mx_le fun x y hx hy => ?_
+    have e : dif B (site u s J) x y = 𝔼 i, s i * dif B J (Function.update x u i) y := by
+      have e1 : dif B (site u s J) x y
+          = 𝔼 i, dif B (fun z => s i * J (Function.update z u i)) x y :=
+        dif_expect (fun (i : Fin k) z => s i * J (Function.update z u i))
+      rw [e1]
+      refine expect_congr rfl fun i _ => ?_
+      rw [dif_const_mul, dif_update hu]
+    rw [e, condE_erase, mul_expect]
+    refine (abs_expect_le _ _).trans (expect_le_expect fun i _ => ?_)
+    rw [abs_mul, abs_of_nonneg (hs0 i)]
+    refine mul_le_mul (hs i) (abs_dif_le_mx (fun v hv => ?_) fun v hv => ?_) (abs_nonneg _)
+      zero_le_two
+    · by_cases h : v = u
+      · subst h; simp
+      · rw [Function.update_of_ne h, Function.update_of_ne (by simp [h])]
+        exact hx v (by simpa [h] using hv)
+    · rw [Function.update_of_ne (by simp)]; exact hy v hv
+  have h2 : nm ∅ B (site u s J) ≤ 2 * nm {u} B J := by
+    refine nm_le fun o w => (condE_mono h1 w).trans ?_
+    rw [condE_const_mul, condE_condE]
+    exact mul_le_mul_of_nonneg_left (condE_le_nm inter_subset_left w) zero_le_two
+  rw [arr_empty_left, arr_of_disjoint (disjoint_singleton_right.mpr hu)]
+  have := mul_le_mul_of_nonneg_left h2 (show (0 : ℝ) ≤ 8 ^ B.card by positivity)
+  linarith
+
+/-- The hypotheses at the vertex `u`. The number `σ` bounds the outgoing pair weight. -/
+structure Site (u : V) (F : (V → Fin k) → ℝ) (M : V → Fin k → Fin k → ℝ) (N : Finset V)
+    (s : Fin k → ℝ) (q : ℕ) (b : ℝ) : Prop where
+  bd : ∀ x, |inter u F x| ≤ b
+  b_le : b ≤ 1 / 128
+  out : ∑ i, pwu u F i + 48 / k * q ≤ 1 / 128
+  adm : ∀ j ∈ N, Adm k (M j)
+  notMem : u ∉ N
+  card : N.card ≤ q
   s_nonneg : ∀ i, 0 ≤ s i
   s_le : ∀ i, s i ≤ 2
   s_avg : 𝔼 i, s i = 1
 
-/-- The remaining vertices of a set of factors. -/
-def pins (sc : ι → Finset V) (u : V) (F : Finset ι) : Finset V := (F.biUnion sc).erase u
-
-/-- The average of a product of factors. -/
-noncomputable def amp (φ : ι → (V → Fin k) → ℝ) (u : V) (s : Fin k → ℝ) (F : Finset ι)
-    (x : V → Fin k) : ℝ := 𝔼 i, s i * ∏ f ∈ F, φ f (Function.update x u i)
-
-/-- The first-order expansion of the average. -/
-noncomputable def fam (φ : ι → (V → Fin k) → ℝ) (sc : ι → Finset V) (u : V) (s : Fin k → ℝ)
-    (T : Finset V) (x : V → Fin k) : ℝ :=
-  ∑ F : Finset ι with F.Nonempty ∧ pins sc u F = T, amp φ u s F x
-
-/-- Its weights. -/
-noncomputable def famW (v : ι → ℝ) (sc : ι → Finset V) (u : V) (T : Finset V) : ℝ :=
-  ∑ F : Finset ι with F.Nonempty ∧ pins sc u F = T, 2 * ∏ f ∈ F, v f
-
 namespace Site
 
-variable (H : Site θ Λ N Q u φ sc w v Re nb s)
+variable {M : V → Fin k → Fin k → ℝ} {N : Finset V} {s : Fin k → ℝ} {q : ℕ} {b : ℝ}
+  (H : Site u F M N s q b)
 include H
 
-theorem prod_bd {F : Finset ι} (hF : F.Nonempty) : Dep (F.biUnion sc) (fun x => ∏ f ∈ F, φ f x) ∧
-    Bd θ (F.biUnion sc) (fun x => ∏ f ∈ F, φ f x) (∏ f ∈ F, w f) := by
-  induction hF using Finset.Nonempty.cons_induction with
-  | singleton a => simpa using ⟨H.dep a, H.bd a⟩
-  | cons a F ha hF ih =>
-    obtain ⟨b, hb⟩ := hF
-    rw [cons_eq_insert, biUnion_insert]
-    simp only [prod_insert ha]
-    exact ⟨((H.dep a).mono subset_union_left).mul (ih.1.mono subset_union_right),
-      Bd.mul_meet H.par.pos.le (H.dep a) ih.1 (H.bd a) ih.2
-        ⟨u, mem_inter.mpr ⟨H.mem a, mem_biUnion.mpr ⟨b, hb, H.mem b⟩⟩⟩⟩
+theorem b_nonneg : 0 ≤ b := (abs_nonneg _).trans (H.bd fun _ => 0)
 
-theorem prod_w_le (F : Finset ι) :
-    ∏ f ∈ F, w f ≤ (∏ f ∈ F, v f) * Λ ^ (pins sc u F ∩ N).card := by
-  have h1 : ∏ f ∈ F, w f ≤ ∏ f ∈ F, (v f * if f ∈ Re then Λ else 1) :=
-    prod_le_prod₀ (fun f _ => H.w_nonneg f) fun f _ => H.w_le f
-  refine h1.trans ?_
-  rw [prod_mul_distrib, prod_ite, prod_const, prod_const_one, mul_one]
-  refine mul_le_mul_of_nonneg_left (pow_le_pow_right₀ H.par.one_le ?_)
-    (prod_nonneg fun f _ => H.v_nonneg f)
-  refine card_le_card_of_injOn nb (fun f hf => ?_) fun f hf g hg => ?_
-  · obtain ⟨hfF, hfR⟩ := mem_filter.mp hf
-    obtain ⟨h1, h2, h3⟩ := H.nb_mem f hfR
-    exact mem_inter.mpr ⟨mem_erase.mpr ⟨h3, mem_biUnion.mpr ⟨f, hfF, h1⟩⟩, h2⟩
-  · exact H.nb_inj f (mem_filter.mp hf).2 g (mem_filter.mp hg).2
+theorem qk : 48 / k * (q : ℝ) ≤ 1 / 128 := by
+  linarith [H.out, sum_nonneg fun i (_ : i ∈ (univ : Finset V)) => pwu_nonneg (u := u) (F := F) i]
 
-omit H in
-theorem amp_eq (F : Finset ι) (x : V → Fin k) :
-    amp φ u s F x = condE (univ.erase u) (fun y => s (y u) * ∏ f ∈ F, φ f y) x := by
-  rw [condE_erase]; simp only [Function.update_self]; rfl
+/-- The single weights at `u`, including the matrices. -/
+theorem typ : Typ {u} (fac u F M N) (1 / 16) (fun i => pwu u F i + if i ∈ N then (48 / k : ℝ) else 0)
+    (pw₃ u F) := by
+  have hR : ({u} : Finset V).card ≤ 1 := by simp
+  have h1 : Typ {u} (fun x => Real.exp (inter u F x)) (b + ∑ i, pwu u F i) (pwu u F) (pw₃ u F) := by
+    refine Typ.exp hR ?_ wt₁_inter fun i j _ => wt₂_inter i j
+    exact (wt₀_le_sum (arr_nonneg _ _)).trans
+      (add_le_add (arr_empty_le H.bd) (sum_le_sum fun i _ => wt₁_inter i))
+  have h2 := h1.mul hR (Typ.prod hR N fun j hj =>
+    Typ.mat (V := V) (H.adm j hj) (u := u) (j := j) fun e => H.notMem (e ▸ hj))
+  have ha : b + ∑ i, pwu u F i + ∑ _j ∈ N, (4 / k + 48 / k : ℝ) ≤ 1 / 16 := by
+    rw [sum_const, nsmul_eq_mul]
+    have hN : (N.card : ℝ) ≤ q := by exact_mod_cast H.card
+    have e1 : (N.card : ℝ) * (4 / k + 48 / k) ≤ q * (4 / k + 48 / k) :=
+      mul_le_mul_of_nonneg_right hN (by positivity)
+    have e2 : (q : ℝ) * (4 / k + 48 / k) = 13 / 12 * (48 / k * q) := by ring
+    linarith [H.out, H.b_le, H.qk]
+  have hA : (fun i => pwu u F i + ∑ j ∈ N, if i = j then (48 / k : ℝ) else 0)
+      = fun i => pwu u F i + if i ∈ N then (48 / k : ℝ) else 0 := by
+    funext i; rw [sum_ite_eq]
+  have he := Real.exp_le_exp.mpr ha
+  simp only [sum_const_zero, add_zero, hA] at h2
+  refine ⟨h2.h0.trans he, fun i => (h2.h1 i).trans (mul_le_mul_of_nonneg_right he ?_),
+    fun i j hij => (h2.h2 i j hij).trans (mul_le_mul_of_nonneg_right he ?_)⟩
+  · exact add_nonneg (pwu_nonneg i) (by split_ifs <;> positivity)
+  · refine add_nonneg (pw₃_nonneg _ _ _ _) (mul_nonneg ?_ ?_) <;>
+      exact add_nonneg (pwu_nonneg _) (by split_ifs <;> positivity)
 
-theorem amp_dep (F : Finset ι) (hF : F.Nonempty) : Dep (pins sc u F) (amp φ u s F) := by
-  intro x y hxy
-  refine expect_congr rfl fun i _ => congrArg (s i * ·) ((H.prod_bd hF).1 _ _ fun z hz => ?_)
-  by_cases h : z = u
-  · subst h; simp
-  · simp only [Function.update_of_ne h]
-    exact hxy z (mem_erase.mpr ⟨h, hz⟩)
+theorem site_eq (x : V → Fin k) : site u s (fac u F M N) x
+    = 𝔼 i, s i * ker (inter u F) M N u i x := by
+  refine expect_congr rfl fun i _ => ?_
+  rw [fac, ker, Function.update_self]
+  congr 2
+  exact prod_congr rfl fun j hj => by
+    rw [Function.update_of_ne (by rintro rfl; exact H.notMem hj)]
 
-theorem amp_bd (F : Finset ι) (hF : F.Nonempty) :
-    Bd θ (pins sc u F) (amp φ u s F) (2 * (∏ f ∈ F, v f) * cst θ Λ N (pins sc u F)) := by
-  intro B hB x
-  have hθ := H.par.pos.le
-  obtain ⟨p, hp, hpB⟩ := exists_of_ssubset hB
-  have huB : u ∉ B := fun h => (mem_erase.mp (hB.1 h)).1 rfl
-  obtain ⟨b, hb⟩ := id hF
-  have hs : insert u B ⊂ F.biUnion sc := by
-    refine ⟨insert_subset (mem_biUnion.mpr ⟨b, hb, H.mem b⟩) fun z hz => mem_of_mem_erase (hB.1 hz),
-      fun h => ?_⟩
-    rcases mem_insert.mp (h (mem_of_mem_erase hp)) with h | h
-    · exact (mem_erase.mp hp).1 h
-    · exact hpB h
-  have h1 : ∀ y, |amp φ u s F y|
-      ≤ condE (univ.erase u) (fun y => 2 * |∏ f ∈ F, φ f y|) y := by
-    intro y
-    rw [amp_eq]
-    refine (abs_condE_le _ _ _).trans (condE_mono (fun z => ?_) y)
-    rw [abs_mul, abs_of_nonneg (H.s_nonneg _)]
-    exact mul_le_mul_of_nonneg_right (H.s_le _) (abs_nonneg _)
-  refine (condE_mono h1 x).trans ?_
-  have e : Bᶜ ∩ univ.erase u = (insert u B)ᶜ := by
-    ext z; simp only [mem_inter, mem_compl, mem_erase, mem_univ, and_true, mem_insert, not_or]; tauto
-  rw [condE_condE, e, condE_const_mul]
-  have h2 := (H.prod_bd hF).2 _ hs x
-  rw [card_insert_of_notMem huB] at h2
-  have h3 := mul_le_mul_of_nonneg_right (H.prod_w_le F) (pow_nonneg hθ (B.card + 1))
-  calc 2 * condE (insert u B)ᶜ (fun y => |∏ f ∈ F, φ f y|) x
-      ≤ 2 * ((∏ f ∈ F, v f) * Λ ^ (pins sc u F ∩ N).card * θ ^ (B.card + 1)) := by linarith
-    _ = _ := by rw [cst, pow_succ]; ring
+/-- **The average is close to one.** -/
+theorem abs_sub_one_le (x : V → Fin k) : |site u s (fac u F M N) x + -1| ≤ 1 / 16 := by
+  have hb0 := H.b_nonneg
+  have hb := H.b_le
+  have hq := H.qk
+  have hq0 : 0 ≤ 48 / k * (q : ℝ) := by positivity
+  rw [H.site_eq, abs_le]
+  constructor
+  · have h1 : ∀ i, s i * (Real.exp (-b) * (1 - ∑ j ∈ N, |M j i (x j) - 1|))
+        ≤ s i * ker (inter u F) M N u i x := fun i =>
+      mul_le_mul_of_nonneg_left (le_ker H.bd H.adm i x) (H.s_nonneg i)
+    have h2 := expect_le_expect fun i (_ : i ∈ (univ : Finset (Fin k))) => h1 i
+    have h3 : 𝔼 i, s i * (Real.exp (-b) * (1 - ∑ j ∈ N, |M j i (x j) - 1|))
+        = Real.exp (-b) * (1 - ∑ j ∈ N, 𝔼 i, s i * |M j i (x j) - 1|) := by
+      have e : 1 - ∑ j ∈ N, 𝔼 i, s i * |M j i (x j) - 1|
+          = 𝔼 i, (s i - ∑ j ∈ N, s i * |M j i (x j) - 1|) := by
+        rw [expect_sub_distrib, H.s_avg, expect_sum_comm]
+      rw [e, mul_expect]
+      refine expect_congr rfl fun i _ => ?_
+      rw [← mul_sum]; ring
+    have h4 : ∑ j ∈ N, 𝔼 i, s i * |M j i (x j) - 1| ≤ 48 / k * q := by
+      have h5 : ∀ j ∈ N, 𝔼 i, s i * |M j i (x j) - 1| ≤ 48 / k := fun j hj => by
+        have h6 : 𝔼 i, s i * |M j i (x j) - 1| ≤ 𝔼 i, 2 * |M j i (x j) - 1| :=
+          expect_le_expect fun i _ => mul_le_mul_of_nonneg_right (H.s_le i) (abs_nonneg _)
+        rw [← mul_expect] at h6
+        have h7 := (H.adm j hj).expect_dev_col (x j)
+        have h8 : (48 / k : ℝ) = 16 * (3 / k) := by ring
+        have h9 : (0 : ℝ) ≤ 3 / k := by positivity
+        linarith
+      refine (sum_le_sum h5).trans ?_
+      rw [sum_const, nsmul_eq_mul, mul_comm]
+      exact mul_le_mul_of_nonneg_left (by exact_mod_cast H.card) (by positivity)
+    rw [h3] at h2
+    have h5 := Real.add_one_le_exp (-b)
+    have h6 : (1 - 1 / 128) * (1 - 1 / 128)
+        ≤ Real.exp (-b) * (1 - ∑ j ∈ N, 𝔼 i, s i * |M j i (x j) - 1|) :=
+      mul_le_mul (by linarith) (by linarith) (by norm_num) (Real.exp_pos _).le
+    linarith
+  · have h1 : 𝔼 i, s i * ker (inter u F) M N u i x ≤ 𝔼 i, s i * Real.exp (b + 4 * q / k) :=
+      expect_le_expect fun i _ => mul_le_mul_of_nonneg_left (ker_le H.bd H.adm H.card i x)
+        (H.s_nonneg i)
+    rw [← expect_mul, H.s_avg, one_mul] at h1
+    have h2 : 4 * (q : ℝ) / k = 1 / 12 * (48 / k * q) := by ring
+    have h3 : 0 ≤ b + 4 * q / k := by positivity
+    have h4 := (abs_le.mp (Real.abs_exp_sub_one_le (x := b + 4 * q / k)
+      (by rw [abs_of_nonneg h3]; linarith))).2
+    rw [abs_of_nonneg h3] at h4
+    linarith
 
-theorem expn : Expn θ Λ N Q (fam φ sc u s) (famW v sc u) where
-  nonneg T := sum_nonneg fun F _ => mul_nonneg zero_le_two (prod_nonneg fun f _ => H.v_nonneg f)
-  dep T := Dep.sum fun F hF => by
-    obtain ⟨h1, h2⟩ := (mem_filter.mp hF).2
-    exact h2 ▸ H.amp_dep F h1
-  empty x := sum_eq_zero fun F hF => by
-    obtain ⟨⟨f, hf⟩, h2⟩ := (mem_filter.mp hF).2
-    have h3 : sc f = {u} := by
-      refine Subset.antisymm (fun z hz => ?_) (singleton_subset_iff.mpr (H.mem f))
-      by_contra hzu
-      have : z ∈ pins sc u F := mem_erase.mpr ⟨fun e => hzu (mem_singleton.mpr e),
-        mem_biUnion.mpr ⟨f, hf, hz⟩⟩
-      rw [h2] at this
-      exact notMem_empty _ this
-    refine (expect_congr rfl fun i _ => ?_).trans (expect_const_zero _)
-    rw [prod_eq_zero hf (H.triv f h3 _), mul_zero]
-  supp T hT x := sum_eq_zero fun F hF => by
-    refine absurd (fun z hz => ?_) hT
-    rw [← (mem_filter.mp hF).2.2] at hz
-    obtain ⟨h1, h2⟩ := mem_erase.mp hz
-    obtain ⟨f, -, h3⟩ := mem_biUnion.mp h2
-    exact H.sub f (mem_erase.mpr ⟨h1, h3⟩)
-  bd T := by
-    unfold fam famW
-    rw [sum_mul]
-    refine Bd.sum fun F hF => ?_
-    obtain ⟨h1, h2⟩ := (mem_filter.mp hF).2
-    exact h2 ▸ H.amp_bd F h1
+/-- The weights of the average minus one. -/
+theorem arr_le {B : Finset V} (hB : B ≠ ∅) :
+    arr ∅ (fun x => site u s (fac u F M N) x + -1) B ≤ 2 * arr {u} (fac u F M N) B := by
+  refine (arr_add _ _ B).trans ?_
+  rw [arr_const _ hB, add_zero]
+  exact arr_site H.s_nonneg H.s_le _ B
 
-omit H in
-theorem sum_fiber (g : Finset ι → ℝ) (g' : Finset V → ℝ) :
-    ∑ T, (∑ F : Finset ι with F.Nonempty ∧ pins sc u F = T, g F) * g' T
-      = ∑ F : Finset ι with F.Nonempty, g F * g' (pins sc u F) := by
-  rw [← sum_fiberwise (univ.filter fun F : Finset ι => F.Nonempty) (pins sc u)]
-  refine sum_congr rfl fun T _ => ?_
-  rw [sum_mul, filter_filter]
-  exact sum_congr rfl fun F hF => by rw [(mem_filter.mp hF).2.2]
+theorem exp_le : Real.exp (1 / 16) ≤ 2 := by
+  have h := (abs_le.mp (Real.abs_exp_sub_one_le (x := 1 / 16) (by norm_num [abs_of_pos]))).2
+  norm_num [abs_of_pos] at h ⊢
+  linarith
 
-theorem value (x : V → Fin k) :
-    𝔼 i, s i * ∏ f, (1 + φ f (Function.update x u i)) = 1 + ∑ T, fam φ sc u s T x := by
-  have h1 : ∑ T, fam φ sc u s T x = ∑ F : Finset ι with F.Nonempty, amp φ u s F x := by
-    simpa only [mul_one, fam] using sum_fiber (sc := sc) (u := u) (fun F => amp φ u s F x) fun _ => 1
-  have h2 : amp φ u s ∅ x = 1 := by simp [amp, H.s_avg]
-  have h3 : ∑ F : Finset ι, amp φ u s F x
-      = 1 + ∑ F : Finset ι with F.Nonempty, amp φ u s F x := by
-    rw [← sum_filter_add_sum_filter_not univ (fun F : Finset ι => F.Nonempty), add_comm]
-    congr 1
-    rw [← h2]
-    simp only [not_nonempty_iff_eq_empty, filter_eq', mem_univ, ite_true, sum_singleton]
-  rw [h1, ← h3]
-  simp only [amp, prod_one_add, mul_sum, powerset_univ]
-  exact expect_sum_comm _ _ _
+theorem wt₁_le (i : V) : wt₁ (arr ∅ fun x => site u s (fac u F M N) x + -1) i
+    ≤ 4 * (pwu u F i + if i ∈ N then (48 / k : ℝ) else 0) := by
+  have h1 : wt₁ (arr ∅ fun x => site u s (fac u F M N) x + -1) i
+      ≤ wt₁ (fun B => 2 * arr {u} (fac u F M N) B) i := by
+    refine sum_le_sum fun B _ => ?_
+    rcases eq_or_ne B ∅ with rfl | hB
+    · simp [memb]
+    · exact mul_le_mul_of_nonneg_right (H.arr_le hB) (memb_nonneg _ _)
+  rw [wt₁_mul] at h1
+  have h2 := H.typ.h1 i
+  have h3 := mul_le_mul_of_nonneg_right H.exp_le
+    (add_nonneg (pwu_nonneg (u := u) (F := F) i) (show (0 : ℝ) ≤ if i ∈ N then (48 / k : ℝ) else 0 by
+      split_ifs <;> positivity))
+  linarith
 
-theorem prod_one_add_le : ∑ F : Finset ι, ∏ f ∈ F, v f ≤ 1 + 2 * ∑ f, v f := by
-  have h0 : 0 ≤ ∑ f, v f := sum_nonneg fun f _ => H.v_nonneg f
-  have h1 : ∑ F : Finset ι, ∏ f ∈ F, v f = ∏ f, (1 + v f) := by rw [prod_one_add, powerset_univ]
-  have h2 : ∏ f, (1 + v f) ≤ Real.exp (∑ f, v f) := by
-    rw [Real.exp_sum]
-    exact prod_le_prod₀ (fun f _ => by linarith [H.v_nonneg f]) fun f _ => by
-      rw [add_comm]; exact Real.add_one_le_exp _
-  have h3 := Real.abs_exp_sub_one_le (x := ∑ f, v f) (by
-    rw [abs_of_nonneg h0]; linarith [H.total])
-  rw [abs_of_nonneg h0] at h3
-  linarith [(abs_le.mp h3).2]
+theorem wt₂_le (hij : i ≠ j) : wt₂ (arr ∅ fun x => site u s (fac u F M N) x + -1) i j
+    ≤ 4 * (pw₃ u F i j + (pwu u F i + if i ∈ N then (48 / k : ℝ) else 0)
+      * (pwu u F j + if j ∈ N then (48 / k : ℝ) else 0)) := by
+  have h1 : wt₂ (arr ∅ fun x => site u s (fac u F M N) x + -1) i j
+      ≤ wt₂ (fun B => 2 * arr {u} (fac u F M N) B) i j := by
+    refine sum_le_sum fun B _ => ?_
+    rcases eq_or_ne B ∅ with rfl | hB
+    · simp [memb]
+    · exact mul_le_mul_of_nonneg_right (H.arr_le hB) (mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _))
+  rw [wt₂_mul] at h1
+  have h2 := H.typ.h2 i j hij
+  have h0 : ∀ i, 0 ≤ pwu u F i + if i ∈ N then (48 / k : ℝ) else 0 := fun i =>
+    add_nonneg (pwu_nonneg i) (by split_ifs <;> positivity)
+  have h3 := mul_le_mul_of_nonneg_right H.exp_le
+    (add_nonneg (pw₃_nonneg u F i j) (mul_nonneg (h0 i) (h0 j)))
+  linarith
 
-theorem wt₀_famW : wt₀ (famW v sc u) ≤ 1 / 4 := by
-  have h1 : wt₀ (famW v sc u) = ∑ F : Finset ι with F.Nonempty, 2 * ∏ f ∈ F, v f := by
-    simpa only [mul_one, wt₀, famW] using
-      sum_fiber (sc := sc) (u := u) (fun F => 2 * ∏ f ∈ F, v f) fun _ => 1
-  have h3 : ∑ F : Finset ι, ∏ f ∈ F, v f
-      = 1 + ∑ F : Finset ι with F.Nonempty, ∏ f ∈ F, v f := by
-    rw [← sum_filter_add_sum_filter_not univ (fun F : Finset ι => F.Nonempty), add_comm]
-    congr 1
-    simp only [not_nonempty_iff_eq_empty, filter_eq', mem_univ, ite_true, sum_singleton,
-      prod_empty]
-  rw [h1, ← mul_sum]
-  linarith [H.prod_one_add_le, H.total]
-
-/-- The weight of the products containing two given factors. -/
-theorem sum_two_le (f g : ι) :
-    ∑ F : Finset ι, (∏ e ∈ F, v e) * ((if f ∈ F then 1 else 0) * if g ∈ F then 1 else 0)
-      ≤ 2 * ((if f = g then v f else 0) + v f * v g) := by
-  have hv := H.v_nonneg
-  have h1 : ∀ F : Finset ι, ((if f ∈ F then (1 : ℝ) else 0) * if g ∈ F then 1 else 0)
-      ≤ ∏ e ∈ univ \ F, if e = f ∨ e = g then (0 : ℝ) else 1 := by
-    intro F
-    by_cases h : f ∈ F ∧ g ∈ F
-    · rw [ite_eq_left h.1, ite_eq_left h.2, mul_one, prod_eq_one]
-      intro e he
-      rw [ite_eq_right]
-      rintro (rfl | rfl)
-      · exact (mem_sdiff.mp he).2 h.1
-      · exact (mem_sdiff.mp he).2 h.2
-    · have : ((if f ∈ F then (1 : ℝ) else 0) * if g ∈ F then 1 else 0) = 0 := by
-        by_cases hf : f ∈ F <;> by_cases hg : g ∈ F <;> simp_all
-      rw [this]
-      exact prod_nonneg fun e _ => by split_ifs <;> norm_num
-  have h2 : ∑ F : Finset ι, (∏ e ∈ F, v e) * (∏ e ∈ univ \ F, if e = f ∨ e = g then (0 : ℝ) else 1)
-      = ∏ e, (v e + if e = f ∨ e = g then (0 : ℝ) else 1) := by
-    rw [prod_add, powerset_univ]
-  have h3 : ∏ e, (v e + if e = f ∨ e = g then (0 : ℝ) else 1)
-      ≤ (∏ e ∈ ({f, g} : Finset ι), v e) * Real.exp (∑ e, v e) := by
-    have : ({f, g} : Finset ι) = univ.filter fun e => e = f ∨ e = g := by ext e; simp
-    rw [this, Real.exp_sum]
-    calc ∏ e, (v e + if e = f ∨ e = g then (0 : ℝ) else 1)
-        ≤ ∏ e, (if e = f ∨ e = g then v e else Real.exp (v e)) := by
-          refine prod_le_prod₀ (fun e _ => add_nonneg (hv e) (by split_ifs <;> norm_num))
-            fun e _ => ?_
-          split_ifs
-          · rw [add_zero]
-          · exact Real.add_one_le_exp _
-      _ = (∏ e with e = f ∨ e = g, v e) * ∏ e with ¬ (e = f ∨ e = g), Real.exp (v e) :=
-          prod_ite _ _
-      _ ≤ (∏ e with e = f ∨ e = g, v e) * ∏ e, Real.exp (v e) := by
-          refine mul_le_mul_of_nonneg_left ?_ (prod_nonneg fun e _ => hv e)
-          exact prod_le_prod_of_subset_of_one_le₀ (filter_subset _ _)
-            (fun e _ => (Real.exp_pos _).le) fun e _ _ => Real.one_le_exp (hv e)
-  have h4 : Real.exp (∑ e, v e) ≤ 2 := by
-    have h0 : 0 ≤ ∑ f, v f := sum_nonneg fun f _ => hv f
-    have h3 := Real.abs_exp_sub_one_le (x := ∑ f, v f) (by
-      rw [abs_of_nonneg h0]; linarith [H.total])
-    rw [abs_of_nonneg h0] at h3
-    linarith [(abs_le.mp h3).2, H.total]
-  have h5 : ∏ e ∈ ({f, g} : Finset ι), v e ≤ (if f = g then v f else 0) + v f * v g := by
-    by_cases h : f = g
-    · subst h
-      simp only [pair_eq_singleton, prod_singleton, ite_true]
-      nlinarith [hv f]
-    · rw [prod_pair h, ite_eq_right h, zero_add]
-  calc _ ≤ ∑ F : Finset ι, (∏ e ∈ F, v e)
-        * (∏ e ∈ univ \ F, if e = f ∨ e = g then (0 : ℝ) else 1) :=
-        sum_le_sum fun F _ => mul_le_mul_of_nonneg_left (h1 F) (prod_nonneg fun e _ => hv e)
-    _ ≤ (∏ e ∈ ({f, g} : Finset ι), v e) * Real.exp (∑ e, v e) := h2 ▸ h3
-    _ ≤ (∏ e ∈ ({f, g} : Finset ι), v e) * 2 :=
-        mul_le_mul_of_nonneg_left h4 (prod_nonneg fun e _ => hv e)
-    _ ≤ _ := by linarith
-
-omit H in
-theorem memb_pins_le (F : Finset ι) (i : V) :
-    memb i (pins sc u F) ≤ ∑ f, (if f ∈ F then 1 else 0) * memb i (sc f) := by
-  have h0 : ∀ f ∈ univ, 0 ≤ (if f ∈ F then (1 : ℝ) else 0) * memb i (sc f) := fun f _ =>
-    mul_nonneg (by split_ifs <;> norm_num) (memb_nonneg _ _)
-  by_cases h : i ∈ pins sc u F
-  · obtain ⟨f, hf, hi⟩ := mem_biUnion.mp (mem_of_mem_erase h)
-    refine le_trans ?_ (single_le_sum h0 (mem_univ f))
-    simp [memb, h, hf, hi]
-  · rw [memb, ite_eq_right h]
-    exact sum_nonneg h0
-
-theorem wt₂_famW (i j : V) : wt₂ (famW v sc u) i j
-    ≤ 4 * (∑ f, v f * (memb i (sc f) * memb j (sc f))
-      + (∑ f, v f * memb i (sc f)) * ∑ f, v f * memb j (sc f)) := by
-  have hP : ∀ F : Finset ι, 0 ≤ ∏ f ∈ F, v f := fun F => prod_nonneg fun f _ => H.v_nonneg f
-  have h1 : wt₂ (famW v sc u) i j = ∑ F : Finset ι with F.Nonempty,
-      2 * (∏ f ∈ F, v f) * (memb i (pins sc u F) * memb j (pins sc u F)) :=
-    sum_fiber (sc := sc) (u := u) (fun F => 2 * ∏ f ∈ F, v f) fun T => memb i T * memb j T
-  rw [h1]
-  calc ∑ F : Finset ι with F.Nonempty,
-        2 * (∏ f ∈ F, v f) * (memb i (pins sc u F) * memb j (pins sc u F))
-      ≤ ∑ F : Finset ι, 2 * (∏ f ∈ F, v f) * (memb i (pins sc u F) * memb j (pins sc u F)) :=
-        sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun F _ _ =>
-          mul_nonneg (mul_nonneg zero_le_two (hP F)) (mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _))
-    _ ≤ ∑ F : Finset ι, 2 * (∏ f ∈ F, v f) *
-          ((∑ f, (if f ∈ F then 1 else 0) * memb i (sc f))
-            * ∑ g, (if g ∈ F then 1 else 0) * memb j (sc g)) := by
-        refine sum_le_sum fun F _ => mul_le_mul_of_nonneg_left ?_ (mul_nonneg zero_le_two (hP F))
-        exact mul_le_mul (memb_pins_le F i) (memb_pins_le F j) (memb_nonneg _ _)
-          ((memb_nonneg _ _).trans (memb_pins_le (u := u) F i))
-    _ = ∑ f, ∑ g, 2 * (memb i (sc f) * memb j (sc g)) * ∑ F : Finset ι, (∏ e ∈ F, v e)
-          * ((if f ∈ F then 1 else 0) * if g ∈ F then 1 else 0) := by
-        have e : ∀ F : Finset ι, 2 * (∏ f ∈ F, v f) *
-            ((∑ f, (if f ∈ F then 1 else 0) * memb i (sc f))
-              * ∑ g, (if g ∈ F then 1 else 0) * memb j (sc g))
-            = ∑ f, ∑ g, 2 * (memb i (sc f) * memb j (sc g)) * ((∏ e ∈ F, v e)
-              * ((if f ∈ F then 1 else 0) * if g ∈ F then 1 else 0)) := fun F => by
-          rw [sum_mul_sum, mul_sum]
-          refine sum_congr rfl fun f _ => ?_
-          rw [mul_sum]
-          exact sum_congr rfl fun g _ => by ring
-        simp only [e]
-        rw [sum_comm]
-        refine sum_congr rfl fun f _ => ?_
-        rw [sum_comm]
-        exact sum_congr rfl fun g _ => (mul_sum _ _ _).symm
-    _ ≤ ∑ f, ∑ g, 2 * (memb i (sc f) * memb j (sc g))
-          * (2 * ((if f = g then v f else 0) + v f * v g)) :=
-        sum_le_sum fun f _ => sum_le_sum fun g _ => mul_le_mul_of_nonneg_left (H.sum_two_le f g)
-          (mul_nonneg zero_le_two (mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _)))
-    _ = _ := by
-        rw [sum_mul_sum, ← sum_add_distrib, mul_sum]
-        refine sum_congr rfl fun f _ => ?_
-        have : v f * (memb i (sc f) * memb j (sc f))
-            = ∑ g, if f = g then v f * (memb i (sc f) * memb j (sc g)) else 0 := by simp
-        rw [this, ← sum_add_distrib, mul_sum]
-        refine sum_congr rfl fun g _ => ?_
-        split_ifs <;> ring
-
-omit H in
-theorem memb_mul_self (i : V) (T : Finset V) : memb i T * memb i T = memb i T := by
-  unfold memb; split_ifs <;> norm_num
-
-theorem wt₁_famW (i : V) : wt₁ (famW v sc u) i ≤ 8 * ∑ f, v f * memb i (sc f) := by
-  have h := H.wt₂_famW i i
-  simp only [wt₂, memb_mul_self] at h
-  have h0 : 0 ≤ ∑ f, v f * memb i (sc f) :=
-    sum_nonneg fun f _ => mul_nonneg (H.v_nonneg f) (memb_nonneg _ _)
-  have h1 : ∑ f, v f * memb i (sc f) ≤ 1 := by
-    refine (sum_le_sum fun f _ => mul_le_of_le_one_right (H.v_nonneg f) ?_).trans
-      (H.total.trans (by norm_num))
-    unfold memb; split_ifs <;> norm_num
-  rw [wt₁]
-  nlinarith
-
-/-- **Averaging out one vertex.** -/
-theorem elim : ∃ (Δ : Finset V → (V → Fin k) → ℝ) (Ω : Finset V → ℝ), Expn θ Λ N Q Δ Ω ∧
-    (∀ x, 𝔼 i, s i * ∏ f, (1 + φ f (Function.update x u i)) = Real.exp (∑ T, Δ T x)) ∧
-    (∀ T x, |Δ T x| ≤ 2) ∧ ∀ i j, wt₂ Ω i j ≤ 1032 * (∑ f, v f * (memb i (sc f) * memb j (sc f))
-      + (∑ f, v f * memb i (sc f)) * ∑ f, v f * memb j (sc f)) := by
-  obtain ⟨Δ, Ω, h1, h2, h2', h3⟩ := H.expn.log H.par H.wt₀_famW
-  refine ⟨Δ, Ω, h1, fun x => ?_, fun T x => (h1.abs_le H.par T x).trans (h2' T), fun i j => (h3 i j).trans ?_⟩
-  · rw [H.value, (h2 x).2, Real.exp_log (h2 x).1]
-  · have a0 : ∀ i, 0 ≤ ∑ f, v f * memb i (sc f) := fun i =>
-      sum_nonneg fun f _ => mul_nonneg (H.v_nonneg f) (memb_nonneg _ _)
-    have s0 : 0 ≤ ∑ f, v f * (memb i (sc f) * memb j (sc f)) :=
-      sum_nonneg fun f _ => mul_nonneg (H.v_nonneg f) (mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _))
-    have h4 := mul_le_mul (H.wt₁_famW i) (H.wt₁_famW j) (wt₁_nonneg H.expn.nonneg j)
-      (mul_nonneg (by norm_num) (a0 i))
-    linarith [H.wt₂_famW i j]
+theorem wt₀_le : wt₀ (arr ∅ fun x => site u s (fac u F M N) x + -1) ≤ 1 / 4 := by
+  refine (wt₀_le_sum (arr_nonneg _ _)).trans ?_
+  have h1 := arr_empty_le (R := ∅) H.abs_sub_one_le
+  have h2 := sum_le_sum fun i (_ : i ∈ (univ : Finset V)) => H.wt₁_le i
+  rw [← mul_sum, sum_add_distrib] at h2
+  have h3 : ∑ i, (if i ∈ N then (48 / k : ℝ) else 0) ≤ 48 / k * q := by
+    rw [sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul, mul_comm]
+    exact mul_le_mul_of_nonneg_left (by exact_mod_cast H.card) (by positivity)
+  linarith [H.out]
 
 end Site
 

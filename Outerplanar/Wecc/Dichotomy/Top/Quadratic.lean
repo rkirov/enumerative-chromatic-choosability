@@ -2,15 +2,22 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license.
 -/
-import Outerplanar.Wecc.Dichotomy.Top.Main
+import Outerplanar.Wecc.Dichotomy.Proj
+import Outerplanar.Wecc.Dichotomy.Top.Walks
+import Outerplanar.Wecc.Dichotomy.Top.Weights
 
 /-!
-# Pair bounds for the finite-difference approach to a quadratic ECC threshold
+# Pair bounds for the quadratic ECC threshold
 
 This file checks the passage from the local moment estimates in
 `Outerplanar/Wecc/QuadraticTopological.md` to the pair recurrence and the uniform
 bounds used by the density argument. The local finite-difference estimates are
-hypotheses here. The full quadratic threshold is still a paper argument.
+hypotheses here. They are proved in `Site.lean`, and `State.lean` and `Main.lean`
+combine the two.
+
+## Provenance
+
+Argument and formalization by Codex.
 -/
 
 namespace Outerplanar.Wecc.Dichotomy.Quadratic
@@ -154,6 +161,8 @@ theorem one : (1 : ℝ) ≤ q := by
   exact_mod_cast (show 1 ≤ q by have := h.tq; omega)
 
 theorem pos : (0 : ℝ) < k := by nlinarith [h.big, h.one]
+
+theorem qk : 48 * (q : ℝ) ≤ k := by nlinarith [h.big, h.one]
 
 theorem small : Small (step k) t q := by
   refine ⟨step_nonneg k, ?_, h.tq⟩

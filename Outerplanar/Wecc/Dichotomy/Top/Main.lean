@@ -9,8 +9,9 @@ import Outerplanar.Wecc.Dichotomy.Top.State
 # The topological dichotomy
 
 * `edgeEstimate_of_not_top`: the edge estimate for graphs without a subdivision of `K₂,ₜ`, with
-  the constant `topC t`, which is of the form `t ^ O(t)`.
-* `wecc_of_not_top`: such graphs are weighted `k`-ECC for every `k ≥ (336 * topC t) ^ 2`.
+  the constant `topC t = 4 * 10 ^ 6 * (2 * t + 2)`.
+* `wecc_of_not_top`: such graphs are weighted `k`-ECC for every `k ≥ (336 * topC t) ^ 2`, which is
+  quadratic in `t`.
 * `topEdgeEstimate`: the hypothesis of `Topological.lean` holds.
 * `top_uniform_tfae`, `top_uniform_iff`: a class of finite graphs which contains `K₂,ₜ` whenever it
   contains a graph with a subdivision of it is `k`-ECC for all large `k`, uniformly over the class,
@@ -22,11 +23,11 @@ The bounds are uniform, and matrices with zeros are treated by a limit.
 
 ## Provenance
 
-The statement and the first proof are in `Outerplanar/Wecc/TopologicalDichotomy.md` (Codex, with
-drafts by Claude). The proof formalized here follows its main lines, the mixed averages and the
-inequality for the pair weights, but uses a different order, one vertex at a time, and other
-arguments for the bounds of the pair weights and for the balance. Argument and formalization by
-Claude.
+The classification and its first proof are in `Outerplanar/Wecc/TopologicalDichotomy.md` (Codex, with
+drafts by Claude). The quadratic threshold and the finite differences behind it are in
+`Outerplanar/Wecc/QuadraticTopological.md` (Codex), whose proof is formalized here. It uses the
+elimination order, the bounds of the pair recursion and the density bound of an earlier version of this
+directory, by Claude, which had a threshold `t ^ O(t)`. Formalized by Claude.
 -/
 
 set_option linter.unusedSectionVars false
@@ -39,29 +40,17 @@ open scoped BigOperators
 variable {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} [NeZero k] {G : SimpleGraph V} {t q : ℕ}
   {E : Finset (V × V)} {P : V × V → Fin k → Fin k → ℝ} {a : V → Fin k → ℝ} {z : ℝ}
 
-/-- The hypotheses on the parameters. -/
-structure Large' (k t q : ℕ) (z : ℝ) : Prop where
-  num : Num k q z
-  small : Small z t q
-  load : 8 * z * q * (t + q) ≤ 1 / 32
-  qk : 48 * (q : ℝ) ≤ k
-
 theorem adj_sum (S : Finset V) (v : V) :
     ∑ w ∈ S.erase v, adjR G v w = (nbIn G S v).card := by
   classical
   simp only [adjR, nbIn, sum_boole]
 
-/-- The lower bound for the constants. -/
-noncomputable def gam : ℕ → ℝ
-  | 0 => 1
-  | n + 1 => gam n * Real.exp (-(2 * n : ℝ))
-
 theorem abs_field_le {D : ℝ} {b : V → Fin k → ℝ} (ha0 : ∀ v, ∑ i, a v i = 0) {v : V}
-    (hd : ∀ i, |b v i - a v i| ≤ D) (hl : ∀ i, |Real.log (State.den b v i)| ≤ 1 / 2) (i : Fin k) :
+    (hd : ∀ i, |b v i - a v i| ≤ D) (hl : ∀ i, |Real.log (den b v i)| ≤ 1 / 2) (i : Fin k) :
     |a v i| ≤ 1 + 2 * D := by
-  have hA := State.mean_pos b v
-  have h1 : ∀ i, Real.log (State.den b v i) = b v i - Real.log (𝔼 j, Real.exp (b v j)) := fun i => by
-    rw [State.den, Real.log_div (Real.exp_pos _).ne' hA.ne', Real.log_exp]
+  have hA := mean_pos b v
+  have h1 : ∀ i, Real.log (den b v i) = b v i - Real.log (𝔼 j, Real.exp (b v j)) := fun i => by
+    rw [den, Real.log_div (Real.exp_pos _).ne' hA.ne', Real.log_exp]
   have h2 : ∀ j, |a v i - a v j| ≤ 1 + 2 * D := by
     intro j
     have e1 := abs_le.mp (hl i)
@@ -77,116 +66,83 @@ theorem abs_field_le {D : ℝ} {b : V → Fin k → ℝ} (ha0 : ∀ v, ∑ i, a 
   exact Fintype.expect_const _
 
 /-- The elimination along a cell list. -/
-theorem exists_state (hG : ¬ HasTopK2t G t) (h : Large' k t q z) (hO : Orients G E)
+theorem exists_state (hG : ¬ HasTopK2t G t) (h : Quadratic.Large k t q) (hO : Orients G E)
     (hP : ∀ e ∈ E, Adm k (P e)) (hP0 : ∀ e ∈ E, ∀ i j, 0 < P e i j) (ha : Balanced E P a) :
     ∀ m : List V, m.Nodup → CellList G q m →
-      (∃ b g W c, State G E P a (3 / k) (rest m) (R G z univ m) b g W c (2 * m.length)
-        (gam m.length)) ∧ ∀ v ∈ m, ∀ i, |a v i| ≤ 1 + 4 * m.length
+      (∃ F, State G E P a m F (2 * m.length) m.length) ∧ ∀ v ∈ m, ∀ i, |a v i| ≤ 1 + 4 * m.length
   | [], _, _ => by
-    refine ⟨⟨a, fun _ _ => 0, fun _ => 0, 1, ?_⟩, by simp⟩
-    have h1 : rest ([] : List V) = univ := by ext v; simp [mem_rest]
-    have h2 : R G z univ ([] : List V) = adjR G := by funext i j; rfl
-    rw [h1, h2, List.length_nil, Nat.cast_zero, mul_zero]
-    exact State.init (by positivity)
+    refine ⟨⟨field a, ?_⟩, by simp⟩
+    rw [List.length_nil, Nat.cast_zero, mul_zero]
+    exact State.init ha.centred
   | v :: m, hn, hc => by
     obtain ⟨hvm, hn'⟩ := List.nodup_cons.mp hn
-    obtain ⟨⟨b, g, W, c, H⟩, hB⟩ := exists_state hG h hO hP hP0 ha m hn' hc.1
+    obtain ⟨⟨F, H⟩, hB⟩ := exists_state hG h hO hP hP0 ha m hn' hc.1
     have hv : v ∈ rest m := mem_rest.mpr hvm
-    obtain ⟨f1, f2⟩ := fwd_le hG h.small hn hc
-    rw [rest_cons] at f1 f2
+    have f2 := (fwd_le hG h.small hn hc).2
     have hq : (nbIn G (rest m) v).card ≤ q := by
-      rw [adj_sum] at f2; exact_mod_cast f2
-    have hβ := f1.trans h.load
-    have hk : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne k)
-    have hqk : 16 * (q : ℝ) / k ≤ 1 / 3 := by
-      rw [div_le_iff₀ hk]; linarith [h.qk]
-    have hden : ∀ i, |Real.log (State.den b v i)| ≤ 1 / 2 := fun i =>
-      (H.density hO hP hP0 ha hv hq h.qk hβ (by norm_num) i).trans (by linarith)
-    have hs : ∀ i, State.den b v i ≤ 2 := fun i => by
-      have h1 : 0 < State.den b v i := div_pos (Real.exp_pos _) (State.mean_pos b v)
+      rw [rest_cons, adj_sum] at f2; exact_mod_cast f2
+    obtain ⟨g1, g2⟩ := h.forward hG hn hc (pw F v) fun w hw => by
+      rw [rest_cons] at hw
+      obtain ⟨hwv, hw⟩ := mem_erase.mp hw
+      exact H.pair v hv w hw hwv.symm
+    rw [rest_cons] at g1 g2
+    have hb : ∀ x, |inter v F x| ≤ 1 / 128 := fun x => (abs_inter_le H.dep v x).trans g1
+    have hqk := h.qk
+    have hk := h.pos
+    have hqk' : 16 * (q : ℝ) / k ≤ 1 / 3 := by rw [div_le_iff₀ hk]; linarith
+    have hden : ∀ i, |Real.log (den (una F) v i)| ≤ 1 / 2 := fun i =>
+      (H.density hO hP hP0 ha hv hq hqk hb (by norm_num) i).trans (by linarith)
+    have hs : ∀ i, den (una F) v i ≤ 2 := fun i => by
       have h2 := (abs_le.mp (hden i)).2
-      rw [Real.log_le_iff_le_exp h1] at h2
+      rw [Real.log_le_iff_le_exp (den_pos _ _ _)] at h2
       have h3 := Real.abs_exp_sub_one_sub_id_le (x := 1 / 2) (by norm_num [abs_of_pos])
       have h4 := (abs_le.mp h3).2
       norm_num at h4 h2 ⊢
       linarith
-    obtain ⟨b', g', W', c', H'⟩ := H.elim h.num hO hP ha.centred (fun i j => R_comm _ _ _ _) hv hq
-      ((H.load hv).trans hβ) hs
-    refine ⟨⟨b', g', W', c', ?_⟩, ?_⟩
-    · have e1 : R G z univ (v :: m)
-          = fun i j => R G z univ m i j + z * R G z univ m i v * R G z univ m v j := by
-        funext i j; rw [R, ite_eq_left (mem_univ v)]
-      have e2 : (2 * ((v :: m).length : ℕ) : ℝ) = 2 * m.length + 2 := by
+    have hout : ∑ i, pwu v F i = ∑ w ∈ (rest m).erase v, pw F v w := by
+      rw [← sum_subset (subset_univ ((rest m).erase v))]
+      · exact sum_congr rfl fun w hw => ite_eq_right (ne_of_mem_erase hw)
+      · intro w _ hw
+        unfold pwu
+        split_ifs with h
+        · rfl
+        · exact pw_eq_zero H.dep fun h' => hw (mem_erase.mpr ⟨h, h'⟩)
+    obtain ⟨F', H'⟩ := H.elim hO hv ⟨hb, le_rfl, by rw [hout]; exact g2,
+      fun j hj => mat_adm hO hP (mem_nbIn.mp hj).2, fun h => (mem_nbIn.mp h).1.1 rfl, hq,
+      fun i => (den_pos _ _ i).le, hs, den_avg _ v⟩
+    refine ⟨⟨F', ?_⟩, ?_⟩
+    · have e2 : (2 * ((v :: m).length : ℕ) : ℝ) = 2 * m.length + 2 := by
         rw [List.length_cons]; push_cast; ring
-      have e3 : gam (v :: m).length = gam m.length * Real.exp (-(2 * m.length : ℝ)) := rfl
-      rw [rest_cons, e1, e2, e3]
+      have e3 : (((v :: m).length : ℕ) : ℝ) = m.length + 1 := by simp
+      rw [e2, e3]
       exact H'
     · intro w hw i
       have hlen : (((v :: m).length : ℕ) : ℝ) = m.length + 1 := by simp
       rw [hlen]
       rcases List.mem_cons.mp hw with rfl | hw
-      · have := abs_field_le ha.centred (H.drift w) hden i
+      · have := abs_field_le ha.centred (H.drift w hv) hden i
         linarith
       · linarith [hB w hw i]
 
-/-- The constant of the edge estimate. -/
-noncomputable def topC (t : ℕ) : ℝ := 10 ^ 6 * (2 * t + 2) ^ 2 * (32 * (2 * t + 2)) ^ (2 * t + 2)
-
-theorem topC_ge (t : ℕ) : 10 ^ 6 * (2 * t + 2 : ℝ) ^ 2 ≤ topC t := by
-  have : (1 : ℝ) ≤ (32 * (2 * t + 2)) ^ (2 * t + 2) :=
-    one_le_pow₀ (by have := Nat.cast_nonneg (α := ℝ) t; linarith)
-  exact le_mul_of_one_le_right (by positivity) this
+/-- The constant of the edge estimate, linear in `t`. -/
+noncomputable def topC (t : ℕ) : ℝ := 4 * 10 ^ 6 * (2 * t + 2)
 
 theorem one_le_topC (t : ℕ) : 1 ≤ topC t := by
-  have := topC_ge t
   have h : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-  nlinarith
+  unfold topC
+  linarith
 
-/-- The parameter `z` of the recursion. -/
-noncomputable def topz (k t : ℕ) : ℝ := 2064 * (3 / k * (32 * (2 * t + 2)) ^ (2 * t + 2))
+theorem large_topC (hk : (336 * topC t) ^ 2 ≤ k) : Quadratic.Large k t (2 * t + 2) := by
+  refine ⟨by omega, le_trans ?_ hk⟩
+  push_cast
+  unfold topC
+  nlinarith [sq_nonneg (2 * (t : ℝ) + 2)]
 
-theorem topz_le (hk : (336 * topC t) ^ 2 ≤ k) :
-    160 * topz k t * (2 * t + 2) ^ 2 ≤ topC t / k ∧ topC t / k ≤ 1 / 10 ^ 5
-      ∧ 10 ^ 6 * (2 * t + 2 : ℝ) ^ 2 / k ≤ topC t / k := by
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne k)
+theorem topC_div_le (hk : (336 * topC t) ^ 2 ≤ k) : topC t / k ≤ 1 / 10 ^ 5 := by
+  have hk0 : (0 : ℝ) < k := k_pos
   have h1 := one_le_topC t
-  refine ⟨?_, ?_, div_le_div_of_nonneg_right (topC_ge t) hk0.le⟩
-  · have h2 : 160 * topz k t * (2 * t + 2) ^ 2
-        = 990720 * (2 * t + 2) ^ 2 * (32 * (2 * t + 2)) ^ (2 * t + 2) / k := by
-      unfold topz; field_simp; ring
-    rw [h2]
-    refine div_le_div_of_nonneg_right ?_ hk0.le
-    unfold topC
-    refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
-      (by positivity)
-  · rw [div_le_div_iff₀ hk0 (by norm_num)]
-    nlinarith
-
-theorem large'_of_le (hk : (336 * topC t) ^ 2 ≤ k) : Large' k t (2 * t + 2) (topz k t) := by
-  obtain ⟨h1, h2, h3⟩ := topz_le hk
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne k)
-  have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-  have hz : 0 ≤ topz k t := by unfold topz; positivity
-  have h4 : 160 * topz k t * (2 * t + 2) ^ 2 ≤ 1 / 10 ^ 5 := h1.trans h2
-  have hq : (((2 * t + 2 : ℕ)) : ℝ) = 2 * t + 2 := by push_cast; ring
-  have h5 : 10 ^ 6 * (2 * t + 2 : ℝ) ^ 2 ≤ k := by
-    have := h3.trans h2
-    rw [div_le_iff₀ hk0] at this
-    linarith
-  have hqq : (2 * t + 2 : ℝ) ≤ (2 * t + 2) ^ 2 := by nlinarith
-  have h6 : topz k t * (2 * t + 2) ≤ topz k t * (2 * t + 2) ^ 2 := mul_le_mul_of_nonneg_left hqq hz
-  have h7 : topz k t * 1 ≤ topz k t * (2 * t + 2) ^ 2 :=
-    mul_le_mul_of_nonneg_left (by nlinarith) hz
-  refine ⟨⟨?_, by omega, ?_, by linarith⟩, ⟨hz, ?_, by omega⟩, ?_, ?_⟩
-  · have : (4 : ℝ) ≤ k := by nlinarith
-    exact_mod_cast this
-  · rw [hq]; rfl
-  · rw [hq]; linarith
-  · rw [hq]
-    have : topz k t * (2 * t + 2) * (t + (2 * t + 2)) ≤ topz k t * (2 * t + 2) * (2 * (2 * t + 2)) :=
-      mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-    nlinarith
-  · rw [hq]; nlinarith
+  rw [div_le_div_iff₀ hk0 (by norm_num)]
+  nlinarith
 
 /-- **The estimate for positive matrices**, with bounds for the fields and the partition average
 which do not depend on the matrices. -/
@@ -196,103 +152,92 @@ theorem cavity_of_pos (hG : ¬ HasTopK2t G t) (hk : (336 * topC t) ^ 2 ≤ k) (h
       Balanced E P a → (∀ v i, |a v i| ≤ B) ∧ γ ≤ Zf E P a ∧ CavityBound E P a e (topC t / k) := by
   obtain ⟨x, y⟩ := e
   have hxy : x ≠ y := hO.ne he
-  obtain ⟨z1, z2, z3⟩ := topz_le hk
-  have hL := large'_of_le hk
-  set z := topz k t
+  have hL := large_topC hk
+  have z2 := topC_div_le hk
   obtain ⟨l, hn, hl, hc⟩ := exists_elim_order hG {x, y}
   rw [card_pair hxy] at hc
   have hrest : rest l = {x, y} := by ext v; rw [mem_rest, hl, not_not]
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne k)
-  have hq : (((2 * t + 2 : ℕ)) : ℝ) = 2 * t + 2 := by push_cast; ring
+  have hk0 := hL.pos
   have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
   set D : ℝ := 2 * l.length with hD
-  refine ⟨1 + 2 * D, gam l.length * (Real.exp (-D) * Real.exp (-D) * Real.exp (-1)), ?_, ?_⟩
-  · have : ∀ n, 0 < gam n := fun n => by
-      induction n with
-      | zero => exact one_pos
-      | succ n ih => exact mul_pos ih (Real.exp_pos _)
-    have := this l.length
-    positivity
+  refine ⟨1 + 2 * D, Real.exp (-l.length) * Real.exp (-1), by positivity, ?_⟩
   intro P a hP hP0 ha
-  obtain ⟨⟨b, g, W, c, H⟩, hB⟩ := exists_state hG hL hO hP hP0 ha l hn hc
-  rw [hrest] at H
-  have hx : x ∈ ({x, y} : Finset V) := by simp
-  have hy : y ∈ ({x, y} : Finset V) := by simp
-  have hxl : x ∉ l := fun h => (hl x).mp h hx
-  have hyl : y ∉ l := fun h => (hl y).mp h hy
-  have ex : ({x, y} : Finset V).erase x = {y} := by
-    ext w; simp only [mem_erase, mem_insert, mem_singleton]
+  obtain ⟨⟨F, H⟩, hB⟩ := exists_state hG hL hO hP hP0 ha l hn hc
+  have hx : x ∈ rest l := by rw [hrest]; simp
+  have hy : y ∈ rest l := by rw [hrest]; simp
+  have ex : (rest l).erase x = {y} := by
+    rw [hrest]; ext w; simp only [mem_erase, mem_insert, mem_singleton]
     constructor
     · rintro ⟨h1, h2⟩; exact h2.resolve_left h1
     · rintro rfl; exact ⟨hxy.symm, Or.inr rfl⟩
-  have ey : ({x, y} : Finset V).erase y = {x} := by
-    ext w; simp only [mem_erase, mem_insert, mem_singleton]
+  have ey : (rest l).erase y = {x} := by
+    rw [hrest]; ext w; simp only [mem_erase, mem_insert, mem_singleton]
     constructor
     · rintro ⟨h1, h2⟩; exact h2.resolve_right h1
     · rintro rfl; exact ⟨hxy, Or.inl rfl⟩
-  -- the numerical error
-  set β := 8 * z * t with hβ
-  set κ := β + 16 * (2 * t + 2 : ℕ) / k with hκ
-  have hz0 : 0 ≤ z := hL.small.z_nonneg
-  have hβ0 : 0 ≤ β := by positivity
-  have hκs : 4 * (2 * κ + β / 2) ≤ topC t / k := by
-    have a1 : z * t ≤ z * (2 * t + 2) ^ 2 := mul_le_mul_of_nonneg_left (by nlinarith) hz0
-    have a2 : (16 * (2 * t + 2 : ℕ) / k : ℝ) ≤ 16 / 10 ^ 6 * (10 ^ 6 * (2 * t + 2 : ℝ) ^ 2 / k) := by
-      rw [hq, mul_div_assoc', div_le_div_iff_of_pos_right hk0]
-      nlinarith
-    linarith
-  have hloadx : ∑ w ∈ ({x, y} : Finset V).erase x, (R G z univ l x w - adjR G x w) ≤ β := by
+  -- the interaction of the last pair
+  set β := 152064 * (t : ℝ) / k with hβ
+  have hintx : ∀ z, |inter x F z| ≤ β := fun z => by
+    refine (abs_inter_le H.dep x z).trans ?_
     rw [ex, sum_singleton]
-    linarith [R_le hG hL.small hn hc hxy hxl hyl]
-  have hloady : ∑ w ∈ ({x, y} : Finset V).erase y, (R G z univ l y w - adjR G y w) ≤ β := by
+    exact hL.last hG hn hc hxy (mem_rest.mp hx) (mem_rest.mp hy) (H.pair x hx y hy hxy)
+  have hinty : ∀ z, |inter y F z| ≤ β := fun z => by
+    refine (abs_inter_le H.dep y z).trans ?_
     rw [ey, sum_singleton]
-    linarith [R_le hG hL.small hn hc hxy.symm hyl hxl]
-  have hnb : ∀ v ∈ ({x, y} : Finset V), (nbIn G {x, y} v).card ≤ 2 * t + 2 := fun v hv => by
-    have h1 : (nbIn G {x, y} v).card ≤ (({x, y} : Finset V).erase v).card :=
+    exact hL.last hG hn hc hxy.symm (mem_rest.mp hy) (mem_rest.mp hx) (H.pair y hy x hx hxy.symm)
+  -- the numerical error
+  set κ := 2 * β + 16 * (2 * t + 2 : ℕ) / k with hκ
+  have hβ0 : 0 ≤ β := by positivity
+  have hκs : 4 * (2 * κ + β) ≤ topC t / k := by
+    have : 4 * (2 * κ + β) = (3041280 * t + 128 * (2 * t + 2)) / k := by
+      rw [hκ, hβ]; push_cast; ring
+    rw [this]
+    refine div_le_div_of_nonneg_right ?_ hk0.le
+    unfold topC
+    linarith
+  have hnb : ∀ v ∈ rest l, (nbIn G (rest l) v).card ≤ 2 * t + 2 := fun v hv => by
+    have h1 : (nbIn G (rest l) v).card ≤ ((rest l).erase v).card :=
       card_le_card fun w hw => mem_erase.mpr (mem_nbIn.mp hw).1
-    rw [card_erase_of_mem hv, card_pair hxy] at h1
+    have h2 : (rest l).card = 2 := by rw [hrest, card_pair hxy]
+    rw [card_erase_of_mem hv] at h1
     omega
-  have hβ1 : β ≤ 1 / 4 := by linarith [hL.load, show κ ≥ 0 from by positivity]
-  have denx := H.density hO hP hP0 ha hx (hnb x hx) hL.qk hloadx hβ1
-  have deny := H.density hO hP hP0 ha hy (hnb y hy) hL.qk hloady hβ1
   have hκ0 : 0 ≤ κ := by positivity
+  have hβ1 : β ≤ 1 / 8 := by linarith
+  have denx := H.density hO hP hP0 ha hx (hnb x hx) hL.qk hintx hβ1
+  have deny := H.density hO hP hP0 ha hy (hnb y hy) hL.qk hinty hβ1
   have hκ2 : κ ≤ 1 / 2 := by linarith
-  have hAx := State.mean_pos b x
-  have hAy := State.mean_pos b y
-  -- the interaction
-  set gg : Fin k → Fin k → ℝ := fun i j => g {x, y} fun v => if v = x then i else j
-  have hgg : ∀ x' : V → Fin k, ∑ T, g T x' = gg (x' x) (x' y) := by
+  have hAx := one_le_mean F x
+  have hAy := one_le_mean F y
+  set b := una F with hb
+  -- the interaction as a matrix
+  set gg : Fin k → Fin k → ℝ := fun i j => inter x F fun v => if v = x then i else j
+  have hdF : Dep {x, y} F := hrest ▸ H.dep
+  have hdeu : Dep {y} (eu x F) := by rw [← ex, hrest]; exact hdF.eu
+  have hgg : ∀ x' : V → Fin k, F x'
+      = (𝔼 z, F z) + (b x (x' x) + b y (x' y)) + gg (x' x) (x' y) := by
     intro x'
-    rw [sum_eq_single {x, y}]
-    · refine H.dep _ _ _ fun v hv => ?_
-      rcases mem_insert.mp hv with rfl | hv
-      · simp
-      · rw [mem_singleton.mp hv]; simp [hxy.symm]
-    · intro T _ hT
-      refine (H.zero T fun h => hT ?_).1 x'
-      exact eq_of_subset_of_card_le h.1 (by rw [card_pair hxy]; exact h.2)
-    · exact fun h => absurd (mem_univ _) h
-  have hggb : ∀ i j, |gg i j| ≤ β / 2 := fun i j => by
-    have h1 := H.abs_at_le hx hloadx fun v => if v = x then i else j
-    have h2 : at_ g x (fun v => if v = x then i else j)
-        = ∑ T, g T fun v => if v = x then i else j := by
-      rw [at_, sum_filter]
-      refine sum_congr rfl fun T _ => ?_
-      split_ifs with h
-      · rfl
-      · refine ((H.zero T fun h' => h ?_).1 _).symm
-        have : T = {x, y} := eq_of_subset_of_card_le h'.1 (by rw [card_pair hxy]; exact h'.2)
-        rw [this]; exact hx
-    rwa [h2, hgg, ite_eq_left rfl, ite_eq_right hxy.symm] at h1
-  set HH : Fin k → Fin k → ℝ := fun i j => State.den b x i * State.den b y j * Real.exp (gg i j)
-  have hdx : ∀ i, 0 < State.den b x i := fun i => div_pos (Real.exp_pos _) hAx
-  have hdy : ∀ i, 0 < State.den b y i := fun i => div_pos (Real.exp_pos _) hAy
+    have h1 : gg (x' x) (x' y) = inter x F x' := by
+      set z : V → Fin k := fun v => if v = x then x' x else x' y
+      have hz : ∀ v ∈ ({x, y} : Finset V), z v = x' v := fun v hv => by
+        rcases mem_insert.mp hv with rfl | hv
+        · simp [z]
+        · rw [mem_singleton.mp hv]; simp [z, hxy.symm]
+      change inter x F z = _
+      rw [inter, inter, hdF _ _ hz, hz x (by simp),
+        hdeu _ _ fun v hv => hz v (mem_insert_of_mem hv)]
+    have h2 := hdeu.eq_una x'
+    rw [expect_eu, una_eu hxy.symm] at h2
+    rw [h1, inter, h2]; ring
+  have hggb : ∀ i j, |gg i j| ≤ β := fun i j => hintx _
+  set HH : Fin k → Fin k → ℝ := fun i j => den b x i * den b y j * Real.exp (gg i j)
+  have hdx : ∀ i, 0 < den b x i := den_pos b x
+  have hdy : ∀ i, 0 < den b y i := den_pos b y
   have hHpos : ∀ i j, 0 < HH i j := fun i j =>
     mul_pos (mul_pos (hdx i) (hdy j)) (Real.exp_pos _)
-  set κ' := 2 * κ + β / 2 with hκ'
+  set κ' := 2 * κ + β with hκ'
   have hHlog : ∀ i j, |Real.log (HH i j)| ≤ κ' := fun i j => by
     have e1 : Real.log (HH i j)
-        = Real.log (State.den b x i) + Real.log (State.den b y j) + gg i j := by
+        = Real.log (den b x i) + Real.log (den b y j) + gg i j := by
       rw [Real.log_mul (mul_pos (hdx i) (hdy j)).ne' (Real.exp_pos _).ne',
         Real.log_mul (hdx i).ne' (hdy j).ne', Real.log_exp]
     rw [e1]
@@ -300,7 +245,7 @@ theorem cavity_of_pos (hG : ¬ HasTopK2t G t) (hk : (336 * topC t) ^ 2 ≤ k) (h
     have := deny j
     have := hggb i j
     refine (abs_add_le _ _).trans ?_
-    have := abs_add_le (Real.log (State.den b x i)) (Real.log (State.den b y j))
+    have := abs_add_le (Real.log (den b x i)) (Real.log (den b y j))
     linarith
   have hHb : ∀ i j, Real.exp (-κ') ≤ HH i j ∧ HH i j ≤ Real.exp κ' := fun i j => by
     obtain ⟨h1, h2⟩ := abs_le.mp (hHlog i j)
@@ -318,20 +263,25 @@ theorem cavity_of_pos (hG : ¬ HasTopK2t G t) (hk : (336 * topC t) ^ 2 ≤ k) (h
       · exact absurd rfl (hO.ne h1)
     · rintro ⟨rfl, rfl⟩
       exact ⟨he, Or.inl rfl, Or.inr rfl⟩
-  set A := c * (𝔼 i, Real.exp (b x i)) * 𝔼 i, Real.exp (b y i)
-  have hA : 0 < A := mul_pos (mul_pos H.c_pos hAx) hAy
+  have hAx0 := mean_pos b x
+  have hAy0 := mean_pos b y
+  set A := Real.exp (𝔼 z, F z) * (𝔼 i, Real.exp (b x i)) * 𝔼 i, Real.exp (b y i)
+  have hA : 0 < A := mul_pos (mul_pos (Real.exp_pos _) hAx0) hAy0
   have hact : ∀ x' : V → Fin k, condE {x, y} (gibbs E P a) x'
       = A * (HH (x' x) (x' y) * P (x, y) (x' x) (x' y)) := by
     intro x'
-    rw [H.repr, act, hedges, hgg, sum_pair hxy, edgeProd, prod_singleton, Real.exp_add,
-      Real.exp_add]
-    simp only [HH, A, State.den]
-    field_simp
+    have := H.repr x'
+    rw [hrest] at this
+    rw [this, hedges, hgg x', edgeProd, prod_singleton, Real.exp_add, Real.exp_add, Real.exp_add]
+    have e1 : ∀ v i, Real.exp (b v i) = (𝔼 j, Real.exp (b v j)) * den b v i := fun v i =>
+      (mul_div_cancel₀ _ (mean_pos b v).ne').symm
+    rw [e1 x (x' x), e1 y (x' y)]
+    ring
   have hpair : ∀ F : Fin k → Fin k → ℝ, 𝔼 x', gibbs E P a x' * F (x' x) (x' y)
       = A * avg₂ fun i j => HH i j * P (x, y) i j * F i j := by
     intro F
     have hd : Dep {x, y} fun x' : V → Fin k => F (x' x) (x' y) := fun u w h => by
-      simp only [h x hx, h y hy]
+      simp only [h x (by simp), h y (by simp)]
     have h1 := hd.expect_mul (gibbs E P a)
     simp only [mul_comm (F _ _)] at h1
     rw [h1, ← avg₂_const_mul, avg₂, ← expect_coord₂ (V := V) hxy]
@@ -356,24 +306,17 @@ theorem cavity_of_pos (hG : ¬ HasTopK2t G t) (hk : (336 * topC t) ^ 2 ≤ k) (h
   refine ⟨fun v i => ?_, ?_, fun i j => HH i j / Q, fun i j => ?_, fun U => ?_⟩
   · by_cases hv : v ∈ l
     · have := hB v hv i; linarith
-    · have hv' : v ∈ ({x, y} : Finset V) := by
-        by_contra h; exact hv ((hl v).mpr h)
+    · have hv' : v ∈ ({x, y} : Finset V) := by rw [← hrest]; exact mem_rest.mpr hv
       rcases mem_insert.mp hv' with rfl | hv'
-      · exact abs_field_le ha.centred (H.drift v) (fun i => (denx i).trans hκ2) i
+      · exact abs_field_le ha.centred (H.drift v hx) (fun i => (denx i).trans hκ2) i
       · obtain rfl := mem_singleton.mp hv'
-        exact abs_field_le ha.centred (H.drift v) (fun i => (deny i).trans hκ2) i
+        exact abs_field_le ha.centred (H.drift v hy) (fun i => (deny i).trans hκ2) i
   · rw [hZ]
     have h1 : Real.exp (-1) ≤ Q := (Real.exp_le_exp.mpr (by linarith)).trans hQ1
-    calc gam l.length * (Real.exp (-D) * Real.exp (-D) * Real.exp (-1))
-        = gam l.length * Real.exp (-D) * Real.exp (-D) * Real.exp (-1) := by ring
-      _ ≤ A * Q := by
-          have h2 := H.mean_ge ha.centred x
-          have h3 := H.mean_ge ha.centred y
-          have h4 := H.c_ge
-          have h6 : gam l.length * Real.exp (-D) * Real.exp (-D) ≤ A :=
-            mul_le_mul (mul_le_mul h4 h2 (Real.exp_pos _).le H.c_pos.le) h3 (Real.exp_pos _).le
-              (mul_pos H.c_pos hAx).le
-          exact mul_le_mul h6 h1 (Real.exp_pos _).le hA.le
+    have h2 : Real.exp (-l.length) ≤ A :=
+      (Real.exp_le_exp.mpr H.low).trans ((le_mul_of_one_le_right (Real.exp_pos _).le hAx).trans
+        (le_mul_of_one_le_right (mul_pos (Real.exp_pos _) hAx0).le hAy))
+    exact mul_le_mul h2 h1 (Real.exp_pos _).le hA.le
   · have h1 : Real.exp (-(2 * κ')) ≤ HH i j / Q := by
       rw [le_div_iff₀ hQ0]
       refine le_trans ?_ (hHb i j).1
@@ -528,7 +471,8 @@ theorem edgeEstimate_of_not_top (hG : ¬ HasTopK2t G t) (hk : (336 * topC t) ^ 2
 theorem topEdgeEstimate : TopEdgeEstimate := fun t =>
   ⟨topC t, one_le_topC t, fun hG _ _ hk _ hO => edgeEstimate_of_not_top hG hk hO⟩
 
-/-- **Graphs without a subdivision of `K₂,ₜ` are weighted `k`-ECC for all large `k`.** -/
+/-- **Graphs without a subdivision of `K₂,ₜ` are weighted `k`-ECC for all large `k`**, with a
+threshold quadratic in `t`. -/
 theorem wecc_of_not_top [DecidableRel G.Adj] (hG : ¬ HasTopK2t G t) (hk : (336 * topC t) ^ 2 ≤ k) :
     WECC G k :=
   wecc_of_forall_edgeEstimate (one_le_topC t) hk fun _ hO => edgeEstimate_of_not_top hG hk hO

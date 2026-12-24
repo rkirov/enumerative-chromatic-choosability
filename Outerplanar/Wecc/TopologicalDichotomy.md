@@ -7,19 +7,21 @@ sufficiency to the proposition `TopEdgeEstimate`, which is `topEdgeEstimate`
 in [Top/Main.lean](Dichotomy/Top/Main.lean).
 
 The argument below is the first proof (Codex). Claude reviewed it step by step
-and found no error. It is not the proof formalized, which keeps its outline but
-replaces the parts that rest on external theorems or limits of formal series.
+and found no error. It is not the proof formalized. The Lean proof is the one of
+[QuadraticTopological.md](QuadraticTopological.md), which keeps the outline but
+replaces the parts that rest on external theorems or limits of formal series and
+gives a better threshold.
 
 | Here | In Lean ([Dichotomy/Top](Dichotomy/Top)) |
 |---|---|
 | Weißauer's tree decomposition, two batches per bag (§2) | an order of the vertices from Menger's theorem and a least cut (`Menger`, `Order`) |
-| cluster expansion over a batch (§4) | the logarithm for one vertex, with submultiplicative weights (`Norm`, `Site`) |
+| cluster expansion over a batch (§4) | the logarithm for one vertex, with norms of finite differences (`Diff`, `Expo`, `Site`) |
 | the pair inequality (7) (§5) | the same inequality for one vertex (`State.elim`) |
 | counting walks (§6) | removal of one eliminated vertex at a time (`Walks`) |
 | minimization over trial densities (§7) | a direct bound at balance for positive matrices, then a limit (`Dens`, `Balanced`, `Main`) |
 
-With $q=2t+2$ the Lean threshold is $(336\cdot10^6q^2(32q)^q)^2=t^{O(t)}$, which
-improves $\exp(O(t^3))$ below.
+With $q=2t+2$ the Lean threshold is $(336\cdot4\cdot10^6q)^2=O(t^2)$, which improves
+$\exp(O(t^3))$ below. The first version in Lean (commit 05d7366) had $t^{O(t)}$.
 
 The argument builds on the repository's minor dichotomy, the one-hub and
 mixed-norm drafts by Claude and the pair counting argument by Codex. It

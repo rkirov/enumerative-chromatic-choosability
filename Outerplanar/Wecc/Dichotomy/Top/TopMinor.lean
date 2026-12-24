@@ -16,6 +16,9 @@ import Outerplanar.Wecc.Dichotomy.Top.Main
   `K₂,ₜ` as a topological minor**. The same holds for weighted `k`-ECC, and `k`-ECC at a single
   `k ≥ 2` already suffices.
 
+* `wecc_of_not_isTopMinor`, `wecc_of_not_isMinor`: a graph without `K₂,ₜ` as a topological minor, or as
+  a minor, is weighted `k`-ECC for every `k ≥ (2688000000 * (t + 1)) ^ 2`.
+
 ## Provenance
 
 See `Main.lean`. Formalized by Claude.
@@ -223,6 +226,24 @@ theorem isTopMinor_K2t_iff :
 
 variable {C : ∀ {V : Type}, SimpleGraph V → Prop}
 
+/-- **A quadratic threshold.** A finite graph without `K₂,ₜ` as a topological minor is weighted `k`-ECC for
+every `k ≥ (2688000000 * (t + 1)) ^ 2`. -/
+theorem wecc_of_not_isTopMinor [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {k : ℕ}
+    (h : ¬ IsTopMinor (completeBipartiteGraph (Fin 2) (Fin t)) G)
+    (hk : (2688000000 * (t + 1)) ^ 2 ≤ k) : WECC G k := by
+  have hk0 : 0 < k := lt_of_lt_of_le (by positivity) hk
+  have : NeZero k := ⟨hk0.ne'⟩
+  refine wecc_of_not_top (fun hG => h hG.isTopMinor) ?_
+  have h1 : 336 * topC t = 2688000000 * ((t : ℝ) + 1) := by unfold topC; ring
+  rw [h1]
+  exact_mod_cast hk
+
+/-- The same for ordinary minors. This improves `dichK t` in `wecc_of_not_K2t`. -/
+theorem wecc_of_not_isMinor [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {k : ℕ}
+    (h : ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin t)) G)
+    (hk : (2688000000 * (t + 1)) ^ 2 ≤ k) : WECC G k :=
+  wecc_of_not_isTopMinor (fun hG => h (HasTopK2t.of_isTopMinor hG).isMinor) hk
+
 /-- Finite graphs of the class have their finite topological minors in the class. -/
 def TopMinorClosed (C : ∀ {V : Type}, SimpleGraph V → Prop) : Prop :=
   ∀ {V W : Type} [Fintype V] [Fintype W] {G : SimpleGraph V} {H : SimpleGraph W},
@@ -257,5 +278,7 @@ theorem topMinorClosed_iff (hc : TopMinorClosed C) :
 
 end Outerplanar.Wecc.Dichotomy
 
+#print axioms Outerplanar.Wecc.Dichotomy.wecc_of_not_isTopMinor
+#print axioms Outerplanar.Wecc.Dichotomy.wecc_of_not_isMinor
 #print axioms Outerplanar.Wecc.Dichotomy.topMinorClosed_tfae
 #print axioms Outerplanar.Wecc.Dichotomy.topMinorClosed_iff
