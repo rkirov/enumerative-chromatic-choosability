@@ -17,6 +17,7 @@ there are bijections `lab v : Fin k → L v` such that
 
   `∑ e ∈ E, #{i | lab e.1 i ≠ lab e.2 i} ≤ (1 + 4 √k) ∑ e ∈ E, #(L e.1 \ L e.2)`.
 
+The sharper theorem `exists_labels_harm` replaces `4 √k` by twice the harmonic sum.
 The colours are processed one after another. Each colour carries one ordering of the labels, used
 by all the lists containing it, and every list gives it the first label that is still free. The
 sets of free labels of two lists differ in total by at most the number of exceptional colours of
@@ -382,13 +383,19 @@ theorem exists_process [DecidableEq V] (E : Finset (V × V)) (L : V → Finset �
           exact le_of_eq (by ring)
         · rw [ite_eq_right hce, hout _ hce, zero_add]
 
+theorem harm_mono : Monotone harm := by
+  apply monotone_nat_of_le_succ
+  intro n
+  rw [harm_succ]
+  exact le_add_of_nonneg_right (by positivity)
+
 /-- **Simultaneous labels** (11). -/
-theorem exists_labels [Fintype V] [DecidableEq V] (E : Finset (V × V)) (L : V → Finset ℕ)
+theorem exists_labels_harm [Fintype V] [DecidableEq V] (E : Finset (V × V)) (L : V → Finset ℕ)
     (hL : ∀ v, (L v).card = k) :
     ∃ lab : V → Fin k → ℕ, (∀ v, Function.Injective (lab v)) ∧
       (∀ v, univ.image (lab v) = L v) ∧
       ∑ e ∈ E, ((univ.filter fun i => lab e.1 i ≠ lab e.2 i).card : ℝ)
-        ≤ (1 + 4 * √k) * ∑ e ∈ E, ((L e.1 \ L e.2).card : ℝ) := by
+        ≤ (1 + 2 * harm k) * ∑ e ∈ E, ((L e.1 \ L e.2).card : ℝ) := by
   classical
   set T : Finset ℕ := univ.biUnion L with hT
   have hLT : ∀ v, L v ∩ T = L v := fun v =>
@@ -430,7 +437,7 @@ theorem exists_labels [Fintype V] [DecidableEq V] (E : Finset (V × V)) (L : V �
           rw [← h, hlab2, hlab2]
       · exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨hm, h2⟩)
     have h2 : ∀ e ∈ E, (((L e.1 ∆ L e.2) ∩ T).card : ℝ) * harm (L e.1 ∩ L e.2 ∩ T).card
-        ≤ 4 * √k * ((L e.1 \ L e.2).card : ℝ) := by
+        ≤ 2 * harm k * ((L e.1 \ L e.2).card : ℝ) := by
       intro e _
       have hs : (((L e.1 ∆ L e.2) ∩ T).card : ℝ) ≤ 2 * ((L e.1 \ L e.2).card : ℝ) := by
         have hle : ((L e.1 ∆ L e.2) ∩ T).card ≤ (L e.1 \ L e.2).card + (L e.2 \ L e.1).card :=
@@ -439,17 +446,27 @@ theorem exists_labels [Fintype V] [DecidableEq V] (E : Finset (V × V)) (L : V �
         rw [← heq] at hle
         have : ((L e.1 ∆ L e.2) ∩ T).card ≤ 2 * (L e.1 \ L e.2).card := by omega
         exact_mod_cast this
-      have hh : harm (L e.1 ∩ L e.2 ∩ T).card ≤ 2 * √k := by
-        refine (harm_le _).trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (by norm_num))
-        have : (L e.1 ∩ L e.2 ∩ T).card ≤ k := by
-          rw [← hL e.1]
-          exact Finset.card_le_card (Finset.inter_subset_left.trans Finset.inter_subset_left)
-        exact_mod_cast this
-      calc _ ≤ (2 * ((L e.1 \ L e.2).card : ℝ)) * (2 * √k) :=
+      have hh : harm (L e.1 ∩ L e.2 ∩ T).card ≤ harm k := by
+        apply harm_mono
+        rw [← hL e.1]
+        exact Finset.card_le_card (Finset.inter_subset_left.trans Finset.inter_subset_left)
+      calc _ ≤ (2 * ((L e.1 \ L e.2).card : ℝ)) * harm k :=
             mul_le_mul hs hh (harm_nonneg _) (by positivity)
         _ = _ := by ring
     refine (Finset.sum_le_sum h1).trans ?_
     rw [Finset.sum_add_distrib, add_mul, one_mul, Finset.mul_sum]
     exact add_le_add le_rfl (hg3.trans (Finset.sum_le_sum h2))
+
+/-- **Simultaneous labels** (11). -/
+theorem exists_labels [Fintype V] [DecidableEq V] (E : Finset (V × V)) (L : V → Finset ℕ)
+    (hL : ∀ v, (L v).card = k) :
+    ∃ lab : V → Fin k → ℕ, (∀ v, Function.Injective (lab v)) ∧
+      (∀ v, univ.image (lab v) = L v) ∧
+      ∑ e ∈ E, ((univ.filter fun i => lab e.1 i ≠ lab e.2 i).card : ℝ)
+        ≤ (1 + 4 * √k) * ∑ e ∈ E, ((L e.1 \ L e.2).card : ℝ) := by
+  obtain ⟨lab, hi, he, hd⟩ := exists_labels_harm E L hL
+  refine ⟨lab, hi, he, hd.trans (mul_le_mul_of_nonneg_right ?_ ?_)⟩
+  · linarith [harm_le k]
+  · exact Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
 
 end Outerplanar.Wecc.Dichotomy

@@ -16,7 +16,11 @@ estimate is a hypothesis. It is not proved here for any class of graphs; `wecc_o
 only checks, on a graph with one edge, that the hypotheses are consistent. In particular the
 sufficiency half of the minor-closed dichotomy is **not** established by this file.
 
-Outline. Label the colours by `exists_labels`. For every edge take the matrix `edgeM` of the
+The harmonic form `wecc_of_edgeEstimate_harm` uses the weaker numerical hypothesis
+`C * (69 + 128 * harm k) ≤ k`. In particular `wecc_of_edgeEstimate_log` suffices when
+`197 * C * (1 + log k) ≤ k`. See `Outerplanar/Wecc/ConnectedBoundary.md`.
+
+Outline. Label the colours by `exists_labels_harm`. For every edge take the matrix `edgeM` of the
 matching of equal colours, with a switch at every index whose colours differ. The Lipschitz bound
 `EdgeEstimate.Zf_le_exp` compares the balanced law with the ordinary system, in which zero fields
 are balanced by colour symmetry. The loss is smaller than the entropy gain `gain_edgeM`, and
@@ -250,24 +254,46 @@ theorem threshold {C : ℝ} (hC : 1 ≤ C) (hk : (336 * C) ^ 2 ≤ k) {D d : ℝ
     _ ≤ k / 16 * D := mul_le_mul_of_nonneg_right h2 hD
     _ = _ := by ring
 
-/-- **Weighted `k`-ECC from the edge estimate.** This is conditional on `EdgeEstimate E k C`, the
-estimate (7) of the note, which must be proved separately for the graphs in question. -/
-theorem wecc_of_edgeEstimate (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C) (hk : (336 * C) ^ 2 ≤ k)
-    (hE : EdgeEstimate E k C) : WECC G k := by
+omit [NeZero k] in
+theorem harm_le_log (m : ℕ) : harm m ≤ 1 + Real.log m := by
+  induction m with
+  | zero => simp [harm]
+  | succ m ih =>
+    rw [harm_succ]
+    by_cases hm : m = 0
+    · simp [hm, harm]
+    have hp : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero hm
+    have h := Real.one_sub_inv_le_log_of_pos (show 0 < ((m : ℝ) + 1) / m by positivity)
+    rw [Real.log_div (by positivity) hp.ne', inv_div] at h
+    have he : 1 - (m : ℝ) / (m + 1) = 1 / ((m : ℝ) + 1) := by field_simp; ring
+    push_cast
+    linarith
+
+omit [NeZero k] in
+theorem threshold_harm {C : ℝ} (hC : 1 ≤ C) (hk : C * (69 + 128 * harm k) ≤ k)
+    {D d : ℝ} (hD : 0 ≤ D) (hd : d ≤ (1 + 2 * harm k) * D) :
+    C / k * ((5 / 16 * D + 4 * d) / (k : ℝ) ^ 2) ≤ D / 16 / (k : ℝ) ^ 2 := by
+  have h0 : 0 ≤ C := by linarith
+  have hk0 : (0 : ℝ) < k := by nlinarith [harm_nonneg k]
+  rw [← mul_div_assoc]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  rw [div_mul_eq_mul_div, div_le_iff₀ hk0]
+  linarith [mul_le_mul_of_nonneg_left hd h0, mul_le_mul_of_nonneg_right hk hD]
+
+/-- Retain the harmonic number in the switch comparison. -/
+theorem wecc_of_edgeEstimate_harm (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C)
+    (hk : C * (69 + 128 * harm k) ≤ k) (hE : EdgeEstimate E k C) : WECC G k := by
   classical
   intro L hL ω hω
-  -- numerical preliminaries
-  have hk1 : (336 : ℝ) ^ 2 ≤ k := le_trans (by nlinarith) hk
-  have hk64 : 64 ≤ k := by
-    have : (64 : ℝ) ≤ k := le_trans (by norm_num) hk1
-    exact_mod_cast this
+  have h1 : 69 * C ≤ k := by nlinarith [harm_nonneg k]
+  have hk64 : 64 ≤ k := by exact_mod_cast (show (64 : ℝ) ≤ k by linarith)
   have hk0 : (0 : ℝ) < k := k_pos
-  have hCk : C / k ≤ 1 / 10 := by rw [div_le_iff₀ hk0]; nlinarith
+  have hCk : C / k ≤ 1 / 10 := by rw [div_le_iff₀ hk0]; linarith
   set α : ℝ := (k : ℝ) / (k - 1) with hα
   have hα1 : 1 ≤ α := one_le_ratio hk64
   have hα0 : 0 < α := by linarith
   -- labels and matrices
-  obtain ⟨lab, hinj, himg, hlab⟩ := exists_labels E L hL
+  obtain ⟨lab, hinj, himg, hlab⟩ := exists_labels_harm E L hL
   have hdata : ∀ e : V × V, ∃ M, EdgeData (lab e.1) (lab e.2) (L e.1 \ L e.2).card M := by
     intro e
     have := exists_edgeData hk64 (hinj e.1) (hinj e.2)
@@ -304,7 +330,7 @@ theorem wecc_of_edgeEstimate (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C) (hk : (
       ≤ Zf E P a * Real.exp (D / 16 / (k : ℝ) ^ 2) := by
     refine (hE.Zf_le_exp hadm hadm₀ ha hbal₀).trans
       (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) ha.pos.le)
-    refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity)) (threshold hC hk hD0 hlab)
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity)) (threshold_harm hC hk hD0 hlab)
     rw [hD, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_div]
     refine Finset.sum_le_sum fun e _ => ?_
     rw [avg₂_eq_sum]
@@ -383,6 +409,26 @@ theorem wecc_of_edgeEstimate (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C) (hk : (
   rw [div_le_div_iff_of_pos_right hN, le_div_iff₀ hg0] at this
   exact this
 
+/-- A logarithmic loss in passing from the edge estimate to weighted ECC. -/
+theorem wecc_of_edgeEstimate_log (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C)
+    (hk : 197 * C * (1 + Real.log k) ≤ k) (hE : EdgeEstimate E k C) : WECC G k := by
+  have h0 : 0 ≤ C := by linarith
+  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne k)
+  apply wecc_of_edgeEstimate_harm hO hC _ hE
+  linarith [mul_le_mul_of_nonneg_left (harm_le_log k) h0,
+    mul_nonneg h0 (Real.log_nonneg hk1)]
+
+/-- **Weighted `k`-ECC from the edge estimate.** This is conditional on `EdgeEstimate E k C`, the
+estimate (7) of the note, which must be proved separately for the graphs in question. -/
+theorem wecc_of_edgeEstimate (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C) (hk : (336 * C) ^ 2 ≤ k)
+    (hE : EdgeEstimate E k C) : WECC G k := by
+  have h0 : 0 ≤ C := by linarith
+  have hs : 336 * C ≤ √k := Real.le_sqrt_of_sq_le hk
+  have hs2 : √(k : ℝ) * √k = k := Real.mul_self_sqrt (by positivity)
+  apply wecc_of_edgeEstimate_harm hO hC _ hE
+  nlinarith [mul_le_mul_of_nonneg_left (harm_le k) h0,
+    mul_le_mul_of_nonneg_right hs (Real.sqrt_nonneg (k : ℝ))]
+
 /-- The same statement, for a graph all of whose orientations satisfy the edge estimate. -/
 theorem wecc_of_forall_edgeEstimate {C : ℝ} (hC : 1 ≤ C) (hk : (336 * C) ^ 2 ≤ k)
     (hE : ∀ E, Orients G E → EdgeEstimate E k C) : WECC G k := by
@@ -401,5 +447,6 @@ example (hk : 336 ^ 2 ≤ k) : WECC (⊤ : SimpleGraph (Fin 2)) k :=
 end Outerplanar.Wecc.Dichotomy
 
 #print axioms Outerplanar.Wecc.Dichotomy.wecc_of_edgeEstimate
+#print axioms Outerplanar.Wecc.Dichotomy.wecc_of_edgeEstimate_log
 #print axioms Outerplanar.Wecc.Dichotomy.SmallBag.abs_log_condE_le
 #print axioms Outerplanar.Wecc.Dichotomy.SmallBag.abs_log_condE_sub_le
