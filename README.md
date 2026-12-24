@@ -474,13 +474,19 @@ The threshold `dichK t` is an explicit polynomial, far from sharp (about `4·10�
 says nothing about small `k`. A result of the December 2026 AI research collaboration; credits and
 related literature are in `provenance.md`.
 
-### Extension to topological minors under review
+### Classes closed under topological minors
 
-The [proposed extension](Outerplanar/Wecc/TopologicalDichotomy.md) asks whether the same
-classification holds for classes closed under topological minors, with subdivisions of
-`K₂,ₜ` as the obstructions. [Topological.lean](Outerplanar/Wecc/Dichotomy/Topological.lean)
-proves necessity and derives the classification conditional on `TopEdgeEstimate`.
-The paper argument for that estimate awaits independent review and formalization.
+The same holds for the larger family of classes closed under topological minors: **such a class is
+`k`-ECC for all large `k`, with one threshold for the whole class, iff it excludes some `K₂,ₜ` as a
+topological minor** (`topMinorClosed_iff`, `Outerplanar/Wecc/Dichotomy/Top/TopMinor.lean`; not claimed
+in the comparator). Weighted `k`-ECC and a single `k ≥ 2` can be added as in the minor-closed case
+(`topMinorClosed_tfae`). This covers, for example, all graphs of maximum degree at most `Δ`.
+
+A graph without a subdivision of `K₂,ₜ` is weighted `k`-ECC for every `k ≥ (336 · topC t)²`
+(`wecc_of_not_top`), a bound of the form `t^O(t)`, about `10⁷¹` at `t = 4`. The proof averages out the
+vertices one at a time, in an order in which every vertex is cut off from the later ones by at most
+`2t + 2` vertices. The first proof, by Codex, is in
+[TopologicalDichotomy.md](Outerplanar/Wecc/TopologicalDichotomy.md), with a comparison of the two.
 
 ## Standard of proof
 

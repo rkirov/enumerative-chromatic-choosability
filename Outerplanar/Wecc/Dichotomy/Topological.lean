@@ -12,8 +12,9 @@ Conversely, shortening inside each such interior gives the paths of a subdivisio
 This description uses just the connectivity and attachment predicates of Minor.Defs.
 
 The necessary direction is unconditional. For sufficiency we isolate the uniform
-edge estimate from TopologicalDichotomy.md as an explicit hypothesis. We only need
-closure under extracting K₂,ₜ from its subdivisions.
+edge estimate from TopologicalDichotomy.md as an explicit hypothesis. It is proved
+in Top/Main.lean, and Top/TopMinor.lean states the result for classes closed under
+topological minors. We only need closure under extracting K₂,ₜ from its subdivisions.
 -/
 
 namespace Outerplanar.Wecc.Dichotomy
@@ -113,7 +114,7 @@ theorem excludesTopK2t_of_classECCAt (hc : ExtractsK2t C) {k : ℕ}
   obtain ⟨t, ht⟩ := exists_not_eccAt_K2t hk
   exact ⟨t, fun hG h => ht (he _ (hc hG h))⟩
 
-/-- The analytic target in TopologicalDichotomy.md. -/
+/-- The analytic target in TopologicalDichotomy.md. Proved as `topEdgeEstimate` in Top/Main.lean. -/
 def TopEdgeEstimate : Prop :=
   ∀ t : ℕ, ∃ B : ℝ, 1 ≤ B ∧
     ∀ {V : Type} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj],

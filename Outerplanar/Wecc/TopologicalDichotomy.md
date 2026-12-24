@@ -1,9 +1,25 @@
-# A proposed topological-minor classification for ECC
+# The topological-minor classification for ECC
 
-24 December 2026. **Paper proof for independent review.** The Lean file
+24 December 2026. **The classification is proved in Lean:**
+[`topMinorClosed_iff`](Dichotomy/Top/TopMinor.lean), without hypotheses.
 [Topological.lean](Dichotomy/Topological.lean) proves necessity and reduces
-the classification to the explicit proposition `TopEdgeEstimate`.
-The proof of that proposition below has not been formalized.
+sufficiency to the proposition `TopEdgeEstimate`, which is `topEdgeEstimate`
+in [Top/Main.lean](Dichotomy/Top/Main.lean).
+
+The argument below is the first proof (Codex). Claude reviewed it step by step
+and found no error. It is not the proof formalized, which keeps its outline but
+replaces the parts that rest on external theorems or limits of formal series.
+
+| Here | In Lean ([Dichotomy/Top](Dichotomy/Top)) |
+|---|---|
+| Weißauer's tree decomposition, two batches per bag (§2) | an order of the vertices from Menger's theorem and a least cut (`Menger`, `Order`) |
+| cluster expansion over a batch (§4) | the logarithm for one vertex, with submultiplicative weights (`Norm`, `Site`) |
+| the pair inequality (7) (§5) | the same inequality for one vertex (`State.elim`) |
+| counting walks (§6) | removal of one eliminated vertex at a time (`Walks`) |
+| minimization over trial densities (§7) | a direct bound at balance for positive matrices, then a limit (`Dens`, `Balanced`, `Main`) |
+
+With $q=2t+2$ the Lean threshold is $(336\cdot10^6q^2(32q)^q)^2=t^{O(t)}$, which
+improves $\exp(O(t^3))$ below.
 
 The argument builds on the repository's minor dichotomy, the one-hub and
 mixed-norm drafts by Claude and the pair counting argument by Codex. It
@@ -13,7 +29,7 @@ a new simple path, and treat zero matrix entries directly.
 
 ## 1. Statement and reduction
 
-**Proposed theorem.** A finite simple graph containing no subdivision of
+**Theorem.** A finite simple graph containing no subdivision of
 $K_{2,t}$ is weighted $k$-ECC for every $k\ge K(t)$, where one can take
 $K(t)=\exp(O(t^3))$. The constants below are intentionally generous.
 
@@ -30,7 +46,7 @@ For such a class the following are equivalent.
 4. For all sufficiently large $k$, every member is $k$-ECC.
 
 For 1 ⇒ 2 apply [the obstruction](../Minor/ECCObstruction.lean) at the
-common list size. For 2 ⇒ 3 apply the proposed theorem. Unit weights give
+common list size. For 2 ⇒ 3 apply the theorem. Unit weights give
 3 ⇒ 4, and 4 ⇒ 1 is immediate. Two fixed distinct hubs with $t$ pairwise
 disjoint connected sets avoiding them, each attached to both, are an
 equivalent certificate for the subdivision. Take a simple path through
@@ -467,7 +483,7 @@ $$
 The denominator lies between the minimum and maximum of $H$ because
 $P_{xy}$ is nonnegative of mean one. Hence
 $|\log C_{xy}|\le(4F+2C_0)/k\le1$, giving (1) by $|e^u-1|\le2|u|$
-on $[-1,1]$. This proves the proposed estimate and completes the argument.
+on $[-1,1]$. This proves the estimate and completes the argument.
 
 ## Reproducible checks
 
@@ -484,16 +500,3 @@ on 16,932 graph and batch cases up to five vertices. The second uses NumPy
 to check the triangular inverse, feasible perturbations, the derivative
 and the omitted-edge identity in 90 six-vertex systems including zeros.
 These tests check finite identities. They do not certify the uniform bound.
-
-## Review and formalization order
-
-1. Check the mixed average in (6), especially repeated copies of the
-   same polymer and pins first averaged in a later copy. Check the
-   shortest-path change of weights in §5 against (5).
-2. Formalize the abstract walk bound in §6 separately from the expansion.
-3. Prove the triangular minimization lemma of §7 for abstract continuous
-   unary corrections depending on earlier batches. It only needs positivity
-   and the uniform marginal estimate (8).
-4. For the structural input, one may first assume the two batch properties
-   and the simple-path count of §2. The external decomposition theorem and
-   Menger reduction can then be isolated from the Gibbs argument.

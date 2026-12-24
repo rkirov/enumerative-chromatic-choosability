@@ -370,6 +370,25 @@ published construction.
   H. Zhou ([arXiv:2610.36586](https://arxiv.org/abs/2610.36586)). That is a different problem, about
   the existence of one colouring.
 
+* **The topological dichotomy (`Outerplanar/Wecc/Dichotomy/Top/`).** A class of finite graphs closed
+  under topological minors is `k`-ECC for all large `k`, with one threshold for the class, iff it
+  excludes some `K₂,ₜ` as a topological minor (`topMinorClosed_iff`). Not claimed in the comparator.
+  **New as far as we can determine** (short web searches of 2026-12-24; no expert has been asked). It
+  is a result of the AI research collaboration of December 2026:
+  - The conjecture, the mixed averages and a first, incomplete proof are by Claude.
+  - The first complete proof is by Codex (`Outerplanar/Wecc/TopologicalDichotomy.md`), reviewed by
+    Claude. The inequality for the pair weights and the bounds independent of depth are due to it.
+  - The proof in Lean follows its outline with a different elimination order, a one-vertex expansion
+    and a direct bound for the densities. These changes and the formalization are by Claude; their
+    only referee is Lean.
+
+  **Not ours:** Menger's theorem (`Top/Menger.lean`, the proof in Diestel, *Graph Theory*, §3.3);
+  Weißauer's theorem on graphs without a large block
+  ([arXiv:1702.04245](https://arxiv.org/abs/1702.04245)), used in the note but not in Lean; the notion
+  of `∞`-admissibility, which the elimination order bounds, see Dvořák
+  ([arXiv:1209.0129](https://arxiv.org/abs/1209.0129)). We did not find the bound for graphs without a
+  topological `K₂,ₜ` stated, but it may well be known.
+
 * **The formalization itself.** As far as we can determine, list coloring and choosability had not
   been formalized in any proof assistant before this project.
 * **A Mathlib `TODO` discharged.** *A graph that is not 2-colourable contains an odd cycle* is listed
