@@ -6,6 +6,12 @@
 reviewed it step by step, found no error, and formalized it; §7 lists where the
 Lean proof differs.
 
+**Follow-up paper proofs for review.** [LogTopological.md](LogTopological.md)
+proposes an upper bound of order $t^2/\log(t+1)$ matching the
+[three-group lower bound](TopologicalTripleCount.md) for subdivisions.
+[ConnectedBoundary.md](ConnectedBoundary.md) proposes $O(t\log(t+1))$
+for ordinary minors. The formalized theorem below is independent of both.
+
 ## 1. Claim and change of method
 
 **Theorem.** Write $q=2t+2$. Every finite simple graph without a subdivision

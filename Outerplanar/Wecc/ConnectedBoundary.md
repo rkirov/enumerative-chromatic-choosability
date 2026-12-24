@@ -306,6 +306,9 @@ $1+\log k\le 25(1+\log q)$. This finishes the proposed proof.
   The comparison needs control only of the weighted **sum** of losses.
   A uniform improvement of the cavity estimate for all admissible
   systems would be stronger than required.
+  [LabellingBarrier.md](LabellingBarrier.md) rules out replacing the
+  harmonic loss by an absolute constant for the unweighted sum of
+  Hamming distances, even on graphs with at most $t$ vertices.
 
 ## 7. Reproduction
 
