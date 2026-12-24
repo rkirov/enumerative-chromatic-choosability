@@ -488,6 +488,11 @@ vertices one at a time, in an order in which every vertex is cut off from the la
 `2t + 2` vertices. The first proof, by Codex, is in
 [TopologicalDichotomy.md](Outerplanar/Wecc/TopologicalDichotomy.md), with a comparison of the two.
 
+A [proposed quadratic bound](Outerplanar/Wecc/QuadraticTopological.md) uses finite differences
+of the log interaction. [Quadratic.lean](Outerplanar/Wecc/Dichotomy/Top/Quadratic.lean) checks
+several intermediate estimates. The full improvement to `O(t²)` awaits independent review
+and formalization.
+
 ## Standard of proof
 
 * No `sorry`, `admit`, or `native_decide` anywhere in `ListColoring/`, `Cacti/`,
