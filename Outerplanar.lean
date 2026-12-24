@@ -29,6 +29,7 @@ import Outerplanar.Wecc.Dichotomy.Main
 import Outerplanar.Wecc.Dichotomy.Topological
 import Outerplanar.Wecc.Dichotomy.Top.TopMinor
 import Outerplanar.Wecc.Dichotomy.Top.Lower
+import Outerplanar.Wecc.Dichotomy.Top.Ordered
 import Outerplanar.Wecc.Dichotomy.Top.Quadratic
 import Outerplanar.Wecc.SeriesParallel.Budget
 

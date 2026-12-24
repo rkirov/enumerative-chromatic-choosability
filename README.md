@@ -486,11 +486,17 @@ in the comparator). Weighted `k`-ECC and a single `k ≥ 2` can be added as in t
 for every `k ≥ (2688000000·(t+1))²` (`wecc_of_not_isTopMinor`), about `2·10²⁰` at `t = 4`. The same
 holds for ordinary minors (`wecc_of_not_isMinor`), which improves `dichK t` above.
 
-**It cannot be less than linear:** a threshold `K ≥ 1` valid for all graphs without a `K₂,ₜ` minor has
-`t ≤ 2K + 2` (`le_threshold`, `Top/Lower.lean`), and the same holds for topological minors. The example
-is the complete multipartite graph `K₄,₂,…,₂` with an even number `k` of parts. It is not `k`-choosable
+**This is sharp up to a factor `log t`:** if `k ≥ 20` is divisible by four and `200 k log k ≤ t²`, some
+graph without `K₂,ₜ` as a topological minor is not `k`-ECC (`exists_not_eccAt_of_log`, `Top/Ordered.lean`;
+[TopologicalLowerBound.md](Outerplanar/Wecc/TopologicalLowerBound.md)). In the example every pair of
+about `t/2` core vertices is joined by about `t/2` paths of length two. With equal lists the colourings
+with a core of a single colour are too many, and suitable lists prevent them.
+
+**For ordinary minors** only a linear lower bound is known: a threshold `K ≥ 1` valid for all graphs
+without a `K₂,ₜ` minor has `t ≤ 2K + 2` (`le_threshold`, `Top/Lower.lean`). The example is the complete
+multipartite graph `K₄,₂,…,₂` with an even number `k` of parts. It is not `k`-choosable
 (Enomoto–Ohba–Ota–Sakamoto 2002), and its `2k + 2` vertices are too few for `K₂,ₜ` with `t ≥ 2k + 1`.
-The true order, between `t` and `t²`, is not known.
+The true order for minors, between `t` and `t²`, is not known.
 
 The proof averages out the vertices one at a time, in an order in which every vertex is cut off from the
 later ones by at most `2t + 2` vertices, and controls finite differences of the logarithm of the

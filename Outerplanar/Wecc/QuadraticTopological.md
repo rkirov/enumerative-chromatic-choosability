@@ -20,8 +20,9 @@ $$
  k\ge (336\cdot 4\,000\,000\,q)^2 .
 $$
 In particular the uniform threshold is $O(t^2)$. The constant is generous.
-A uniform threshold is at least $(t-2)/2$ ([Lower.lean](Dichotomy/Top/Lower.lean)),
-so the remaining gap is a factor of order $t$.
+For topological minors this is sharp up to a factor of order $\log t$
+([TopologicalLowerBound.md](TopologicalLowerBound.md)). For ordinary minors the
+known lower bound is only $(t-2)/2$ ([Lower.lean](Dichotomy/Top/Lower.lean)).
 The same conclusion holds for exclusion as an ordinary minor, since
 [every subdivision gives a minor](Dichotomy/Topological.lean).
 
@@ -395,6 +396,8 @@ order. They give no numerical evidence for the value of a sharp threshold.
 
 ### What still costs a quadratic factor
 
+For topological minors the quadratic factor is necessary up to $\log t$
+([TopologicalLowerBound.md](TopologicalLowerBound.md)). The question remains for ordinary minors.
 The two losses occur in different parts of the proof.
 
 1. At an intermediate site, (5) uses the outgoing sum in (2). Its scale
