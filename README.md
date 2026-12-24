@@ -459,11 +459,12 @@ an edge.
 
 `Outerplanar/Wecc/Dichotomy/` answers this for every minor-closed class of finite graphs: **the class
 is `k`-ECC for all large `k`, with one threshold for the whole class, iff it excludes some `K₂,ₜ` as a
-minor** (`uniform_iff`, claimed in the comparator). A single `k ≥ 6` at which the whole class is
-`k`-ECC already suffices (`uniform_tfae`).
+minor** (`uniform_iff`, claimed in the comparator). A single `k ≥ 2` at which the whole class is
+`k`-ECC already suffices (`uniform_tfae`), and `2` is best possible, since every graph is `1`-ECC.
 
 * Necessity: `K₂,ₙ` with `n ≥ 4(k-1)²` is not `k`-ECC for `k ≥ 6` (`Outerplanar/Minor/ECCObstruction.lean`,
-  from the lists of Kaul et al., arXiv:2207.04831, Lemma 11).
+  from the lists of Kaul et al., arXiv:2207.04831, Lemma 11); for `k = 2, 3, 4, 5` the obstructions are
+  `K₂,₄`, `K₂,₁₂`, `K₂,₂₆`, `K₂,₄₄`.
 * Sufficiency, for weighted `k`-ECC: a graph without a `K₂,ₜ` minor has a tree decomposition in which
   the size of the bags and the number of bags containing a given pair are bounded in `t`
   (`Decomp/Main.lean`); such a decomposition gives weighted `k`-ECC for all large `k`

@@ -13,7 +13,7 @@ import Outerplanar.Wecc.Dichotomy.Decomp.Main
   `k ≥ dichK t`, an explicit polynomial in `t`.
 * `uniform_iff`: a minor-closed class of finite graphs is `k`-ECC for all large `k`, with one
   threshold for the whole class, if and only if it excludes some `K₂,ₜ` as a minor.
-* `uniform_tfae`: the same for weighted `k`-ECC, and `k`-ECC at a single `k ≥ 6` already suffices.
+* `uniform_tfae`: the same for weighted `k`-ECC, and `k`-ECC at a single `k ≥ 2` already suffices.
 
 The threshold is far from sharp, and nothing is said about small `k`. `ClassECCAt` quantifies over
 graphs on vertex types in `Type`, which is no restriction for finite graphs.
@@ -60,15 +60,14 @@ def ExcludesK2t (C : ∀ {V : Type}, SimpleGraph V → Prop) : Prop :=
 variable {C : ∀ {V : Type}, SimpleGraph V → Prop}
 
 /-- **The minor-closed ECC dichotomy**, with its weighted form. For a minor-closed class of finite
-graphs the following are equivalent: it is `k`-ECC for all large `k`; it is `k`-ECC for one `k ≥ 6`;
+graphs the following are equivalent: it is `k`-ECC for all large `k`; it is `k`-ECC for one `k ≥ 2`
+(best possible, `eccAt_one`);
 it excludes some `K₂,ₜ`; it is weighted `k`-ECC for all large `k`. -/
 theorem uniform_tfae (hc : FiniteMinorClosed C) :
-    List.TFAE [∃ k₀, ∀ k ≥ k₀, ClassECCAt C k, ∃ k ≥ 6, ClassECCAt C k, ExcludesK2t C,
+    List.TFAE [∃ k₀, ∀ k ≥ k₀, ClassECCAt C k, ∃ k ≥ 2, ClassECCAt C k, ExcludesK2t C,
       ∃ k₀, ∀ k ≥ k₀, ClassWECCAt C k] := by
-  tfae_have 1 → 2 := fun ⟨k₀, h⟩ => ⟨max 6 k₀, le_max_left _ _, h _ (le_max_right _ _)⟩
-  tfae_have 2 → 3 := fun ⟨k, hk, h⟩ => by
-    obtain ⟨t, ht⟩ := exists_nat_ge (4 * Real.log 2 * ((k : ℝ) - 1) ^ 2 + 7)
-    exact ⟨t, fun hG => excludes_K2t_of_classECCAt hc hk h ht hG⟩
+  tfae_have 1 → 2 := fun ⟨k₀, h⟩ => ⟨max 2 k₀, le_max_left _ _, h _ (le_max_right _ _)⟩
+  tfae_have 2 → 3 := fun ⟨_, hk, h⟩ => exists_excludes_K2t_of_classECCAt hc hk h
   tfae_have 3 → 4 := fun ⟨t, h⟩ => ⟨dichK t, fun _ hk _ _ _ _ _ hG => wecc_of_not_K2t (h hG) hk⟩
   tfae_have 4 → 1 := fun ⟨k₀, h⟩ => ⟨k₀, fun k hk _ _ _ G _ hG => (h k hk G hG).eccAt⟩
   tfae_finish
