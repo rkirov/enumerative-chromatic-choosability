@@ -22,8 +22,7 @@ For the lower bound use [the three-group construction](TopologicalLowerBound.md)
 of Claude (proved in Lean), which already gives failures of unweighted ECC. For the upper
 bound, for large $t$ take $k\ge 10^{11} t^2/\log t$ in (1).
 The constants serve only to make the estimates easy to check. For
-ordinary minors the [connected-boundary proof](ConnectedBoundary.md)
-gives a smaller upper bound, $O(t\log(t+1))$.
+ordinary minors the threshold is [linear](LinearThreshold.md), proved in Lean.
 
 **Idea.** Allow the centred log interaction at a site to grow like a
 small multiple of $\log k$. The worst-case exponential can then cost a

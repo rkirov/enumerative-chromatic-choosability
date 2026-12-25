@@ -1,5 +1,9 @@
 # Removing the degree condition by conditioning on a fan hub
 
+**Status, 25 December 2026 (Claude).** The linear threshold is proved in Lean, by a different argument:
+[LinearThreshold.md](LinearThreshold.md). The argument of this note was read but not checked in full, and it is
+not used there.
+
 25 December 2026. **Proposed extension for independent review.** By Codex.
 Read [PairPieces.md](PairPieces.md) (PP) first. This is the more delicate
 part of the argument. Neither paper has been formalized. In particular

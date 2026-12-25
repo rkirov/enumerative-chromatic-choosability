@@ -83,11 +83,11 @@ $m\nu\ge t^2/14\ge12k\log k$. $\square$
   quadratic proof is therefore real, apart from the logarithm.
 * **Ordinary minors are different.** Splitting the core in two halves and contracting each (with some
   connectors) gives a $K_{2,t'}$ minor with $t'$ of order $mn^2$. So this example says nothing beyond the
-  linear lower bound of [Lower.lean](Dichotomy/Top/Lower.lean). A linear or $O(t\log t)$ upper bound
-  for ordinary minors remains possible.
+  linear lower bound of [Lower.lean](Dichotomy/Top/Lower.lean). A linear upper bound for ordinary minors
+  is now proved ([LinearThreshold.md](LinearThreshold.md)).
 * **Upper bounds.** On paper, the order $t^2/\log t$ is attained for topological minors
-  ([LogTopological.md](LogTopological.md)), and the threshold for ordinary minors is $O(t\log t)$
-  ([ConnectedBoundary.md](ConnectedBoundary.md)). Open: the factor $\log t$ for ordinary minors.
+  ([LogTopological.md](LogTopological.md)). The threshold for ordinary minors has order $t$, proved in
+  Lean ([LinearThreshold.md](LinearThreshold.md)).
 
 ## 6. A shorter count, by triples
 

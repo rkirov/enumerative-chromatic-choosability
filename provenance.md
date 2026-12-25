@@ -393,13 +393,24 @@ published construction.
   - **The lower bound `t² / log t` for topological minors** (`exists_not_eccAt_of_log`,
     `sq_lt_of_threshold_top`, `Top/Ordered.lean`; `Outerplanar/Wecc/TopologicalLowerBound.md`) is by Claude.
     No separate literature search was made for it.
+  - **The threshold `O(t log t)` for ordinary minors** (`edgeEstimate_of_not_minor`, `wecc_of_not_minor_log`,
+    `wecc_of_not_minor_explicit`, `Top/Minor.lean`) is by Codex (`Outerplanar/Wecc/ConnectedBoundary.md`):
+    change all remaining labels at once and count in the contracted graph. The logarithmic comparison
+    `wecc_of_edgeEstimate_log` is also by Codex, with its Lean proof. Reviewed and formalized by Claude, who
+    replaced the distance order by layers for graphs which need not be connected, and the differentiation
+    by products of pairs. No literature search was made.
+  - **The linear threshold for ordinary minors** (`wecc_of_not_minor_linear`, `threshold_linear`,
+    `Top/Linear.lean`). The statement was proposed by Codex with a paper proof (`Outerplanar/Wecc/LinearMinor.md`,
+    `PairPieces.md`), which Claude read but did not check in full. The proof in Lean is a different one, by Claude
+    (`LinearThreshold.md`): insertion of the colours one at a time, second differences, and a bound for the
+    influence of disjoint changes. It uses the order and the bounds of `ConnectedBoundary.md` (Codex). Two
+    lemmas for Codex's version are in `Dichotomy/PairBudget.lean` (Codex) and are not used. No literature search was
+    made.
   - **Paper proofs, not in Lean**, by Codex, checked by Claude; no literature search was made: the upper
-    bounds `O(t² / log t)` for topological minors (`Outerplanar/Wecc/LogTopological.md`) and `O(t log t)`
-    for ordinary minors (`ConnectedBoundary.md`), and the limit of simultaneous labelling
-    (`LabellingBarrier.md`), which applies a theorem of T. Li, J. Liang, H. Yu and R. Zhou on stateless
-    allocation (*Tight Cell-Probe Lower Bounds for Dynamic Succinct Dictionaries*, Theorem 1.5).
-    Parts used by them are in Lean, by Codex: `wecc_of_edgeEstimate_log`, `Top/LongWalks.lean` and
-    `Top/MeanBalance.lean`.
+    bound `O(t² / log t)` for topological minors (`Outerplanar/Wecc/LogTopological.md`; two of its lemmas are
+    in Lean, by Codex: `Top/LongWalks.lean`, `Top/MeanBalance.lean`), and the limit of simultaneous
+    labelling (`LabellingBarrier.md`), which applies a theorem of T. Li, J. Liang, H. Yu and R. Zhou on
+    stateless allocation (*Tight Cell-Probe Lower Bounds for Dynamic Succinct Dictionaries*, Theorem 1.5).
 
   **Not ours:** Menger's theorem (`Top/Menger.lean`, the proof in Diestel, *Graph Theory*, §3.3);
   Weißauer's theorem on graphs without a large block

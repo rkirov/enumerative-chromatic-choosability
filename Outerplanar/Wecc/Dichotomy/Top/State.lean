@@ -244,6 +244,11 @@ theorem exp_split (F : (V → Fin k) → ℝ) (u : V) (x : V → Fin k) : Real.e
   rw [den]
   field_simp
 
+/-- The function after averaging out `u`. -/
+noncomputable def nxt (u : V) (F : (V → Fin k) → ℝ) (M : V → Fin k → Fin k → ℝ) (N : Finset V)
+    (x : V → Fin k) : ℝ :=
+  eu u F x + (Real.log (𝔼 j, Real.exp (una F u j)) + Real.log (site u (den (una F) u) (fac u F M N) x))
+
 /-! ### The states -/
 
 /-- The law after averaging out the vertices in the list `m`. -/
@@ -345,10 +350,56 @@ theorem density (H : State G E P a m F D γ) (hO : Orients G E) (hP : ∀ e ∈ 
     (fun h => (mem_nbIn.mp h).1.1 rfl) hq ha.pos hb1 hqk (hmarg v hv)
     (fun j hj => hmarg j (mem_nbIn.mp hj).1.2) i
 
+/-- The hypotheses of `Site` at the next vertex. -/
+theorem toSite (H : State G E P a m F D γ) (hO : Orients G E) (hP : ∀ e ∈ E, Adm k (P e))
+    (hP0 : ∀ e ∈ E, ∀ i j, 0 < P e i j) (ha : Balanced E P a) {v : V} (hv : v ∈ rest m)
+    (hq : (nbIn G (rest m) v).card ≤ q) (hqk : 48 * (q : ℝ) ≤ k)
+    (hb : ∀ x, |inter v F x| ≤ b) (hb1 : b ≤ 1 / 128)
+    (hout : ∑ w ∈ (rest m).erase v, pw F v w + 48 / k * q ≤ 1 / 128) :
+    (∀ i, |Real.log (den (una F) v i)| ≤ 1 / 2) ∧
+      Site v F (mat E P v) (nbIn G (rest m) v) (den (una F) v) q b := by
+  have hk : (0 : ℝ) < k := k_pos
+  have hqk' : 16 * (q : ℝ) / k ≤ 1 / 3 := by rw [div_le_iff₀ hk]; linarith
+  have hden : ∀ i, |Real.log (den (una F) v i)| ≤ 1 / 2 := fun i =>
+    (H.density hO hP hP0 ha hv hq hqk hb (by linarith) i).trans (by linarith)
+  have hs : ∀ i, den (una F) v i ≤ 2 := fun i => by
+    have h2 := (abs_le.mp (hden i)).2
+    rw [Real.log_le_iff_le_exp (den_pos _ _ _)] at h2
+    have h3 := Real.abs_exp_sub_one_sub_id_le (x := 1 / 2) (by norm_num [abs_of_pos])
+    have h4 := (abs_le.mp h3).2
+    norm_num at h4 h2 ⊢
+    linarith
+  have hsum : ∑ i, pwu v F i = ∑ w ∈ (rest m).erase v, pw F v w := by
+    rw [← sum_subset (subset_univ ((rest m).erase v))]
+    · exact sum_congr rfl fun w hw => ite_eq_right (ne_of_mem_erase hw)
+    · intro w _ hw
+      unfold pwu
+      split_ifs with h
+      · rfl
+      · exact pw_eq_zero H.dep fun h' => hw (mem_erase.mpr ⟨h, h'⟩)
+  exact ⟨hden, hb, hb1, by rw [hsum]; exact hout, fun j hj => mat_adm hO hP (mem_nbIn.mp hj).2,
+    fun h => (mem_nbIn.mp h).1.1 rfl, hq, fun i => (den_pos _ _ i).le, hs, den_avg _ v⟩
+
+/-- The pair weight at `u w`, with the matrix. -/
+theorem single_le (H : State G E P a m F D γ) {u w : V} (hu : u ∈ rest m) (hw : w ∈ rest m)
+    (hwu : w ≠ u) : pwu u F w + (if w ∈ nbIn G (rest m) u then (48 / k : ℝ) else 0)
+      ≤ Quadratic.rate k * R G (Quadratic.step k) univ m u w := by
+  have h1 := H.pair u hu w hw hwu.symm
+  have h2 : (if w ∈ nbIn G (rest m) u then (48 / k : ℝ) else 0) = Quadratic.rate k * adjR G u w := by
+    have : w ∈ nbIn G (rest m) u ↔ G.Adj u w := by
+      rw [mem_nbIn]; exact ⟨fun h => h.2, fun h => ⟨⟨hwu, hw⟩, h⟩⟩
+    unfold adjR
+    by_cases h : G.Adj u w
+    · rw [ite_eq_left (this.mpr h), ite_eq_left h, mul_one, Quadratic.rate]
+    · rw [ite_eq_right fun h' => h (this.mp h'), ite_eq_right h, mul_zero]
+  rw [h2, pwu, ite_eq_right hwu]
+  linarith
+
 /-- **One elimination step.** -/
 theorem elim {u : V} (H : State G E P a m F D γ) (hO : Orients G E) (hu : u ∈ rest m)
     (hS : Site u F (mat E P u) (nbIn G (rest m) u) (den (una F) u) q b) :
-    ∃ F', State G E P a (u :: m) F' (D + 2) (γ + 1) := by
+    State G E P a (u :: m) (nxt u F (mat E P u) (nbIn G (rest m) u)) (D + 2) (γ + 1) := by
+  unfold nxt
   set N := nbIn G (rest m) u with hN
   set A := 𝔼 j, Real.exp (una F u j) with hA
   have hA1 : 1 ≤ A := one_le_mean F u
@@ -361,9 +412,7 @@ theorem elim {u : V} (H : State G E P a m F D γ) (hO : Orients G E) (hu : u ∈
     have := hh x
     rw [← sub_eq_add_neg] at this
     linarith
-  have hrate : Quadratic.rate k = 48 / k := rfl
-  have hr0 := Quadratic.rate_nonneg k
-  refine ⟨fun x => eu u F x + (Real.log A + Real.log (I x)), ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [rest_cons]
     refine H.dep.eu.add ((dep_const _ _).add (Dep.map ?_ Real.log))
     intro x y h
@@ -398,19 +447,7 @@ theorem elim {u : V} (H : State G E P a m F D γ) (hO : Orients G E) (hu : u ∈
     rw [rest_cons] at hi hj
     obtain ⟨hiu, hiS⟩ := mem_erase.mp hi
     obtain ⟨hju, hjS⟩ := mem_erase.mp hj
-    have hAle : ∀ w ∈ rest m, w ≠ u → pwu u F w + (if w ∈ N then (48 / k : ℝ) else 0)
-        ≤ Quadratic.rate k * R G (Quadratic.step k) univ m u w := by
-      intro w hw hwu
-      have h1 := H.pair u hu w hw hwu.symm
-      have h2 : (if w ∈ N then (48 / k : ℝ) else 0) = Quadratic.rate k * adjR G u w := by
-        have : w ∈ N ↔ G.Adj u w := by
-          rw [hN, mem_nbIn]; exact ⟨fun h => h.2, fun h => ⟨⟨hwu, hw⟩, h⟩⟩
-        unfold adjR
-        by_cases h : G.Adj u w
-        · rw [ite_eq_left (this.mpr h), ite_eq_left h, mul_one, hrate]
-        · rw [ite_eq_right fun h' => h (this.mp h'), ite_eq_right h, mul_zero]
-      rw [h2, pwu, ite_eq_right hwu]
-      linarith
+    have hAle := fun w hw hwu => H.single_le (w := w) hu hw hwu
     refine Quadratic.pair_update (W := pw F i j) (L := pw₃ u F i j) (arr_nonneg ∅ fun x => I x + -1)
       hS.wt₀_le (hS.wt₁_le i) (hS.wt₁_le j) (hS.wt₂_le hij) (H.pair i hiS j hjS hij) ?_
       (hAle j hjS hju) ?_

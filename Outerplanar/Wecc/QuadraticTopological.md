@@ -6,11 +6,10 @@
 reviewed it step by step, found no error, and formalized it; §7 lists where the
 Lean proof differs.
 
-**Better bounds, on paper only.** [LogTopological.md](LogTopological.md)
-gives an upper bound of order $t^2/\log(t+1)$, matching the
-[lower bound](TopologicalLowerBound.md) for subdivisions.
-[ConnectedBoundary.md](ConnectedBoundary.md) gives $O(t\log(t+1))$
-for ordinary minors. The formalized theorem below is independent of both.
+**Better bounds.** For ordinary minors [LinearThreshold.md](LinearThreshold.md) gives
+$O(t)$, also proved in Lean. For subdivisions [LogTopological.md](LogTopological.md)
+gives, on paper only, an upper bound of order $t^2/\log(t+1)$, matching the
+[lower bound](TopologicalLowerBound.md). The theorem below is independent of both.
 
 ## 1. Claim and change of method
 

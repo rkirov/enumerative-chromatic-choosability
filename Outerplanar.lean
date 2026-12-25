@@ -33,6 +33,9 @@ import Outerplanar.Wecc.Dichotomy.Top.Ordered
 import Outerplanar.Wecc.Dichotomy.Top.Quadratic
 import Outerplanar.Wecc.Dichotomy.Top.LongWalks
 import Outerplanar.Wecc.Dichotomy.Top.MeanBalance
+import Outerplanar.Wecc.Dichotomy.Top.Minor
+import Outerplanar.Wecc.Dichotomy.Top.Linear
+import Outerplanar.Wecc.Dichotomy.PairBudget
 import Outerplanar.Wecc.SeriesParallel.Budget
 
 /-! `Outerplanar.Wecc.WheelSmall` (wheels with strips at every `k ≥ 5`) is not imported here: it rests

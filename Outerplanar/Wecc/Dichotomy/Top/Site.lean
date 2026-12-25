@@ -93,31 +93,24 @@ theorem dif_eu (hu : u ∉ B) (x y : V → Fin k) :
   rw [h1]
   exact expect_congr rfl fun i _ => dif_update hu i x y
 
-theorem dif_inter (hu : u ∉ B) (hB : B.Nonempty) (x y : V → Fin k) :
-    dif B (inter u F) x y = 𝔼 i, dif (insert u B) F x (Function.update y u i) := by
-  obtain ⟨v, hv⟩ := hB
-  have h0 : dif B (fun z => una F u (z u)) x y = 0 :=
-    dif_eq_zero (dep_coord (mem_singleton_self u) (una F u)) hv
-      fun h => hu (mem_singleton.mp h ▸ hv)
-  have h1 : dif B (inter u F) x y = dif B F x y - dif B (eu u F) x y := by
-    have e1 := dif_sub (B := B) (f := fun z => F z - eu u F z) (g := fun z => una F u (z u)) (x := x)
-      (y := y)
-    have e2 := dif_sub (B := B) (f := F) (g := eu u F) (x := x) (y := y)
-    rw [h0, sub_zero, e2] at e1
-    exact e1
+/-- A function minus its average over the coordinate at `u`. -/
+noncomputable def cen (u : V) (F : (V → Fin k) → ℝ) (x : V → Fin k) : ℝ := F x - eu u F x
+
+theorem dif_cen (hu : u ∉ B) (x y : V → Fin k) :
+    dif B (cen u F) x y = 𝔼 i, dif (insert u B) F x (Function.update y u i) := by
+  have h1 : dif B (cen u F) x y = dif B F x y - dif B (eu u F) x y := dif_sub
   have h2 : ∀ (z : V → Fin k) i, dif B F z (Function.update y u i) = dif B F z y := fun z i =>
     dif_congr_right fun w hw => Function.update_of_ne (by rintro rfl; exact hu hw) _ _
   simp only [dif_insert hu, Function.update_self, h2]
   rw [h1, dif_eu hu, expect_sub_distrib, Fintype.expect_const]
 
-/-- The interaction at `u` is controlled by the differences marked at `u`. -/
-theorem nm_inter (hu : u ∉ B) (hB : B.Nonempty) :
-    nm {u} B (inter u F) ≤ nm ∅ (insert u B) F := by
-  have h1 : ∀ w, mx {u} B (inter u F) w
+/-- The centred function is controlled by the differences marked at `u`. -/
+theorem nm_cen (hu : u ∉ B) : nm {u} B (cen u F) ≤ nm ∅ (insert u B) F := by
+  have h1 : ∀ w, mx {u} B (cen u F) w
       ≤ condE (univ.erase (u, true)) (mx ∅ (insert u B) F) w := by
     intro w
     refine mx_le fun x y hx hy => ?_
-    rw [dif_inter hu hB, condE_erase]
+    rw [dif_cen hu, condE_erase]
     refine (abs_expect_le _ _).trans (expect_le_expect fun i _ => abs_dif_le_mx (fun v hv => ?_)
       fun v hv => ?_)
     · rw [Function.update_of_ne (by simp)]
@@ -130,19 +123,16 @@ theorem nm_inter (hu : u ∉ B) (hB : B.Nonempty) :
   rw [condE_condE]
   exact condE_le_nm inter_subset_left w
 
-theorem arr_inter (hu : u ∉ B) (hB : B.Nonempty) :
-    arr {u} (inter u F) B ≤ arr ∅ F (insert u B) / 8 := by
+theorem arr_cen (hu : u ∉ B) : arr {u} (cen u F) B ≤ arr ∅ F (insert u B) / 8 := by
   rw [arr_of_disjoint (disjoint_singleton_right.mpr hu), arr_empty_left, card_insert_of_notMem hu,
     pow_succ]
-  have := mul_le_mul_of_nonneg_left (nm_inter (F := F) hu hB) (show (0 : ℝ) ≤ 8 ^ B.card by positivity)
+  have := mul_le_mul_of_nonneg_left (nm_cen (F := F) hu) (show (0 : ℝ) ≤ 8 ^ B.card by positivity)
   linarith
 
-/-- Sums over the marks of the interaction. -/
-theorem sum_inter_le {φ : Finset V → ℝ} (h0 : φ ∅ = 0) (hφ : ∀ B, 0 ≤ φ B)
-    (hm : ∀ B, φ B ≤ φ (insert u B)) :
-    ∑ B, arr {u} (inter u F) B * φ B ≤ (∑ B, arr ∅ F B * (memb u B * φ B)) / 8 := by
-  have h1 : ∑ B, arr {u} (inter u F) B * φ B
-      = ∑ B with u ∉ B, arr {u} (inter u F) B * φ B := by
+/-- Sums over the marks of the centred function. -/
+theorem sum_cen_le {φ : Finset V → ℝ} (hφ : ∀ B, 0 ≤ φ B) (hm : ∀ B, φ B ≤ φ (insert u B)) :
+    ∑ B, arr {u} (cen u F) B * φ B ≤ (∑ B, arr ∅ F B * (memb u B * φ B)) / 8 := by
+  have h1 : ∑ B, arr {u} (cen u F) B * φ B = ∑ B with u ∉ B, arr {u} (cen u F) B * φ B := by
     rw [sum_filter]
     refine sum_congr rfl fun B _ => ?_
     by_cases h : u ∈ B
@@ -162,12 +152,30 @@ theorem sum_inter_le {φ : Finset V → ℝ} (h0 : φ ∅ = 0) (hφ : ∀ B, 0 �
     · intro B hB; rw [insert_erase (mem_filter.mp hB).2]
   rw [h1, h2, h3, sum_div]
   refine sum_le_sum fun B hB => ?_
-  have hu : u ∉ B := (mem_filter.mp hB).2
+  refine (mul_le_mul (arr_cen (mem_filter.mp hB).2) (hm B) (hφ B)
+    (div_nonneg (arr_nonneg _ _ _) (by norm_num))).trans (le_of_eq (by ring))
+
+theorem arr_inter_le (hB : B.Nonempty) : arr {u} (inter u F) B ≤ arr {u} (cen u F) B := by
+  unfold arr
+  split_ifs with h
+  · refine mul_le_mul_of_nonneg_left (nm_mono_of fun w => mx_le fun x y hx hy => ?_) (by positivity)
+    obtain ⟨v, hv⟩ := hB
+    have h0 : dif B (fun z => una F u (z u)) x y = 0 :=
+      dif_eq_zero (dep_coord (mem_singleton_self u) (una F u)) hv
+        fun h' => disjoint_singleton_right.mp h (mem_singleton.mp h' ▸ hv)
+    have e := dif_sub (B := B) (f := cen u F) (g := fun z => una F u (z u)) (x := x) (y := y)
+    rw [h0, sub_zero] at e
+    exact e ▸ abs_dif_le_mx hx hy
+  · exact le_rfl
+
+/-- Sums over the marks of the interaction. -/
+theorem sum_inter_le {φ : Finset V → ℝ} (h0 : φ ∅ = 0) (hφ : ∀ B, 0 ≤ φ B)
+    (hm : ∀ B, φ B ≤ φ (insert u B)) :
+    ∑ B, arr {u} (inter u F) B * φ B ≤ (∑ B, arr ∅ F B * (memb u B * φ B)) / 8 := by
+  refine (sum_le_sum fun B _ => ?_).trans (sum_cen_le hφ hm)
   rcases B.eq_empty_or_nonempty with rfl | hne
-  · rw [h0, mul_zero]
-    exact div_nonneg (mul_nonneg (arr_nonneg _ _ _) (hφ _)) (by norm_num)
-  · refine (mul_le_mul (arr_inter hu hne) (hm B) (hφ B)
-      (div_nonneg (arr_nonneg _ _ _) (by norm_num))).trans (le_of_eq (by ring))
+  · rw [h0, mul_zero, mul_zero]
+  · exact mul_le_mul_of_nonneg_right (arr_inter_le hne) (hφ B)
 
 theorem memb_insert (i u : V) (B : Finset V) : memb i B ≤ memb i (insert u B) := by
   unfold memb
@@ -219,10 +227,7 @@ theorem wt₀_le_sum {ω : Finset V → ℝ} (hω : ∀ T, 0 ≤ ω T) : wt₀ �
   simp [memb, hv]
 
 /-- The average over the coordinate at `u` loses the differences marked at `u`. -/
-theorem pw_eu (i j : V) : pw (eu u F) i j ≤ pw F i j - pw₃ u F i j := by
-  rw [pw, pw, pw₃, ← sub_div, wt₂, wt₂, ← sum_sub_distrib]
-  refine div_le_div_of_nonneg_right (sum_le_sum fun B _ => ?_) (by norm_num)
-  have h0 : 0 ≤ memb i B * memb j B := mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _)
+theorem arr_eu (B : Finset V) : arr ∅ (eu u F) B ≤ arr ∅ F B - arr ∅ F B * memb u B := by
   by_cases hu : u ∈ B
   · rw [arr_eq_zero (dep_eu u F) fun h => (mem_erase.mp (h hu)).1 rfl]
     simp [memb, hu]
@@ -233,12 +238,16 @@ theorem pw_eu (i j : V) : pw (eu u F) i j ≤ pw F i j - pw₃ u F i j := by
         (fun v hv => ?_) hy).trans (le_of_eq (Fintype.expect_const _)))
       rw [Function.update_of_ne fun e => hu (by rw [← e]; simpa using hv)]
       exact hx v hv
-    have h2 : arr ∅ (eu u F) B ≤ arr ∅ F B := by
-      rw [arr_empty_left, arr_empty_left]
-      exact mul_le_mul_of_nonneg_left h1 (by positivity)
     have h3 : memb u B = 0 := by simp [memb, hu]
-    rw [h3, zero_mul, mul_zero, sub_zero]
-    exact mul_le_mul_of_nonneg_right h2 h0
+    rw [h3, mul_zero, sub_zero, arr_empty_left, arr_empty_left]
+    exact mul_le_mul_of_nonneg_left h1 (by positivity)
+
+theorem pw_eu (i j : V) : pw (eu u F) i j ≤ pw F i j - pw₃ u F i j := by
+  rw [pw, pw, pw₃, ← sub_div, wt₂, wt₂, ← sum_sub_distrib]
+  refine div_le_div_of_nonneg_right (sum_le_sum fun B _ => ?_) (by norm_num)
+  have := mul_le_mul_of_nonneg_right (arr_eu (F := F) (u := u) B)
+    (mul_nonneg (memb_nonneg i B) (memb_nonneg j B))
+  linarith
 
 /-! ### The average at the site -/
 
@@ -316,28 +325,37 @@ theorem b_nonneg : 0 ≤ b := (abs_nonneg _).trans (H.bd fun _ => 0)
 theorem qk : 48 / k * (q : ℝ) ≤ 1 / 128 := by
   linarith [H.out, sum_nonneg fun i (_ : i ∈ (univ : Finset V)) => pwu_nonneg (u := u) (F := F) i]
 
+theorem wt₀_inter_le : wt₀ (arr {u} (inter u F)) ≤ b + ∑ i, pwu u F i :=
+  (wt₀_le_sum (arr_nonneg _ _)).trans
+    (add_le_add (arr_empty_le H.bd) (sum_le_sum fun i _ => wt₁_inter i))
+
+/-- The product of the matrices. -/
+theorem typ_prod : Typ {u} (fun x : V → Fin k => ∏ j ∈ N, M j (x u) (x j))
+    (∑ _j ∈ N, (4 / k + 48 / k : ℝ)) (fun i => if i ∈ N then (48 / k : ℝ) else 0) fun _ _ => 0 := by
+  have h := Typ.prod (R := {u}) (by simp) N fun j hj =>
+    Typ.mat (V := V) (H.adm j hj) (u := u) (j := j) fun e => H.notMem (e ▸ hj)
+  have hA : (fun i => ∑ j ∈ N, if i = j then (48 / k : ℝ) else 0)
+      = fun i => if i ∈ N then (48 / k : ℝ) else 0 := by
+    funext i; rw [sum_ite_eq]
+  simpa only [sum_const_zero, hA] using h
+
+theorem total_le : b + ∑ i, pwu u F i + ∑ _j ∈ N, (4 / k + 48 / k : ℝ) ≤ 1 / 16 := by
+  rw [sum_const, nsmul_eq_mul]
+  have hN : (N.card : ℝ) ≤ q := by exact_mod_cast H.card
+  have e1 : (N.card : ℝ) * (4 / k + 48 / k) ≤ q * (4 / k + 48 / k) :=
+    mul_le_mul_of_nonneg_right hN (by positivity)
+  have e2 : (q : ℝ) * (4 / k + 48 / k) = 13 / 12 * (48 / k * q) := by ring
+  linarith [H.out, H.b_le, H.qk]
+
 /-- The single weights at `u`, including the matrices. -/
 theorem typ : Typ {u} (fac u F M N) (1 / 16) (fun i => pwu u F i + if i ∈ N then (48 / k : ℝ) else 0)
     (pw₃ u F) := by
   have hR : ({u} : Finset V).card ≤ 1 := by simp
-  have h1 : Typ {u} (fun x => Real.exp (inter u F x)) (b + ∑ i, pwu u F i) (pwu u F) (pw₃ u F) := by
-    refine Typ.exp hR ?_ wt₁_inter fun i j _ => wt₂_inter i j
-    exact (wt₀_le_sum (arr_nonneg _ _)).trans
-      (add_le_add (arr_empty_le H.bd) (sum_le_sum fun i _ => wt₁_inter i))
-  have h2 := h1.mul hR (Typ.prod hR N fun j hj =>
-    Typ.mat (V := V) (H.adm j hj) (u := u) (j := j) fun e => H.notMem (e ▸ hj))
-  have ha : b + ∑ i, pwu u F i + ∑ _j ∈ N, (4 / k + 48 / k : ℝ) ≤ 1 / 16 := by
-    rw [sum_const, nsmul_eq_mul]
-    have hN : (N.card : ℝ) ≤ q := by exact_mod_cast H.card
-    have e1 : (N.card : ℝ) * (4 / k + 48 / k) ≤ q * (4 / k + 48 / k) :=
-      mul_le_mul_of_nonneg_right hN (by positivity)
-    have e2 : (q : ℝ) * (4 / k + 48 / k) = 13 / 12 * (48 / k * q) := by ring
-    linarith [H.out, H.b_le, H.qk]
-  have hA : (fun i => pwu u F i + ∑ j ∈ N, if i = j then (48 / k : ℝ) else 0)
-      = fun i => pwu u F i + if i ∈ N then (48 / k : ℝ) else 0 := by
-    funext i; rw [sum_ite_eq]
-  have he := Real.exp_le_exp.mpr ha
-  simp only [sum_const_zero, add_zero, hA] at h2
+  have h1 : Typ {u} (fun x => Real.exp (inter u F x)) (b + ∑ i, pwu u F i) (pwu u F) (pw₃ u F) :=
+    Typ.exp hR H.wt₀_inter_le wt₁_inter fun i j _ => wt₂_inter i j
+  have h2 := h1.mul hR H.typ_prod
+  have he := Real.exp_le_exp.mpr H.total_le
+  simp only [add_zero] at h2
   refine ⟨h2.h0.trans he, fun i => (h2.h1 i).trans (mul_le_mul_of_nonneg_right he ?_),
     fun i j hij => (h2.h2 i j hij).trans (mul_le_mul_of_nonneg_right he ?_)⟩
   · exact add_nonneg (pwu_nonneg i) (by split_ifs <;> positivity)

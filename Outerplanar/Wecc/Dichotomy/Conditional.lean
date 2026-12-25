@@ -20,6 +20,9 @@ The harmonic form `wecc_of_edgeEstimate_harm` uses the weaker numerical hypothes
 `C * (69 + 128 * harm k) ≤ k`. In particular `wecc_of_edgeEstimate_log` suffices when
 `197 * C * (1 + log k) ≤ k`. See `Outerplanar/Wecc/ConnectedBoundary.md`.
 
+`wecc_of_loss` is the part of the argument common to this bound and the linear one (`Top/Linear.lean`): the
+comparison of the partition averages is its hypothesis.
+
 Outline. Label the colours by `exists_labels_harm`. For every edge take the matrix `edgeM` of the
 matching of equal colours, with a switch at every index whose colours differ. The Lipschitz bound
 `EdgeEstimate.Zf_le_exp` compares the balanced law with the ordinary system, in which zero fields
@@ -139,15 +142,17 @@ theorem Zf_ordinary (hO : Orients G E) :
     · exact Finset.prod_eq_zero he (ite_eq_left hx)
     · exact Finset.prod_eq_zero he (ite_eq_left hx.symm)
 
-/-- Zero fields are balanced for the ordinary system, by colour symmetry. -/
-theorem balanced_ordinary (E : Finset (V × V))
-    (hpos : 0 < Zf E (fun _ => swM (∅ : Finset (Fin k))) (0 : V → Fin k → ℝ)) :
-    Balanced E (fun _ => swM (∅ : Finset (Fin k))) (0 : V → Fin k → ℝ) := by
+/-- Zero fields are balanced if every matrix is invariant under a simultaneous shift of both colours. -/
+theorem balanced_of_shift {E : Finset (V × V)} {P : V × V → Fin k → Fin k → ℝ}
+    (hs : ∀ e ∈ E, ∀ c i j, P e (i + c) (j + c) = P e i j) (hpos : 0 < Zf E P (0 : V → Fin k → ℝ)) :
+    Balanced E P (0 : V → Fin k → ℝ) := by
   refine ⟨by simp, hpos, fun v u => ?_⟩
-  set W := gibbs E (fun _ => swM (∅ : Finset (Fin k))) (0 : V → Fin k → ℝ) with hW
+  set W := gibbs E P (0 : V → Fin k → ℝ) with hW
   have hshift : ∀ (c : Fin k) (x : V → Fin k), W (fun w => x w + c) = W x := by
     intro c x
-    simp only [hW, gibbs, field, Pi.zero_apply, edgeProd, swM_empty, add_left_inj]
+    simp only [hW, gibbs, field, Pi.zero_apply, edgeProd]
+    congr 1
+    exact Finset.prod_congr rfl fun e he => hs e he _ _ _
   have h1 : ∀ c : Fin k, 𝔼 x, W x * u (x v) = 𝔼 x : V → Fin k, W x * u (x v + c) := by
     intro c
     refine (Fintype.expect_equiv (Equiv.piCongrRight fun _ : V => Equiv.addRight c) _ _
@@ -165,6 +170,12 @@ theorem balanced_ordinary (E : Finset (V × V))
         congr 1
         exact Fintype.expect_equiv (Equiv.addLeft (x v)) _ _ fun _ => rfl
     _ = _ := by rw [← Finset.expect_mul]; rfl
+
+/-- The ordinary system. -/
+theorem balanced_ordinary (E : Finset (V × V))
+    (hpos : 0 < Zf E (fun _ => swM (∅ : Finset (Fin k))) (0 : V → Fin k → ℝ)) :
+    Balanced E (fun _ => swM (∅ : Finset (Fin k))) (0 : V → Fin k → ℝ) :=
+  balanced_of_shift (fun _ _ c i j => by simp only [swM_empty, add_left_inj]) hpos
 
 /-! ### The matching of one edge -/
 
@@ -194,6 +205,8 @@ theorem exists_matching {l₁ l₂ : Fin k → ℕ} (h₁ : Function.Injective l
 structure EdgeData (l₁ l₂ : Fin k → ℕ) (δ : ℕ) (M : Fin k → Fin k → ℝ) : Prop where
   adm : Adm k M
   support : ∀ i j, M i j ≠ 0 → l₁ i ≠ l₂ j
+  shape : ∃ ψ : Equiv.Perm (Fin k), (∀ i, l₁ i ∈ univ.image l₂ → l₂ (ψ i) = l₁ i) ∧
+    M = edgeM ψ (univ.filter fun i => l₁ i ∉ univ.image l₂)
   change : ∑ i, ∑ j, |swM ∅ i j - M i j|
     ≤ 5 / 16 * δ + 4 * (univ.filter fun i => l₁ i ≠ l₂ i).card
   gain : ∀ Ce : Fin k → Fin k → ℝ, (∀ i j, |Ce i j - 1| ≤ 1 / 10) →
@@ -216,7 +229,7 @@ theorem exists_edgeData (hk : 64 ≤ k) {l₁ l₂ : Fin k → ℕ} (h₁ : Func
     · rintro ⟨⟨i, rfl⟩, h⟩; exact ⟨i, h, rfl⟩
     · rintro ⟨i, h, rfl⟩; exact ⟨⟨i, rfl⟩, h⟩
   rw [hcard]
-  refine ⟨edgeM ψ S, edgeM_adm hk ψ S, fun i j hM heq => hM ?_, ?_, fun Ce hC =>
+  refine ⟨edgeM ψ S, edgeM_adm hk ψ S, fun i j hM heq => hM ?_, ⟨ψ, hψ, rfl⟩, ?_, fun Ce hC =>
     gain_edgeM hk ψ S hC⟩
   · have hmem : l₁ i ∈ univ.image l₂ := heq ▸ Finset.mem_image_of_mem _ (Finset.mem_univ _)
     have hj : j = ψ i := h₂ ((hψ i hmem).trans heq).symm
@@ -280,28 +293,32 @@ theorem threshold_harm {C : ℝ} (hC : 1 ≤ C) (hk : C * (69 + 128 * harm k) �
   rw [div_mul_eq_mul_div, div_le_iff₀ hk0]
   linarith [mul_le_mul_of_nonneg_left hd h0, mul_le_mul_of_nonneg_right hk hD]
 
-/-- Retain the harmonic number in the switch comparison. -/
-theorem wecc_of_edgeEstimate_harm (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C)
-    (hk : C * (69 + 128 * harm k) ≤ k) (hE : EdgeEstimate E k C) : WECC G k := by
+/-- **Weighted `k`-ECC from a comparison with the ordinary system.** The labels may be chosen freely, and the
+least partition average may be smaller than the ordinary one by the factor given in `hloss`. -/
+theorem wecc_of_loss (hO : Orients G E) {C : ℝ} (hk64 : 64 ≤ k) (hCk : C / k ≤ 1 / 10)
+    (hE : EdgeEstimate E k C)
+    (hloss : ∀ L : V → Finset ℕ, (∀ v, (L v).card = k) → ∃ lab : V → Fin k → ℕ,
+      (∀ v, Function.Injective (lab v)) ∧ (∀ v, univ.image (lab v) = L v) ∧
+      ∀ P : V × V → Fin k → Fin k → ℝ,
+        (∀ e, EdgeData (lab e.1) (lab e.2) (L e.1 \ L e.2).card (P e)) → ∀ a, Balanced E P a →
+        Balanced E (fun _ => swM (∅ : Finset (Fin k))) (0 : V → Fin k → ℝ) →
+        Zf E (fun _ => swM (∅ : Finset (Fin k))) (0 : V → Fin k → ℝ)
+          ≤ Zf E P a * Real.exp ((∑ e ∈ E, ((L e.1 \ L e.2).card : ℝ)) / 16 / (k : ℝ) ^ 2)) :
+    WECC G k := by
   classical
   intro L hL ω hω
-  have h1 : 69 * C ≤ k := by nlinarith [harm_nonneg k]
-  have hk64 : 64 ≤ k := by exact_mod_cast (show (64 : ℝ) ≤ k by linarith)
   have hk0 : (0 : ℝ) < k := k_pos
-  have hCk : C / k ≤ 1 / 10 := by rw [div_le_iff₀ hk0]; linarith
   set α : ℝ := (k : ℝ) / (k - 1) with hα
   have hα1 : 1 ≤ α := one_le_ratio hk64
   have hα0 : 0 < α := by linarith
   -- labels and matrices
-  obtain ⟨lab, hinj, himg, hlab⟩ := exists_labels_harm E L hL
+  obtain ⟨lab, hinj, himg, hlab⟩ := hloss L hL
   have hdata : ∀ e : V × V, ∃ M, EdgeData (lab e.1) (lab e.2) (L e.1 \ L e.2).card M := by
     intro e
     have := exists_edgeData hk64 (hinj e.1) (hinj e.2)
     rwa [himg, himg] at this
   choose P hP using hdata
   have hadm : ∀ e ∈ E, Adm k (P e) := fun e _ => (hP e).adm
-  have hadm₀ : ∀ e ∈ E, Adm k ((fun _ => swM (∅ : Finset (Fin k)) : V × V → _) e) :=
-    fun _ _ => swM_adm hk64 ∅
   -- weights
   set T : (V → Fin k) → Prop := fun x => ∀ a b, G.Adj a b → lab a (x a) ≠ lab b (x b) with hT
   have hg0 : 0 < ∏ v, gmean (L v) (ω v) := Finset.prod_pos fun v _ => gmean_pos _ _
@@ -326,15 +343,7 @@ theorem wecc_of_edgeEstimate_harm (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C)
   set D : ℝ := ∑ e ∈ E, ((L e.1 \ L e.2).card : ℝ) with hD
   have hD0 : 0 ≤ D := Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
   -- the loss
-  have hloss : Zf E (fun _ => swM (∅ : Finset (Fin k))) (0 : V → Fin k → ℝ)
-      ≤ Zf E P a * Real.exp (D / 16 / (k : ℝ) ^ 2) := by
-    refine (hE.Zf_le_exp hadm hadm₀ ha hbal₀).trans
-      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) ha.pos.le)
-    refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity)) (threshold_harm hC hk hD0 hlab)
-    rw [hD, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_div]
-    refine Finset.sum_le_sum fun e _ => ?_
-    rw [avg₂_eq_sum]
-    exact div_le_div_of_nonneg_right (hP e).change (by positivity)
+  have hloss := hlab P hP a ha hbal₀
   -- the gain
   have hgain : ∀ e ∈ E, ∃ g : ℝ, 𝔼 x, gibbs E P a x * Real.log (P e (x e.1) (x e.2))
       = Zf E P a * g ∧ g ≤ Real.log α - ((L e.1 \ L e.2).card : ℝ) / 16 / (k : ℝ) ^ 2 := by
@@ -408,6 +417,24 @@ theorem wecc_of_edgeEstimate_harm (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C)
   have := hfin.trans hJ
   rw [div_le_div_iff_of_pos_right hN, le_div_iff₀ hg0] at this
   exact this
+
+/-- Retain the harmonic number in the switch comparison. -/
+theorem wecc_of_edgeEstimate_harm (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C)
+    (hk : C * (69 + 128 * harm k) ≤ k) (hE : EdgeEstimate E k C) : WECC G k := by
+  have h1 : 69 * C ≤ k := by nlinarith [harm_nonneg k]
+  have hk64 : 64 ≤ k := by exact_mod_cast (show (64 : ℝ) ≤ k by linarith)
+  have hk0 : (0 : ℝ) < k := k_pos
+  refine wecc_of_loss hO hk64 (by rw [div_le_iff₀ hk0]; linarith) hE fun L hL => ?_
+  obtain ⟨lab, hinj, himg, hlab⟩ := exists_labels_harm E L hL
+  refine ⟨lab, hinj, himg, fun P hP a ha hbal₀ => ?_⟩
+  refine (hE.Zf_le_exp (fun e _ => (hP e).adm) (fun _ _ => swM_adm hk64 ∅) ha hbal₀).trans
+    (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) ha.pos.le)
+  refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+    (threshold_harm hC hk (Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _) hlab)
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.sum_div]
+  refine Finset.sum_le_sum fun e _ => ?_
+  rw [avg₂_eq_sum]
+  exact div_le_div_of_nonneg_right (hP e).change (by positivity)
 
 /-- A logarithmic loss in passing from the edge estimate to weighted ECC. -/
 theorem wecc_of_edgeEstimate_log (hO : Orients G E) {C : ℝ} (hC : 1 ≤ C)

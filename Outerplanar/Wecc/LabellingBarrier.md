@@ -65,6 +65,9 @@ $\log m=\Theta(\log\log t)$. This proves the claim.
 
 ## 3. What remains viable
 
+*Added 25 December 2026:* a linear threshold is proved in [LinearThreshold.md](LinearThreshold.md), without
+a simultaneous labelling.
+
 The example has degree $3m^2=O((\log t)^2)$. A cavity estimate
 using the same worst-case $O(t/k)$ error everywhere discards this
 information. A comparison charging the actual interaction at each

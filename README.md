@@ -484,7 +484,7 @@ in the comparator). Weighted `k`-ECC and a single `k ≥ 2` can be added as in t
 
 **The threshold is at most quadratic in `t`:** a graph without `K₂,ₜ` as a topological minor is weighted `k`-ECC
 for every `k ≥ (2688000000·(t+1))²` (`wecc_of_not_isTopMinor`), about `2·10²⁰` at `t = 4`. The same
-holds for ordinary minors (`wecc_of_not_isMinor`), which improves `dichK t` above.
+holds for ordinary minors (`wecc_of_not_isMinor`), where a better bound is given below.
 
 **This is sharp up to a factor `log t`:** if `k ≥ 20` is divisible by four and `200 k log k ≤ t²`, some
 graph without `K₂,ₜ` as a topological minor is not `k`-ECC (`exists_not_eccAt_of_log`, `Top/Ordered.lean`;
@@ -497,13 +497,20 @@ without a `K₂,ₜ` minor has `t ≤ 2K + 2` (`le_threshold`, `Top/Lower.lean`)
 multipartite graph `K₄,₂,…,₂` with an even number `k` of parts. It is not `k`-choosable
 (Enomoto–Ohba–Ota–Sakamoto 2002), and its `2k + 2` vertices are too few for `K₂,ₜ` with `t ≥ 2k + 1`.
 
-**Better upper bounds, on paper only** (by Codex, checked by Claude, not in Lean): order `t² / log t` for
-topological minors, which matches the lower bound up to a constant factor
-([LogTopological.md](Outerplanar/Wecc/LogTopological.md)), and `O(t log t)` for ordinary minors
-([ConnectedBoundary.md](Outerplanar/Wecc/ConnectedBoundary.md)). For ordinary minors this leaves a gap of a
-factor `log t`.
+**The threshold for ordinary minors is linear:** a graph without a `K₂,ₜ` minor is weighted `k`-ECC for every
+`k ≥ 10¹³·(t+1)` (`wecc_of_not_minor_linear`, `Top/Linear.lean`). With the lower bound above the threshold has
+order `t` (`threshold_linear`). By the previous example no such bound holds for topological minors. The bound
+was proposed by Codex; the proof is by Claude, in
+[LinearThreshold.md](Outerplanar/Wecc/LinearThreshold.md). It turns the given lists into equal ones one colour
+at a time. An earlier bound, for `k ≥ 10¹⁰·(t+1)·(1 + log(t+1))` (`wecc_of_not_minor_explicit`,
+`Top/Minor.lean`; Codex, [ConnectedBoundary.md](Outerplanar/Wecc/ConnectedBoundary.md)), has a smaller
+constant: about `1.3·10¹¹` at `t = 4`.
 
-The Lean proof averages out the vertices one at a time, in an order in which every vertex is cut off from the
+**On paper only** (by Codex, checked by Claude, not in Lean): for topological minors an upper bound of order
+`t² / log t`, which matches the lower bound up to a constant factor
+([LogTopological.md](Outerplanar/Wecc/LogTopological.md)).
+
+The proof of the quadratic bound averages out the vertices one at a time, in an order in which every vertex is cut off from the
 later ones by at most `2t + 2` vertices, and controls finite differences of the logarithm of the
 remaining density. The argument is by Codex, in
 [QuadraticTopological.md](Outerplanar/Wecc/QuadraticTopological.md). The first proof of the

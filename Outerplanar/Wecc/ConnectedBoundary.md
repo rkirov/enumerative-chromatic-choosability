@@ -1,7 +1,9 @@
 # A connected boundary for the ordinary-minor threshold
 
-24 December 2026. **Paper proof, not in Lean.** By Codex. Claude checked it line by
-line on 25 December and found no gap (§6). This note builds on
+24 December 2026. **Proved in Lean** (`edgeEstimate_of_not_minor`, `wecc_of_not_minor_log`,
+`wecc_of_not_minor_explicit` in [Minor.lean](Dichotomy/Top/Minor.lean)). The argument is by Codex.
+Claude reviewed it and formalized it on 25 December; §6 lists where the Lean proof differs.
+This note builds on
 [QuadraticTopological.md](QuadraticTopological.md), abbreviated QT.
 The existing Lean proof of the quadratic threshold is independent of this
 argument. Only ordinary minors are treated here.
@@ -295,16 +297,22 @@ For example all $k\ge 10^{10} q (1+\log q)$ suffice. The ratio
 $k/(1+\log k)$ is nondecreasing for $k\ge1$, and at this endpoint
 $1+\log k\le 25(1+\log q)$. This finishes the proof.
 
-## 6. Review and what remains
+## 6. The Lean proof, and what remains
 
-* The review covered the order and the cell property in $G$ and in $G/T$,
-  both invariants, the constants in (5)–(8), and the final comparison.
+| here | in Lean |
+|---|---|
+| the order (§2) | layers built outwards from the test edge, one component after another; $G$ need not be connected (`Layers`) |
+| the contraction $G/T$ (§2) | on the same vertex type, the other vertices of $T$ isolated (`Contract`) |
+| fixed future tails $T$ (§3) | every set $T$ of remaining vertices containing $y$ (`Marked`); connectedness of $T$ is used only for the bound (3) |
+| the segment $H_\lambda$ in Case 2 (§4) | products of pairs of functions, whose parameters add (`Dyp`), and the difference of two log series (`Mark`) |
+| the comparison (§5) | `wecc_of_edgeEstimate_log`; the explicit range is $k\ge10^{10}(t+1)(1+\log(t+1))$ |
+
 * Only $K_{2,t}$ exclusion **as an ordinary minor** justifies using the pair
   bounds on $G/T$. Absence of a subdivision is not preserved by that
   operation.
-* For Lean, the new parts are the order of §2, the walk bounds in $G/T$, and
-  the second invariant (2). A disconnected graph can be made connected by
-  adding bridges with the constant matrix $1$, which creates no $K_{2,t}$ minor.
+* The logarithm comes entirely from simultaneous labelling. It is removed in
+  [LinearThreshold.md](LinearThreshold.md), which uses the order and the bounds of this note but no common labels.
+  The bound here has the smaller constant and is better for moderate $t$.
 * The remaining logarithm comes entirely from simultaneous labelling.
   The comparison needs control only of the weighted **sum** of losses.
   A uniform improvement of the cavity estimate for all admissible

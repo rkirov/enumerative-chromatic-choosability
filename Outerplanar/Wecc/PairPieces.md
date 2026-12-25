@@ -1,5 +1,9 @@
 # A linear threshold from the pieces at separating pairs
 
+**Status, 25 December 2026 (Claude).** The linear threshold is proved in Lean, by a different argument:
+[LinearThreshold.md](LinearThreshold.md). The argument of this note was read but not checked in full, and it is
+not used there.
+
 25 December 2026. Proposed paper proof by Codex, for review. The general
 linear bound for ordinary minors is proposed in
 [LinearMinor.md](LinearMinor.md). This argument removes the
