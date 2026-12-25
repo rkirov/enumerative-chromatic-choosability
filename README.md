@@ -486,7 +486,10 @@ in the comparator). Weighted `k`-ECC and a single `k ≥ 2` can be added as in t
 for every `k ≥ (2688000000·(t+1))²` (`wecc_of_not_isTopMinor`), about `2·10²⁰` at `t = 4`. The same
 holds for ordinary minors (`wecc_of_not_isMinor`), where a better bound is given below.
 
-**This is sharp up to a factor `log t`:** if `k ≥ 20` is divisible by four and `200 k log k ≤ t²`, some
+**The exact order is `t² / log t`** (`threshold_top`, `Top/Sharp.lean`). *Upper bound:* a graph without `K₂,ₜ` as a
+topological minor is weighted `k`-ECC if `k ≥ 10⁶⁰` and `k log k ≥ 4·10⁸·(t+1)²` (`wecc_of_not_isTopMinor_log`). The
+argument is by Codex, in [LogTopological.md](Outerplanar/Wecc/LogTopological.md). The constant only serves the
+order of growth; for moderate `t` the quadratic bound above is better. *Lower bound:* if `k ≥ 20` is divisible by four and `200 k log k ≤ t²`, some
 graph without `K₂,ₜ` as a topological minor is not `k`-ECC (`exists_not_eccAt_of_log`, `Top/Ordered.lean`;
 [TopologicalLowerBound.md](Outerplanar/Wecc/TopologicalLowerBound.md)). In the example every pair of
 about `t/2` core vertices is joined by about `t/2` paths of length two. With equal lists the colourings
@@ -505,10 +508,6 @@ was proposed by Codex; the proof is by Claude, in
 at a time. An earlier bound, for `k ≥ 10¹⁰·(t+1)·(1 + log(t+1))` (`wecc_of_not_minor_explicit`,
 `Top/Minor.lean`; Codex, [ConnectedBoundary.md](Outerplanar/Wecc/ConnectedBoundary.md)), has a smaller
 constant: about `1.3·10¹¹` at `t = 4`.
-
-**On paper only** (by Codex, checked by Claude, not in Lean): for topological minors an upper bound of order
-`t² / log t`, which matches the lower bound up to a constant factor
-([LogTopological.md](Outerplanar/Wecc/LogTopological.md)).
 
 The proof of the quadratic bound averages out the vertices one at a time, in an order in which every vertex is cut off from the
 later ones by at most `2t + 2` vertices, and controls finite differences of the logarithm of the

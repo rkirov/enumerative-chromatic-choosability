@@ -14,7 +14,7 @@ the largest average of `|f|` with the label at most at one coordinate held fixed
 
 * `Atom D ω`: such a decomposition exists with `8 ^ |B| * an (D B) ≤ ω B`;
 * `Atom.spread`: for `f` depending on `B ∋ u`, the average over the coordinate at `u` of a product `f * g`
-  decomposes along the sets `(B \ {u}) ∪ A` with weights `8 ^ (|B| - 1) * an f * arr {u} g A`.
+  decomposes along the sets `(B \ {u}) ∪ A` with weights `8 ^ (|B| - 1) * an f * arr 8 {u} g A`.
   Only the factor `g` is measured by `arr`.
 
 ## Provenance
@@ -378,7 +378,7 @@ theorem una_le (h : Atom D ω) (v : V) (i : Fin k) : |una D v i| ≤ wt₁ ω v 
 
 /-- The weights of `eu u (f * g)`, for `f` with norm at most `a` depending on `B`. -/
 noncomputable def spr (u : V) (B : Finset V) (a : ℝ) (g : (V → Fin k) → ℝ) (C : Finset V) : ℝ :=
-  ∑ A ∈ Bᶜ.powerset with B.erase u ∪ A = C, 8 ^ (B.erase u).card * a * arr {u} g A
+  ∑ A ∈ Bᶜ.powerset with B.erase u ∪ A = C, 8 ^ (B.erase u).card * a * arr 8 {u} g A
 
 theorem spread (hf : Dep B f) (hu : u ∈ B) {a : ℝ} (ha : an f ≤ a) (g : (V → Fin k) → ℝ) :
     Atom (eu u fun x => f x * g x) (spr u B a g) := by
@@ -413,21 +413,21 @@ theorem spread (hf : Dep B f) (hu : u ∈ B) {a : ℝ} (ha : an f ≤ a) (g : (V
       (show (0 : ℝ) ≤ 8 ^ (B.erase u).card * 8 ^ A.card by positivity)
     refine this.trans (le_of_eq (by ring))
 
-theorem wt₂_spr {a g₀ : ℝ} (ha : 0 ≤ a) (h0 : wt₀ (arr {u} g) ≤ g₀) {gi gj gij : ℝ}
-    (hi : wt₁ (arr {u} g) i ≤ gi) (hj : wt₁ (arr {u} g) j ≤ gj) (hij : wt₂ (arr {u} g) i j ≤ gij)
+theorem wt₂_spr {a g₀ : ℝ} (ha : 0 ≤ a) (h0 : wt₀ (arr 8 {u} g) ≤ g₀) {gi gj gij : ℝ}
+    (hi : wt₁ (arr 8 {u} g) i ≤ gi) (hj : wt₁ (arr 8 {u} g) j ≤ gj) (hij : wt₂ (arr 8 {u} g) i j ≤ gij)
     (hiu : i ≠ u) (hju : j ≠ u) :
     wt₂ (spr u B a g) i j ≤ 8 ^ (B.erase u).card * a
       * (memb i B * memb j B * g₀ + memb i B * gj + memb j B * gi + gij) := by
-  have n := arr_nonneg {u} g
+  have n := arr_nonneg (Λ := 8) {u} g
   have hm : ∀ {w} A, w ≠ u → memb w (B.erase u ∪ A) ≤ memb w B + memb w A := fun {w} A hw => by
     refine (memb_union w _ _).trans (le_of_eq ?_)
     simp [memb, hw]
   rw [wt₂, spr_sum]
-  have h1 : ∀ A ∈ Bᶜ.powerset, 8 ^ (B.erase u).card * a * arr {u} g A
+  have h1 : ∀ A ∈ Bᶜ.powerset, 8 ^ (B.erase u).card * a * arr 8 {u} g A
         * (memb i (B.erase u ∪ A) * memb j (B.erase u ∪ A))
-      ≤ 8 ^ (B.erase u).card * a * (memb i B * memb j B * arr {u} g A
-        + memb i B * (arr {u} g A * memb j A) + memb j B * (arr {u} g A * memb i A)
-        + arr {u} g A * (memb i A * memb j A)) := fun A _ => by
+      ≤ 8 ^ (B.erase u).card * a * (memb i B * memb j B * arr 8 {u} g A
+        + memb i B * (arr 8 {u} g A * memb j A) + memb j B * (arr 8 {u} g A * memb i A)
+        + arr 8 {u} g A * (memb i A * memb j A)) := fun A _ => by
     have := mul_le_mul (hm A hiu) (hm A hju) (memb_nonneg _ _)
       (add_nonneg (memb_nonneg i B) (memb_nonneg i A))
     have := mul_le_mul_of_nonneg_left this (mul_nonneg
@@ -449,16 +449,16 @@ theorem wt₂_spr {a g₀ : ℝ} (ha : 0 ≤ a) (h0 : wt₀ (arr {u} g) ≤ g₀
   linarith
 where
   spr_sum {φ : Finset V → ℝ} {a : ℝ} : ∑ C, spr u B a g C * φ C
-      = ∑ A ∈ Bᶜ.powerset, 8 ^ (B.erase u).card * a * arr {u} g A * φ (B.erase u ∪ A) :=
+      = ∑ A ∈ Bᶜ.powerset, 8 ^ (B.erase u).card * a * arr 8 {u} g A * φ (B.erase u ∪ A) :=
     sum_family _ (fun A => B.erase u ∪ A) _ φ
 
-theorem wt₁_spr {a g₀ : ℝ} (ha : 0 ≤ a) (h0 : wt₀ (arr {u} g) ≤ g₀) {gi : ℝ}
-    (hi : wt₁ (arr {u} g) i ≤ gi) (hiu : i ≠ u) :
+theorem wt₁_spr {a g₀ : ℝ} (ha : 0 ≤ a) (h0 : wt₀ (arr 8 {u} g) ≤ g₀) {gi : ℝ}
+    (hi : wt₁ (arr 8 {u} g) i ≤ gi) (hiu : i ≠ u) :
     wt₁ (spr u B a g) i ≤ 8 ^ (B.erase u).card * a * (memb i B * g₀ + gi) := by
-  have n := arr_nonneg {u} g
+  have n := arr_nonneg (Λ := 8) {u} g
   rw [wt₁, wt₂_spr.spr_sum]
-  have h1 : ∀ A ∈ Bᶜ.powerset, 8 ^ (B.erase u).card * a * arr {u} g A * memb i (B.erase u ∪ A)
-      ≤ 8 ^ (B.erase u).card * a * (memb i B * arr {u} g A + arr {u} g A * memb i A) := fun A _ => by
+  have h1 : ∀ A ∈ Bᶜ.powerset, 8 ^ (B.erase u).card * a * arr 8 {u} g A * memb i (B.erase u ∪ A)
+      ≤ 8 ^ (B.erase u).card * a * (memb i B * arr 8 {u} g A + arr 8 {u} g A * memb i A) := fun A _ => by
     have h2 : memb i (B.erase u ∪ A) ≤ memb i B + memb i A := by
       refine (memb_union i _ _).trans (le_of_eq ?_)
       simp [memb, hiu]

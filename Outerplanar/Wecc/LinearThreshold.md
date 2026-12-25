@@ -147,5 +147,5 @@ equalities of §3 and that each step of the insertion is the replacement describ
 
 * The constant. For $t=4$ the threshold is far from the expected small values.
 * For topological minors a linear threshold is impossible
-  ([TopologicalLowerBound.md](TopologicalLowerBound.md)). The order $t^2/\log t$ is still a paper proof
-  ([LogTopological.md](LogTopological.md)).
+  ([TopologicalLowerBound.md](TopologicalLowerBound.md)). The threshold has order $t^2/\log t$, also
+  proved in Lean ([LogTopological.md](LogTopological.md)).

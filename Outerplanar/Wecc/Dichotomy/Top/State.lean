@@ -10,13 +10,14 @@ import Outerplanar.Wecc.Dichotomy.Top.Site
 # The Gibbs law after averaging out some of the vertices
 
 `State G E P a m F D γ`: the average of the Gibbs density over the coordinates in the list `m` is
-`exp F` times the matrices of the edges between the remaining vertices, and the pair weights `pw F i j` are
+`exp F` times the matrices of the edges between the remaining vertices, and the pair weights `pw 8 F i j` are
 bounded by `48 / k * (R i j - e i j)`, with the recursion `R` of `Walks.lean`. The numbers `D` and `γ`
 bound the change of the unary parts and the mean of `F`; they are only used to pass to a limit.
 
+* `Law`: the part of `State` without the pair weights;
 * `abs_inter_le`: the interaction at `u` is at most `k / 4` times the outgoing pair weight;
-* `State.density`: under a balanced law the normalised `exp (una F v)` is close to one;
-* `State.elim`: one more vertex is averaged out.
+* `Law.density`: under a balanced law the normalised `exp (una F v)` is close to one;
+* `Law.elim`, `State.elim`: one more vertex is averaged out.
 
 ## Provenance
 
@@ -111,25 +112,30 @@ theorem edgesIn_split (hO : Orients G E) (P : V × V → Fin k → Fin k → ℝ
 
 /-! ### The interaction and the unary parts -/
 
-theorem nm_pair_le (F : (V → Fin k) → ℝ) {u v : V} (huv : u ≠ v) : nm ∅ {u, v} F ≤ pw F u v / 8 := by
-  have h1 : arr ∅ F {u, v} ≤ wt₂ (arr ∅ F) u v := by
-    refine le_trans (le_of_eq ?_) (single_le_sum (f := fun T => arr ∅ F T * (memb u T * memb v T))
+theorem nm_pair_scale (Λ : ℕ) [NeZero Λ] (F : (V → Fin k) → ℝ) {u v : V} (huv : u ≠ v) :
+    nm ∅ {u, v} F ≤ pw Λ F u v / Λ := by
+  have hΛ : (0 : ℝ) < Λ := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne Λ)
+  have h1 : arr Λ ∅ F {u, v} ≤ wt₂ (arr Λ ∅ F) u v := by
+    refine le_trans (le_of_eq ?_) (single_le_sum (f := fun T => arr Λ ∅ F T * (memb u T * memb v T))
       (fun T _ => mul_nonneg (arr_nonneg _ _ _) (mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _)))
       (mem_univ {u, v}))
     simp [memb]
   rw [arr_empty_left, card_pair huv] at h1
-  unfold pw
+  rw [pw, div_div, le_div_iff₀ (mul_pos hΛ hΛ)]
   linarith
+
+theorem nm_pair_le (F : (V → Fin k) → ℝ) {u v : V} (huv : u ≠ v) : nm ∅ {u, v} F ≤ pw 8 F u v / 8 :=
+  nm_pair_scale 8 F huv
 
 /-- **The interaction at `u`.** -/
 theorem abs_inter_le {S : Finset V} {F : (V → Fin k) → ℝ} (hF : Dep S F) (u : V) (x : V → Fin k) :
-    |inter u F x| ≤ (k : ℝ) / 4 * ∑ w ∈ S.erase u, pw F u w := by
-  have h1 := Quadratic.interaction_bound (fun a x => F (Function.update x u a)) (pw F u)
+    |inter u F x| ≤ (k : ℝ) / 4 * ∑ w ∈ S.erase u, pw 8 F u w := by
+  have h1 := Quadratic.interaction_bound (fun a x => F (Function.update x u a)) (pw 8 F u)
     (univ.erase u) (fun a x y h => congrArg F (funext fun v => by
       by_cases hv : v = u
       · subst hv; simp
       · simp [hv, h v (mem_erase.mpr ⟨hv, mem_univ _⟩)])) (fun a b v hv x => ?_) (x u) x
-  · have h2 : ∑ w ∈ univ.erase u, pw F u w = ∑ w ∈ S.erase u, pw F u w := by
+  · have h2 : ∑ w ∈ univ.erase u, pw 8 F u w = ∑ w ∈ S.erase u, pw 8 F u w := by
       refine (sum_subset (erase_subset_erase u (subset_univ S)) fun w hw hwS => ?_).symm
       exact pw_eq_zero hF fun h => hwS (mem_erase.mpr ⟨ne_of_mem_erase hw, h⟩)
     rw [h2, Function.update_eq_self, expect_sub_distrib, ← expect_update] at h1
@@ -252,14 +258,19 @@ noncomputable def nxt (u : V) (F : (V → Fin k) → ℝ) (M : V → Fin k → F
 /-! ### The states -/
 
 /-- The law after averaging out the vertices in the list `m`. -/
-structure State (G : SimpleGraph V) (E : Finset (V × V)) (P : V × V → Fin k → Fin k → ℝ)
+structure Law (E : Finset (V × V)) (P : V × V → Fin k → Fin k → ℝ)
     (a : V → Fin k → ℝ) (m : List V) (F : (V → Fin k) → ℝ) (D γ : ℝ) : Prop where
   dep : Dep (rest m) F
   low : -γ ≤ 𝔼 x, F x
   drift : ∀ v ∈ rest m, ∀ i, |una F v i - a v i| ≤ D
-  pair : ∀ i ∈ rest m, ∀ j ∈ rest m, i ≠ j →
-    pw F i j ≤ Quadratic.rate k * (R G (Quadratic.step k) univ m i j - adjR G i j)
   repr : ∀ x, condE (rest m) (gibbs E P a) x = Real.exp (F x) * edgeProd (edgesIn E (rest m)) P x
+
+/-- The law together with the bounds of the pair weights. -/
+structure State (G : SimpleGraph V) (E : Finset (V × V)) (P : V × V → Fin k → Fin k → ℝ)
+    (a : V → Fin k → ℝ) (m : List V) (F : (V → Fin k) → ℝ) (D γ : ℝ) : Prop
+    extends Law E P a m F D γ where
+  pair : ∀ i ∈ rest m, ∀ j ∈ rest m, i ≠ j →
+    pw 8 F i j ≤ Quadratic.rate k * (R G (Quadratic.step k) univ m i j - adjR G i j)
 
 theorem field_update (a : V → Fin k → ℝ) (x : V → Fin k) (v : V) (i : Fin k) :
     field a (Function.update x v i) = field a x - a v (x v) + a v i := by
@@ -269,8 +280,8 @@ theorem field_update (a : V → Fin k → ℝ) (x : V → Fin k) (v : V) (i : Fi
     sum_congr rfl fun w hw => by rw [Function.update_of_ne (ne_of_mem_erase hw)]
   rw [this]; ring
 
-/-- The initial state. -/
-theorem State.init (ha : ∀ v, ∑ i, a v i = 0) : State G E P a [] (field a) 0 0 := by
+/-- The initial law. -/
+theorem Law.init (ha : ∀ v, ∑ i, a v i = 0) : Law E P a [] (field a) 0 0 := by
   have h1 : rest ([] : List V) = univ := by ext v; simp [mem_rest]
   have hv : ∀ v, 𝔼 x : V → Fin k, a v (x v) = 0 := fun v => by
     rw [expect_coord v (a v), expect_eq_zero_of_sum (ha v)]
@@ -279,42 +290,49 @@ theorem State.init (ha : ∀ v, ∑ i, a v i = 0) : State G E P a [] (field a) 0
     rw [expect_sum_comm]
     exact sum_eq_zero fun v _ => hv v
   refine ⟨by rw [h1]; exact fun x y h => by rw [funext fun v => h v (mem_univ v)], by rw [h0]; simp,
-    fun v _ i => ?_, fun i _ j _ hij => ?_, fun x => ?_⟩
+    fun v _ i => ?_, fun x => ?_⟩
   · have : una (field a) v i = a v i := by
       rw [una]
       simp only [field_update]
       rw [expect_add_distrib, expect_sub_distrib, h0, hv, Fintype.expect_const]; ring
     rw [this, sub_self, abs_zero]
-  · have h2 : pw (field a) i j = 0 := by
-      rw [pw, wt₂, sum_eq_zero, zero_div]
-      intro B _
-      by_cases h : i ∈ B ∧ j ∈ B
-      swap
-      · rw [not_and_or] at h
-        rcases h with h | h <;> simp [memb, h]
-      have h3 : nm ∅ B (field a) = 0 := by
-        refine le_antisymm (nm_le_of_mx fun w => mx_le fun x y _ _ => ?_) nm_nonneg
-        have : dif B (field a) x y = ∑ v, dif B (fun x : V → Fin k => a v (x v)) x y :=
-          dif_sum univ fun v (x : V → Fin k) => a v (x v)
-        rw [this, sum_eq_zero, abs_zero]
-        intro v _
-        have hd := dep_coord (mem_singleton_self v) (a v)
-        rcases eq_or_ne i v with rfl | hne
-        · exact dif_eq_zero hd h.2 (by simpa using hij.symm)
-        · exact dif_eq_zero hd h.1 (by simpa using hne)
-      rw [arr_empty_left, h3]; ring
-    rw [h2]
-    change 0 ≤ _ * (adjR G i j - adjR G i j)
-    rw [sub_self, mul_zero]
   · rw [h1, condE_univ, gibbs]
     simp [edgesIn]
 
-namespace State
+/-- A sum of functions of one coordinate has no mixed differences. -/
+theorem nm_field {i j : V} (hij : i ≠ j) {B : Finset V} (hi : i ∈ B) (hj : j ∈ B) :
+    nm ∅ B (field a) = 0 := by
+  refine le_antisymm (nm_le_of_mx fun w => mx_le fun x y _ _ => ?_) nm_nonneg
+  have : dif B (field a) x y = ∑ v, dif B (fun x : V → Fin k => a v (x v)) x y :=
+    dif_sum univ fun v (x : V → Fin k) => a v (x v)
+  rw [this, sum_eq_zero, abs_zero]
+  intro v _
+  have hd := dep_coord (mem_singleton_self v) (a v)
+  rcases eq_or_ne i v with rfl | hne
+  · exact dif_eq_zero hd hj (by simpa using hij.symm)
+  · exact dif_eq_zero hd hi (by simpa using hne)
+
+theorem pw_field {Λ : ℕ} {i j : V} (hij : i ≠ j) : pw Λ (field a) i j = 0 := by
+  rw [pw, wt₂, sum_eq_zero, zero_div]
+  intro B _
+  by_cases h : i ∈ B ∧ j ∈ B
+  · rw [arr_empty_left, nm_field hij h.1 h.2]; ring
+  · rw [not_and_or] at h
+    rcases h with h | h <;> simp [memb, h]
+
+/-- The initial state. -/
+theorem State.init (ha : ∀ v, ∑ i, a v i = 0) : State G E P a [] (field a) 0 0 := by
+  refine ⟨Law.init ha, fun i _ j _ hij => ?_⟩
+  rw [pw_field hij]
+  change 0 ≤ _ * (adjR G i j - adjR G i j)
+  rw [sub_self, mul_zero]
 
 variable {m : List V} {F : (V → Fin k) → ℝ} {D γ b : ℝ} {q t : ℕ}
 
+namespace Law
+
 /-- **Balance makes the unary densities close to one.** -/
-theorem density (H : State G E P a m F D γ) (hO : Orients G E) (hP : ∀ e ∈ E, Adm k (P e))
+theorem density (H : Law E P a m F D γ) (hO : Orients G E) (hP : ∀ e ∈ E, Adm k (P e))
     (hP0 : ∀ e ∈ E, ∀ i j, 0 < P e i j) (ha : Balanced E P a) {v : V} (hv : v ∈ rest m)
     (hq : (nbIn G (rest m) v).card ≤ q) (hqk : 48 * (q : ℝ) ≤ k)
     (hb : ∀ x, |inter v F x| ≤ b) (hb1 : b ≤ 1 / 8) (i : Fin k) :
@@ -350,69 +368,22 @@ theorem density (H : State G E P a m F D γ) (hO : Orients G E) (hP : ∀ e ∈ 
     (fun h => (mem_nbIn.mp h).1.1 rfl) hq ha.pos hb1 hqk (hmarg v hv)
     (fun j hj => hmarg j (mem_nbIn.mp hj).1.2) i
 
-/-- The hypotheses of `Site` at the next vertex. -/
-theorem toSite (H : State G E P a m F D γ) (hO : Orients G E) (hP : ∀ e ∈ E, Adm k (P e))
-    (hP0 : ∀ e ∈ E, ∀ i j, 0 < P e i j) (ha : Balanced E P a) {v : V} (hv : v ∈ rest m)
-    (hq : (nbIn G (rest m) v).card ≤ q) (hqk : 48 * (q : ℝ) ≤ k)
-    (hb : ∀ x, |inter v F x| ≤ b) (hb1 : b ≤ 1 / 128)
-    (hout : ∑ w ∈ (rest m).erase v, pw F v w + 48 / k * q ≤ 1 / 128) :
-    (∀ i, |Real.log (den (una F) v i)| ≤ 1 / 2) ∧
-      Site v F (mat E P v) (nbIn G (rest m) v) (den (una F) v) q b := by
-  have hk : (0 : ℝ) < k := k_pos
-  have hqk' : 16 * (q : ℝ) / k ≤ 1 / 3 := by rw [div_le_iff₀ hk]; linarith
-  have hden : ∀ i, |Real.log (den (una F) v i)| ≤ 1 / 2 := fun i =>
-    (H.density hO hP hP0 ha hv hq hqk hb (by linarith) i).trans (by linarith)
-  have hs : ∀ i, den (una F) v i ≤ 2 := fun i => by
-    have h2 := (abs_le.mp (hden i)).2
-    rw [Real.log_le_iff_le_exp (den_pos _ _ _)] at h2
-    have h3 := Real.abs_exp_sub_one_sub_id_le (x := 1 / 2) (by norm_num [abs_of_pos])
-    have h4 := (abs_le.mp h3).2
-    norm_num at h4 h2 ⊢
-    linarith
-  have hsum : ∑ i, pwu v F i = ∑ w ∈ (rest m).erase v, pw F v w := by
-    rw [← sum_subset (subset_univ ((rest m).erase v))]
-    · exact sum_congr rfl fun w hw => ite_eq_right (ne_of_mem_erase hw)
-    · intro w _ hw
-      unfold pwu
-      split_ifs with h
-      · rfl
-      · exact pw_eq_zero H.dep fun h' => hw (mem_erase.mpr ⟨h, h'⟩)
-  exact ⟨hden, hb, hb1, by rw [hsum]; exact hout, fun j hj => mat_adm hO hP (mem_nbIn.mp hj).2,
-    fun h => (mem_nbIn.mp h).1.1 rfl, hq, fun i => (den_pos _ _ i).le, hs, den_avg _ v⟩
-
-/-- The pair weight at `u w`, with the matrix. -/
-theorem single_le (H : State G E P a m F D γ) {u w : V} (hu : u ∈ rest m) (hw : w ∈ rest m)
-    (hwu : w ≠ u) : pwu u F w + (if w ∈ nbIn G (rest m) u then (48 / k : ℝ) else 0)
-      ≤ Quadratic.rate k * R G (Quadratic.step k) univ m u w := by
-  have h1 := H.pair u hu w hw hwu.symm
-  have h2 : (if w ∈ nbIn G (rest m) u then (48 / k : ℝ) else 0) = Quadratic.rate k * adjR G u w := by
-    have : w ∈ nbIn G (rest m) u ↔ G.Adj u w := by
-      rw [mem_nbIn]; exact ⟨fun h => h.2, fun h => ⟨⟨hwu, hw⟩, h⟩⟩
-    unfold adjR
-    by_cases h : G.Adj u w
-    · rw [ite_eq_left (this.mpr h), ite_eq_left h, mul_one, Quadratic.rate]
-    · rw [ite_eq_right fun h' => h (this.mp h'), ite_eq_right h, mul_zero]
-  rw [h2, pwu, ite_eq_right hwu]
-  linarith
-
-/-- **One elimination step.** -/
-theorem elim {u : V} (H : State G E P a m F D γ) (hO : Orients G E) (hu : u ∈ rest m)
-    (hS : Site u F (mat E P u) (nbIn G (rest m) u) (den (una F) u) q b) :
-    State G E P a (u :: m) (nxt u F (mat E P u) (nbIn G (rest m) u)) (D + 2) (γ + 1) := by
+/-- **One elimination step**, if the average at the site is close to one. -/
+theorem elim {u : V} (H : Law E P a m F D γ) (hO : Orients G E) (hu : u ∈ rest m)
+    (hh : ∀ x, |site u (den (una F) u) (fac u F (mat E P u) (nbIn G (rest m) u)) x + -1| ≤ 1 / 16) :
+    Law E P a (u :: m) (nxt u F (mat E P u) (nbIn G (rest m) u)) (D + 2) (γ + 1) := by
   unfold nxt
   set N := nbIn G (rest m) u with hN
   set A := 𝔼 j, Real.exp (una F u j) with hA
   have hA1 : 1 ≤ A := one_le_mean F u
   set I := site u (den (una F) u) (fac u F (mat E P u) N) with hI
-  have hh : ∀ x, |I x + -1| ≤ 1 / 16 := hS.abs_sub_one_le
-  have e1 : ∀ x, 1 + (I x + -1) = I x := fun x => by ring
   have hIp : ∀ x, 1 / 2 ≤ I x := fun x => by have := (abs_le.mp (hh x)).1; linarith
   have hlog : ∀ x, |Real.log (I x)| ≤ 1 := fun x => by
     refine (abs_log_le_two_mul (hIp x)).trans ?_
     have := hh x
     rw [← sub_eq_add_neg] at this
     linarith
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · rw [rest_cons]
     refine H.dep.eu.add ((dep_const _ _).add (Dep.map ?_ Real.log))
     intro x y h
@@ -443,24 +414,6 @@ theorem elim {u : V} (H : State G E P a m F D γ) (hO : Orients G E) (hu : u ∈
     rw [this]
     refine (abs_add_le _ _).trans ?_
     linarith
-  · intro i hi j hj hij
-    rw [rest_cons] at hi hj
-    obtain ⟨hiu, hiS⟩ := mem_erase.mp hi
-    obtain ⟨hju, hjS⟩ := mem_erase.mp hj
-    have hAle := fun w hw hwu => H.single_le (w := w) hu hw hwu
-    refine Quadratic.pair_update (W := pw F i j) (L := pw₃ u F i j) (arr_nonneg ∅ fun x => I x + -1)
-      hS.wt₀_le (hS.wt₁_le i) (hS.wt₁_le j) (hS.wt₂_le hij) (H.pair i hiS j hjS hij) ?_
-      (hAle j hjS hju) ?_
-    · rw [R_comm]; exact hAle i hiS hiu
-    · have h1 : wt₂ (arr ∅ fun x => eu u F x + (Real.log A + Real.log (I x))) i j
-          ≤ wt₂ (arr ∅ (eu u F)) i j + (0 + wt₂ (arr ∅ fun x => Real.log (I x)) i j) := by
-        rw [← wt₂_arr_const (R := ∅) (V := V) (k := k) (Real.log A) i j, ← wt₂_add, ← wt₂_add]
-        exact wt₂_mono (fun T => (arr_add _ _ T).trans (add_le_add_right (arr_add _ _ T) _)) i j
-      have h2 := wt₂_arr_log hS.wt₀_le i j
-      simp only [← hI, e1] at h2
-      have h3 := pw_eu (F := F) (u := u) i j
-      unfold pw at h3 ⊢
-      linarith
   · intro x
     have hE : rest (u :: m) = (univ.erase u) ∩ rest m := by
       rw [rest_cons]; ext w; simp [mem_erase]
@@ -484,6 +437,83 @@ theorem elim {u : V} (H : State G E P a m F D γ) (hO : Orients G E) (hu : u ∈
       Real.exp_log (by linarith [hIp x])]
     change _ * I x = _
     ring
+
+end Law
+
+namespace State
+
+/-- The hypotheses of `Site` at the next vertex. -/
+theorem toSite (H : State G E P a m F D γ) (hO : Orients G E) (hP : ∀ e ∈ E, Adm k (P e))
+    (hP0 : ∀ e ∈ E, ∀ i j, 0 < P e i j) (ha : Balanced E P a) {v : V} (hv : v ∈ rest m)
+    (hq : (nbIn G (rest m) v).card ≤ q) (hqk : 48 * (q : ℝ) ≤ k)
+    (hb : ∀ x, |inter v F x| ≤ b) (hb1 : b ≤ 1 / 128)
+    (hout : ∑ w ∈ (rest m).erase v, pw 8 F v w + 48 / k * q ≤ 1 / 128) :
+    (∀ i, |Real.log (den (una F) v i)| ≤ 1 / 2) ∧
+      Site v F (mat E P v) (nbIn G (rest m) v) (den (una F) v) q b := by
+  have hk : (0 : ℝ) < k := k_pos
+  have hqk' : 16 * (q : ℝ) / k ≤ 1 / 3 := by rw [div_le_iff₀ hk]; linarith
+  have hden : ∀ i, |Real.log (den (una F) v i)| ≤ 1 / 2 := fun i =>
+    (H.density hO hP hP0 ha hv hq hqk hb (by linarith) i).trans (by linarith)
+  have hs : ∀ i, den (una F) v i ≤ 2 := fun i => by
+    have h2 := (abs_le.mp (hden i)).2
+    rw [Real.log_le_iff_le_exp (den_pos _ _ _)] at h2
+    have h3 := Real.abs_exp_sub_one_sub_id_le (x := 1 / 2) (by norm_num [abs_of_pos])
+    have h4 := (abs_le.mp h3).2
+    norm_num at h4 h2 ⊢
+    linarith
+  have hsum : ∑ i, pwu 8 v F i = ∑ w ∈ (rest m).erase v, pw 8 F v w := by
+    rw [← sum_subset (subset_univ ((rest m).erase v))]
+    · exact sum_congr rfl fun w hw => ite_eq_right (ne_of_mem_erase hw)
+    · intro w _ hw
+      unfold pwu
+      split_ifs with h
+      · rfl
+      · exact pw_eq_zero H.dep fun h' => hw (mem_erase.mpr ⟨h, h'⟩)
+  exact ⟨hden, hb, hb1, by rw [hsum]; exact hout, fun j hj => mat_adm hO hP (mem_nbIn.mp hj).2,
+    fun h => (mem_nbIn.mp h).1.1 rfl, hq, fun i => (den_pos _ _ i).le, hs, den_avg _ v⟩
+
+/-- The pair weight at `u w`, with the matrix. -/
+theorem single_le (H : State G E P a m F D γ) {u w : V} (hu : u ∈ rest m) (hw : w ∈ rest m)
+    (hwu : w ≠ u) : pwu 8 u F w + (if w ∈ nbIn G (rest m) u then (48 / k : ℝ) else 0)
+      ≤ Quadratic.rate k * R G (Quadratic.step k) univ m u w := by
+  have h1 := H.pair u hu w hw hwu.symm
+  have h2 : (if w ∈ nbIn G (rest m) u then (48 / k : ℝ) else 0) = Quadratic.rate k * adjR G u w := by
+    have : w ∈ nbIn G (rest m) u ↔ G.Adj u w := by
+      rw [mem_nbIn]; exact ⟨fun h => h.2, fun h => ⟨⟨hwu, hw⟩, h⟩⟩
+    unfold adjR
+    by_cases h : G.Adj u w
+    · rw [ite_eq_left (this.mpr h), ite_eq_left h, mul_one, Quadratic.rate]
+    · rw [ite_eq_right fun h' => h (this.mp h'), ite_eq_right h, mul_zero]
+  rw [h2, pwu, ite_eq_right hwu]
+  linarith
+
+/-- **One elimination step.** -/
+theorem elim {u : V} (H : State G E P a m F D γ) (hO : Orients G E) (hu : u ∈ rest m)
+    (hS : Site u F (mat E P u) (nbIn G (rest m) u) (den (una F) u) q b) :
+    State G E P a (u :: m) (nxt u F (mat E P u) (nbIn G (rest m) u)) (D + 2) (γ + 1) := by
+  refine ⟨H.toLaw.elim hO hu hS.abs_sub_one_le, fun i hi j hj hij => ?_⟩
+  unfold nxt
+  set N := nbIn G (rest m) u with hN
+  set A := 𝔼 j, Real.exp (una F u j) with hA
+  set I := site u (den (una F) u) (fac u F (mat E P u) N) with hI
+  have e1 : ∀ x, 1 + (I x + -1) = I x := fun x => by ring
+  rw [rest_cons] at hi hj
+  obtain ⟨hiu, hiS⟩ := mem_erase.mp hi
+  obtain ⟨hju, hjS⟩ := mem_erase.mp hj
+  have hAle := fun w hw hwu => H.single_le (w := w) hu hw hwu
+  refine Quadratic.pair_update (W := pw 8 F i j) (L := pw₃ 8 u F i j) (arr_nonneg ∅ fun x => I x + -1)
+    hS.wt₀_le (hS.wt₁_le i) (hS.wt₁_le j) (hS.wt₂_le hij) (H.pair i hiS j hjS hij) ?_
+    (hAle j hjS hju) ?_
+  · rw [R_comm]; exact hAle i hiS hiu
+  · have h1 : wt₂ (arr 8 ∅ fun x => eu u F x + (Real.log A + Real.log (I x))) i j
+        ≤ wt₂ (arr 8 ∅ (eu u F)) i j + (0 + wt₂ (arr 8 ∅ fun x => Real.log (I x)) i j) := by
+      rw [← wt₂_arr_const (R := ∅) (V := V) (k := k) (Real.log A) i j, ← wt₂_add, ← wt₂_add]
+      exact wt₂_mono (fun T => (arr_add _ _ T).trans (add_le_add_right (arr_add _ _ T) _)) i j
+    have h2 := wt₂_arr_log hS.wt₀_le i j
+    simp only [← hI, e1] at h2
+    have h3 := pw_eu (Λ := 8) (F := F) (u := u) i j
+    unfold pw at h3 ⊢
+    linarith
 
 end State
 

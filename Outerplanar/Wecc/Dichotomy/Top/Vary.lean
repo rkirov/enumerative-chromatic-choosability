@@ -37,8 +37,8 @@ variable {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} [NeZero k]
 
 /-! ### Preparations -/
 
-theorem Typ.single {a : ℝ} {A : V → ℝ} {L : V → V → ℝ} (H : Typ ∅ f a A L) (u : V) :
-    Typ {u} f a A L :=
+theorem Typ.single {a : ℝ} {A : V → ℝ} {L : V → V → ℝ} (H : Typ 8 ∅ f a A L) (u : V) :
+    Typ 8 {u} f a A L :=
   ⟨(wt₀_mono (arr_single_le u f)).trans H.h0, fun i => (wt₁_mono (arr_single_le u f) i).trans (H.h1 i),
     fun i j hij => (wt₂_mono (arr_single_le u f) i j).trans (H.h2 i j hij)⟩
 
@@ -81,12 +81,12 @@ theorem exp_small_le : Real.exp (1 / 16 + 1 / 3) ≤ 3 / 2 := by
 
 /-- The bounds of the multipliers. -/
 structure Mlt (u : V) (g : (V → Fin k) → ℝ) (κ : V → ℝ) (L : V → V → ℝ) : Prop where
-  h0 : wt₀ (arr {u} g) ≤ 3 / 2
-  h1 : ∀ i, wt₁ (arr {u} g) i ≤ 38 * κ i
-  h2 : ∀ i j, i ≠ j → wt₂ (arr {u} g) i j ≤ 940 * (L i j + κ i * κ j)
+  h0 : wt₀ (arr 8 {u} g) ≤ 3 / 2
+  h1 : ∀ i, wt₁ (arr 8 {u} g) i ≤ 38 * κ i
+  h2 : ∀ i j, i ≠ j → wt₂ (arr 8 {u} g) i j ≤ 940 * (L i j + κ i * κ j)
 
 theorem Mlt.of_typ {κ : V → ℝ} {L : V → V → ℝ} {l : (V → Fin k) → ℝ} (hL : ∀ i j, i ≠ j → 0 ≤ L i j)
-    (H : Typ {u} g (1 / 16) κ L) (H' : Typ ∅ l (1 / 3) (fun i => 24 * κ i) fun i j => 16 * L i j) :
+    (H : Typ 8 {u} g (1 / 16) κ L) (H' : Typ 8 ∅ l (1 / 3) (fun i => 24 * κ i) fun i j => 16 * L i j) :
     Mlt u (fun x => g x * l x) κ L := by
   have h := H.mul (by simp) (H'.single u)
   have he := exp_small_le
@@ -102,14 +102,14 @@ theorem Mlt.of_typ {κ : V → ℝ} {L : V → V → ℝ} {l : (V → Fin k) →
 
 /-- Common bounds for the interaction of `u` in a system. -/
 structure Bds (u : V) (F : (V → Fin k) → ℝ) (N : Finset V) (κ : V → ℝ) (L : V → V → ℝ) : Prop where
-  one : ∀ i, pwu u F i + (if i ∈ N then (48 / k : ℝ) else 0) ≤ κ i
-  two : ∀ i j, i ≠ j → pw₃ u F i j ≤ L i j
+  one : ∀ i, pwu 8 u F i + (if i ∈ N then (48 / k : ℝ) else 0) ≤ κ i
+  two : ∀ i j, i ≠ j → pw₃ 8 u F i j ≤ L i j
 
 namespace Site
 
 variable {s : Fin k → ℝ} {κ : V → ℝ} {L : V → V → ℝ}
 
-theorem small_inter (H : Site u F M N s q b) : b + ∑ i, pwu u F i ≤ 1 / 64 := by
+theorem small_inter (H : Site u F M N s q b) : b + ∑ i, pwu 8 u F i ≤ 1 / 64 := by
   have : 0 ≤ 48 / k * (q : ℝ) := by positivity
   linarith [H.out, H.b_le]
 
@@ -122,7 +122,7 @@ theorem small_mats (H : Site u F M N s q b) : 1 / 64 + ∑ _j ∈ N, (4 / k + 48
   linarith [H.qk]
 
 theorem typ_mat (H : Site u F M N s q b) (hu : j ∈ N) :
-    Typ {u} (fun x : V → Fin k => M j (x u) (x j)) (4 / k + 48 / k)
+    Typ 8 {u} (fun x : V → Fin k => M j (x u) (x j)) (4 / k + 48 / k)
       (fun i => if i = j then 48 / k else 0) fun _ _ => 0 :=
   Typ.mat (H.adm j hu) fun e => H.notMem (e ▸ hu)
 
@@ -153,16 +153,16 @@ theorem log_site_sub {c : ℝ} {d : Finset V → (V → Fin k) → ℝ} (hd : �
   set I₁ := site u s₁ (fac u F₁ M₁ N) with hI₁
   let Λ : (V → Fin k) → ℝ := fun x => dslope Real.log (1 + (I₀ x + -1)) (1 + (I₁ x + -1))
   have ho : ∀ {F : (V → Fin k) → ℝ} {M : V → Fin k → Fin k → ℝ} {s : Fin k → ℝ} (H : Site u F M N s q b) (B : Bds u F N κ L) i,
-      wt₁ (arr ∅ fun x => site u s (fac u F M N) x + -1) i ≤ 4 * κ i := fun H B i =>
+      wt₁ (arr 8 ∅ fun x => site u s (fac u F M N) x + -1) i ≤ 4 * κ i := fun H B i =>
     (H.wt₁_le i).trans (by linarith [B.one i])
   have ht : ∀ {F : (V → Fin k) → ℝ} {M : V → Fin k → Fin k → ℝ} {s : Fin k → ℝ} (H : Site u F M N s q b) (B : Bds u F N κ L) i j, i ≠ j →
-      wt₂ (arr ∅ fun x => site u s (fac u F M N) x + -1) i j ≤ 4 * (L i j + κ i * κ j) :=
+      wt₂ (arr 8 ∅ fun x => site u s (fac u F M N) x + -1) i j ≤ 4 * (L i j + κ i * κ j) :=
     fun {F M s} H B i j hij => (H.wt₂_le hij).trans (by
-      have h1 := add_nonneg (pwu_nonneg (u := u) (F := F) i) (hite i)
-      have h2 := add_nonneg (pwu_nonneg (u := u) (F := F) j) (hite j)
+      have h1 := add_nonneg (pwu_nonneg (Λ := 8) (u := u) (F := F) i) (hite i)
+      have h2 := add_nonneg (pwu_nonneg (Λ := 8) (u := u) (F := F) j) (hite j)
       have := mul_le_mul (B.one i) (B.one j) h2 (h1.trans (B.one i))
       linarith [B.two i j hij])
-  have hΛ : Typ ∅ Λ (1 / 3) (fun i => 24 * κ i) fun i j => 16 * L i j :=
+  have hΛ : Typ 8 ∅ Λ (1 / 3) (fun i => 24 * κ i) fun i j => 16 * L i j :=
     Typ.dslope_log H₀.wt₀_le H₁.wt₀_le (ho H₀ B₀) (ho H₁ B₁) (ht H₀ B₀) (ht H₁ B₁) hL
   have hlog : ∀ x, Real.log (I₁ x) - Real.log (I₀ x) = (I₁ x - I₀ x) * Λ x := fun x => by
     have := sub_smul_dslope Real.log (1 + (I₀ x + -1)) (1 + (I₁ x + -1))
@@ -180,18 +180,18 @@ theorem log_site_sub {c : ℝ} {d : Finset V → (V → Fin k) → ℝ} (hd : �
   let Φ : (V → Fin k) → ℝ := fun x => dslope Real.exp (inter u F₀ x) (inter u F₁ x)
   let Pr : (V → Fin k → Fin k → ℝ) → (V → Fin k) → ℝ := fun M x => ∏ l ∈ N, M l (x u) (x l)
   let κ' : V → ℝ := fun i => κ i - if i ∈ N then (48 / k : ℝ) else 0
-  have hw1 : ∀ {F : (V → Fin k) → ℝ} (_ : Bds u F N κ L) i, wt₁ (arr {u} (inter u F)) i ≤ κ' i := fun B i =>
+  have hw1 : ∀ {F : (V → Fin k) → ℝ} (_ : Bds u F N κ L) i, wt₁ (arr 8 {u} (inter u F)) i ≤ κ' i := fun B i =>
     (wt₁_inter i).trans (by simp only [κ']; linarith [B.one i])
-  have hw2 : ∀ {F : (V → Fin k) → ℝ} (_ : Bds u F N κ L) i j, i ≠ j → wt₂ (arr {u} (inter u F)) i j ≤ L i j :=
+  have hw2 : ∀ {F : (V → Fin k) → ℝ} (_ : Bds u F N κ L) i j, i ≠ j → wt₂ (arr 8 {u} (inter u F)) i j ≤ L i j :=
     fun B i j hij => (wt₂_inter i j).trans (B.two i j hij)
-  have hΦ : Typ {u} Φ (1 / 64) κ' L :=
+  have hΦ : Typ 8 {u} Φ (1 / 64) κ' L :=
     Typ.dslope_exp hR (H₀.wt₀_inter_le.trans H₀.small_inter) (H₁.wt₀_inter_le.trans H₁.small_inter)
       (hw1 B₀) (hw1 B₁) (hw2 B₀) (hw2 B₁)
-  have hE : Typ {u} (fun x => Real.exp (inter u F₀ x)) (1 / 64) κ' L :=
+  have hE : Typ 8 {u} (fun x => Real.exp (inter u F₀ x)) (1 / 64) κ' L :=
     Typ.exp hR (H₀.wt₀_inter_le.trans H₀.small_inter) (hw1 B₀) (hw2 B₀)
-  have hcomb : ∀ {f g : (V → Fin k) → ℝ}, Typ {u} f (1 / 64) κ' L →
-      Typ {u} g (∑ _j ∈ N, (4 / k + 48 / k : ℝ)) (fun i => if i ∈ N then (48 / k : ℝ) else 0)
-        (fun _ _ => 0) → Typ {u} (fun x => f x * g x) (1 / 16) κ L := fun hf hg =>
+  have hcomb : ∀ {f g : (V → Fin k) → ℝ}, Typ 8 {u} f (1 / 64) κ' L →
+      Typ 8 {u} g (∑ _j ∈ N, (4 / k + 48 / k : ℝ)) (fun i => if i ∈ N then (48 / k : ℝ) else 0)
+        (fun _ _ => 0) → Typ 8 {u} (fun x => f x * g x) (1 / 16) κ L := fun hf hg =>
     (hf.mul hR hg).mono H₀.small_mats (fun i => by simp only [κ']; linarith) fun i j _ => by simp
   -- the matrices
   obtain ⟨w, hw, hwt⟩ := Typ.telescope (R := {u}) hR N (a := 4 / k + 48 / k)
@@ -202,7 +202,7 @@ theorem log_site_sub {c : ℝ} {d : Finset V → (V → Fin k) → ℝ} (hd : �
       = fun i => if i ∈ N then (48 / k : ℝ) else 0 := by
     funext i; rw [sum_ite_eq]
   simp only [hA] at hwt
-  have hfac : Typ {u} (fac u F₁ M₁ N) (1 / 16) κ L :=
+  have hfac : Typ 8 {u} (fac u F₁ M₁ N) (1 / 16) κ L :=
     H₁.typ.mono le_rfl B₁.one B₁.two
   refine ⟨fun x => fac u F₁ M₁ N x * Λ x, fun x => Φ x * Pr M₁ x * Λ x,
     fun l x => Real.exp (inter u F₀ x) * w l x * Λ x, Mlt.of_typ hL hfac hΛ,

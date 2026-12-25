@@ -6,7 +6,8 @@ $2\mu$ connectors each, and the constant $200$ in place of $168$.
 
 [QuadraticTopological.md](QuadraticTopological.md) shows that a graph without a subdivision of $K_{2,t}$ is
 $k$-ECC for all $k\ge C t^2$. A linear bound is impossible for topological minors: the quadratic bound
-is sharp up to a factor of order $\log t$.
+is sharp up to a factor of order $\log t$, and an upper bound of the same order $t^2/\log t$ is in
+[LogTopological.md](LogTopological.md).
 
 **Theorem.** Let $k\ge20$ be divisible by four and $k\log k\le t^2/168$. Some graph without a subdivision of
 $K_{2,t}$ is not $k$-ECC.
@@ -85,9 +86,9 @@ $m\nu\ge t^2/14\ge12k\log k$. $\square$
   connectors) gives a $K_{2,t'}$ minor with $t'$ of order $mn^2$. So this example says nothing beyond the
   linear lower bound of [Lower.lean](Dichotomy/Top/Lower.lean). A linear upper bound for ordinary minors
   is now proved ([LinearThreshold.md](LinearThreshold.md)).
-* **Upper bounds.** On paper, the order $t^2/\log t$ is attained for topological minors
-  ([LogTopological.md](LogTopological.md)). The threshold for ordinary minors has order $t$, proved in
-  Lean ([LinearThreshold.md](LinearThreshold.md)).
+* **Upper bounds**, both proved in Lean. The threshold for topological minors has order $t^2/\log t$
+  ([LogTopological.md](LogTopological.md)), the one for ordinary minors has order $t$
+  ([LinearThreshold.md](LinearThreshold.md)).
 
 ## 6. A shorter count, by triples
 

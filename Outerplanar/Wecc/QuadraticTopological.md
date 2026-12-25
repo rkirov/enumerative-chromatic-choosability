@@ -8,8 +8,8 @@ Lean proof differs.
 
 **Better bounds.** For ordinary minors [LinearThreshold.md](LinearThreshold.md) gives
 $O(t)$, also proved in Lean. For subdivisions [LogTopological.md](LogTopological.md)
-gives, on paper only, an upper bound of order $t^2/\log(t+1)$, matching the
-[lower bound](TopologicalLowerBound.md). The theorem below is independent of both.
+gives an upper bound of order $t^2/\log(t+1)$, matching the
+[lower bound](TopologicalLowerBound.md); both are proved in Lean. The theorem below is independent of both.
 
 ## 1. Claim and change of method
 

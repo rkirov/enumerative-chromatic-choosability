@@ -70,7 +70,7 @@ theorem cavId_of_pos (hP : ∀ e ∈ E, Adm k (P e)) (hP0 : ∀ e ∈ E, ∀ i j
   obtain ⟨l, hl, hp, -⟩ := exists_plan (k := k) hG hN.small_zz hN.small_step ht
     ((hO.adj x y).mpr (Or.inl he))
   have H := bg hO hP hP0 ha hN l (hp.nice ((List.suffix_cons x l).trans (List.suffix_cons y _)))
-  obtain ⟨A, Q, -, -, -, -, hU⟩ := last_pair hO he hl hP0 H.state
+  obtain ⟨A, Q, -, -, -, -, hU⟩ := last_pair hO he hl hP0 H.state.toLaw
   have h : CavId E P a (x, y) fun i j => lastM (Fs G E P a l) x y i j / Q := hU
   rwa [← h.eq ha.pos]
 
@@ -98,7 +98,7 @@ theorem edge_influence (hF : Fam E P₀ P₁ a₀ a₁) (he : e ∈ E) (hsame : 
         ∀ i j, lastM (Fs G E P a l) x y i j ≤ 2 := by
     intro P a hP hP0 ha
     have H := bg hO hP hP0 ha hN l (hp.nice s0)
-    obtain ⟨A, Q, -, hQ0, hQ, -, hU⟩ := last_pair hO he hl hP0 H.state
+    obtain ⟨A, Q, -, hQ0, hQ, -, hU⟩ := last_pair hO he hl hP0 H.state.toLaw
     have h : CavId E P a (x, y) fun i j => lastM (Fs G E P a l) x y i j / Q := hU
     have h1 := h.eq ha.pos
     have hlog : ∀ i j, |Real.log (lastM (Fs G E P a l) x y i j)| ≤ 1 / 100 := fun i j => by

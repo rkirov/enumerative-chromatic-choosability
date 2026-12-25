@@ -17,9 +17,10 @@ all coordinates `p`, of the average of `mx R B f` with the labels at `p` held fi
 spectators is taken **inside** the average, so that factors may share arbitrary spectators.
 
 * `nm_mul`: `nm R B (f * g) ≤ ∑ A ⊆ B, nm R A f * nm R (B \ A) g`, if `R` has at most one element;
-* `arr R f`: the numbers `8 ^ |B| * nm R B f` for `B` disjoint from `R`, and zero otherwise; it is a
+* `arr Λ R f`: the numbers `Λ ^ |B| * nm R B f` for `B` disjoint from `R`, and zero otherwise; it is a
   weight in the sense of `Weights.lean`, submultiplicative for `convW` (`arr_mul`), subadditive and
-  continuous.
+  continuous. The scale `Λ` is `8` for the quadratic and the linear thresholds; it grows with `k` in
+  `LogSite.lean`.
 
 ## Provenance
 
@@ -339,21 +340,23 @@ theorem continuous_nm (R B : Finset V) :
 
 /-! ### The weights -/
 
-/-- The scaled norms, as a weight on the sets disjoint from `R`. -/
-noncomputable def arr (R : Finset V) (f : (V → Fin k) → ℝ) (B : Finset V) : ℝ :=
-  if Disjoint B R then 8 ^ B.card * nm R B f else 0
+variable {Λ : ℕ}
 
-theorem arr_nonneg (R : Finset V) (f : (V → Fin k) → ℝ) (B : Finset V) : 0 ≤ arr R f B := by
+/-- The scaled norms, as a weight on the sets disjoint from `R`. -/
+noncomputable def arr (Λ : ℕ) (R : Finset V) (f : (V → Fin k) → ℝ) (B : Finset V) : ℝ :=
+  if Disjoint B R then (Λ : ℝ) ^ B.card * nm R B f else 0
+
+theorem arr_nonneg (R : Finset V) (f : (V → Fin k) → ℝ) (B : Finset V) : 0 ≤ arr Λ R f B := by
   unfold arr; split_ifs
   · exact mul_nonneg (by positivity) nm_nonneg
   · exact le_rfl
 
-theorem arr_of_disjoint (h : Disjoint B R) : arr R f B = 8 ^ B.card * nm R B f := ite_eq_left h
+theorem arr_of_disjoint (h : Disjoint B R) : arr Λ R f B = (Λ : ℝ) ^ B.card * nm R B f := ite_eq_left h
 
 theorem arr_empty_left (f : (V → Fin k) → ℝ) (B : Finset V) :
-    arr ∅ f B = 8 ^ B.card * nm ∅ B f := arr_of_disjoint (disjoint_empty_right _)
+    arr Λ ∅ f B = (Λ : ℝ) ^ B.card * nm ∅ B f := arr_of_disjoint (disjoint_empty_right _)
 
-theorem arr_of_not_disjoint (h : ¬ Disjoint B R) : arr R f B = 0 := ite_eq_right h
+theorem arr_of_not_disjoint (h : ¬ Disjoint B R) : arr Λ R f B = 0 := ite_eq_right h
 
 theorem sum_powerset_le_convW {ω ω' : Finset V → ℝ} (h : ∀ T, 0 ≤ ω T) (h' : ∀ T, 0 ≤ ω' T)
     (B : Finset V) : ∑ A ∈ B.powerset, ω A * ω' (B \ A) ≤ convW ω ω' B := by
@@ -368,7 +371,7 @@ theorem sum_powerset_le_convW {ω ω' : Finset V → ℝ} (h : ∀ T, 0 ≤ ω T
 
 /-- **The weights are submultiplicative.** -/
 theorem arr_mul (hR : R.card ≤ 1) (f g : (V → Fin k) → ℝ) (B : Finset V) :
-    arr R (fun x => f x * g x) B ≤ convW (arr R f) (arr R g) B := by
+    arr Λ R (fun x => f x * g x) B ≤ convW (arr Λ R f) (arr Λ R g) B := by
   by_cases hB : Disjoint B R
   · refine le_trans ?_ (sum_powerset_le_convW (arr_nonneg R f) (arr_nonneg R g) B)
     rw [arr_of_disjoint hB]
@@ -383,27 +386,27 @@ theorem arr_mul (hR : R.card ≤ 1) (f g : (V → Fin k) → ℝ) (B : Finset V)
     exact sum_nonneg fun p _ => mul_nonneg (arr_nonneg _ _ _) (arr_nonneg _ _ _)
 
 theorem arr_add (f g : (V → Fin k) → ℝ) (B : Finset V) :
-    arr R (fun x => f x + g x) B ≤ arr R f B + arr R g B := by
+    arr Λ R (fun x => f x + g x) B ≤ arr Λ R f B + arr Λ R g B := by
   unfold arr; split_ifs
   · rw [← mul_add]; exact mul_le_mul_of_nonneg_left (nm_add f g) (by positivity)
   · simp
 
 theorem arr_const_mul (c : ℝ) (f : (V → Fin k) → ℝ) (B : Finset V) :
-    arr R (fun x => c * f x) B ≤ |c| * arr R f B := by
+    arr Λ R (fun x => c * f x) B ≤ |c| * arr Λ R f B := by
   unfold arr; split_ifs
   · rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left (nm_const_mul c f) (by positivity)
   · simp
 
-theorem arr_eq_zero (hf : Dep S f) (hB : ¬ B ⊆ S) : arr R f B = 0 := by
+theorem arr_eq_zero (hf : Dep S f) (hB : ¬ B ⊆ S) : arr Λ R f B = 0 := by
   unfold arr; split_ifs
   · rw [nm_eq_zero hf hB, mul_zero]
   · rfl
 
-theorem arr_empty_le {c : ℝ} (h : ∀ x, |f x| ≤ c) : arr R f ∅ ≤ c := by
+theorem arr_empty_le {c : ℝ} (h : ∀ x, |f x| ≤ c) : arr Λ R f ∅ ≤ c := by
   rw [arr_of_disjoint (disjoint_empty_left _), card_empty, pow_zero, one_mul]
   exact nm_empty_le h
 
-theorem continuous_arr (R B : Finset V) : Continuous fun f : (V → Fin k) → ℝ => arr R f B := by
+theorem continuous_arr (R B : Finset V) : Continuous fun f : (V → Fin k) → ℝ => arr Λ R f B := by
   unfold arr; split_ifs
   · exact continuous_const.mul (continuous_nm R B)
   · exact continuous_const

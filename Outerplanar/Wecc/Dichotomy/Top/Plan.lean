@@ -46,22 +46,11 @@ theorem R_mono_step (hz : 0 ≤ z) (h : z ≤ z') (A : Finset V) (m : List V) (i
         (mul_nonneg (hz.trans h) (h1 _ _))
     · exact le_rfl
 
-theorem adjR_le_R (hz : 0 ≤ z) (A : Finset V) (m : List V) (i j : V) : adjR G i j ≤ R G z A m i j := by
-  induction m generalizing i j with
-  | nil => exact le_rfl
-  | cons u m ih =>
-    have h1 := R_nonneg (G := G) hz A m
-    rw [R]
-    refine (ih i j).trans (le_add_of_nonneg_right ?_)
-    split_ifs
-    · exact mul_nonneg (mul_nonneg hz (h1 _ _)) (h1 _ _)
-    · exact le_rfl
-
 /-! ### The interaction with one further free vertex -/
 
 /-- Conditional averages do not increase the weights. -/
 theorem arr_condE (S : Finset V) (f : (V → Fin k) → ℝ) (B : Finset V) :
-    arr ∅ (condE S f) B ≤ arr ∅ f B := by
+    arr 8 ∅ (condE S f) B ≤ arr 8 ∅ f B := by
   by_cases hB : B ⊆ S
   swap
   · rw [arr_eq_zero (dep_condE S f) hB]; exact arr_nonneg _ _ _
@@ -122,7 +111,7 @@ theorem inter_split {o : V} (hou : o ≠ u) (F : (V → Fin k) → ℝ) (x : V �
 /-- The bound for the interaction with a set `T` changed at once and one further vertex. -/
 theorem abs_inter_le_mark_add {o : V} (hou : o ≠ u) (hoT : o ∉ T) (huT : u ∉ T)
     (hF : Dep (insert u (insert o T)) F) {β β' : ℝ}
-    (h : ∀ τ₀ τ₁, wt₁ (arr ∅ (dl T τ₀ τ₁ F)) u / 8 ≤ β) (h' : (k : ℝ) / 4 * pw F u o ≤ β')
+    (h : ∀ τ₀ τ₁, wt₁ (arr 8 ∅ (dl T τ₀ τ₁ F)) u / 8 ≤ β) (h' : (k : ℝ) / 4 * pw 8 F u o ≤ β')
     (x : V → Fin k) : |inter u F x| ≤ β + β' := by
   rw [inter_split hou F x]
   refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
@@ -161,7 +150,7 @@ structure Nice (G : SimpleGraph V) (k : ℕ) [NeZero k] (z : ℝ) (t q : ℕ) (y
   row : ∑ w ∈ rest (v :: m), R G z univ m v w ≤ 2 * q
   sup : ∀ F : (V → Fin k) → ℝ, Dep (rest m) F → Marked G y m F →
     (∀ i ∈ rest m, ∀ j ∈ rest m, i ≠ j →
-      pw F i j ≤ Quadratic.rate k * (R G (Quadratic.step k) univ m i j - adjR G i j)) →
+      pw 8 F i j ≤ Quadratic.rate k * (R G (Quadratic.step k) univ m i j - adjR G i j)) →
     ∀ x, |inter v F x| ≤ 104 * Quadratic.step k * t
 
 /-- An order in which every vertex may be postponed to the end. -/
@@ -356,12 +345,12 @@ theorem exists_plan (hG : ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin t)) G)
         rw [hrE]; exact (subset_insert _ _).trans (subset_insert _ _)
       have hwr : w ∈ rest (m.erase u) := mem_rest.mpr hwe
       have hur : u ∈ rest (m.erase u) := mem_rest.mpr hue
-      have h1 : ∀ τ₀ τ₁, wt₁ (arr ∅ (dl T τ₀ τ₁ F)) w / 8 ≤ 8 * Quadratic.step k * t := fun τ₀ τ₁ => by
+      have h1 : ∀ τ₀ τ₁, wt₁ (arr 8 ∅ (dl T τ₀ τ₁ F)) w / 8 ≤ 8 * Quadratic.step k * t := fun τ₀ τ₁ => by
         refine (hM T hyT hTr τ₀ τ₁ w hwr hwT).trans ?_
         have := R_le (fun h => hG (isMinor_of_ctr hyT hS h)) hs (hnm.erase u)
           ((cellE u hm').ctr hyT hTm) hwy hwe (fun h => hym (List.mem_of_mem_erase h))
         linarith
-      have h2 : (k : ℝ) / 4 * pw F w u ≤ 96 * Quadratic.step k * t := by
+      have h2 : (k : ℝ) / 4 * pw 8 F w u ≤ 96 * Quadratic.step k * t := by
         have h3 := hp w hwr u hur huw.symm
         have h4 := R_le hGt hs (hnm.erase u) (cellE u hm') huw.symm hwe hue
         have h5 := h3.trans (mul_le_mul_of_nonneg_left (show R G (Quadratic.step k) univ (m.erase u) w u

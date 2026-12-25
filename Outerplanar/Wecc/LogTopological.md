@@ -1,11 +1,9 @@
 # The threshold for topological minors up to constant factors
 
-24 December 2026. **Paper proof, not in Lean.** By Codex. Claude checked it line by
-line on 25 December and found no gap.
-The [longer-walk estimate](Dichotomy/Top/LongWalks.lean) and
-[one-site balancing lemma](Dichotomy/Top/MeanBalance.lean) are checked in Lean.
-The full argument is on paper. The previous
-[quadratic proof](QuadraticTopological.md), abbreviated QT, is formalized.
+24 December 2026. **Proved in Lean** (`wecc_of_not_isTopMinor_log`, `threshold_top` in
+[Sharp.lean](Dichotomy/Top/Sharp.lean)). The argument is by Codex. Claude checked it line by
+line on 25 December, found no gap, and formalized it the same day; §7 lists where the Lean
+proof differs. The previous [quadratic proof](QuadraticTopological.md) is abbreviated QT.
 
 ## 1. Statement
 
@@ -284,29 +282,41 @@ unchanged to matrices with zeros. Finally
 $197 C(1+\log k)\le k$ by $1+\log k\le 101h$ and $q\le k^{0.51}$.
 Apply `wecc_of_edgeEstimate_log` in [Conditional.lean](Dichotomy/Conditional.lean).
 
-## 7. Formalization handoff
+## 7. The Lean proof
 
-* Build `lake build Outerplanar.Wecc.Dichotomy.Top.LongWalks`.
-  Its last theorem proves (3). The existing `fwd_le` gives (10) by
-  unrolling the recurrence and retaining the direct terms.
-* Generalize the scale $8^{|B|}$ in [Diff](Dichotomy/Top/Diff.lean)
-  to $\alpha^{-|B|}$. The product, projection and anchor arguments
-  only need positivity and multiplicativity. In [Site](Dichotomy/Top/Site.lean)
-  replace the old small sup hypothesis by the estimates in §3 and
-  $e^{\|H\|_\infty}\le h$. `Quadratic.log_pair` already accepts
-  scaled inputs (use $h L,h A_i,h A_j$ and $h\ge1$).
-* Keep (8) as a single induction inequality. Accumulate (9) with
-  uniform projections commuting on disjoint coordinates. For (6)
-  prove one lemma with arbitrary pin law, a set of exceptional pins,
-  and uniform marginals on its complement.
-* No hypothesis of independence between actual pin labels enters the proof.
+All files are in `Dichotomy/Top/`.
+
+| File | Content |
+|---|---|
+| `LongWalks.lean` (Codex) | the estimate (3) |
+| `MeanBalance.lean` (Codex) | balancing from the two mean estimates |
+| `Dom.lean` | the interaction at a site is dominated by functions of two labels |
+| `Wide.lean` | §3 (`Law.wide_density`) and (12) (`Wide.abs_condE_log_sub_le`) |
+| `WideLog.lean` | §4, the estimate (7) (`Wide.pw_log_le`) |
+| `History.lean` | (8) and (9) as the structure `Hist`, and the closing estimate of §5 (`Hist.abs_inter_le`) |
+| `LogState.lean` | one more vertex (`Hist.cons`), the induction, the cavity bound of §6 |
+| `Sharp.lean` | the numbers and the final theorems |
+
+The differences from the text:
+
+* **One domination lemma for §3.** For the interaction at $a$ there are functions $g_j\ge0$ of two labels with
+  $|H_a|\le\sum_{j\in Q_a} g_j(x_a,x_j)$ whose average over either label is at most $J^a_{aj}$. The mean over
+  the site label, the mean under any pin law with uniform marginals, the estimate (6), and the maximum
+  $k\sum_j J^a_{aj}$ all follow from this. It saves a factor two in (6) and in the maximum.
+* **No set $A$.** Every earlier vertex $a$ gets one bound with three terms, a constant times
+  $\sum_j e_{ua}e_{aj}$, a constant times the excess in (3), and a small multiple of $\sum_j L^a_{uj}$. The case
+  distinction is made only in the proof of that bound. This replaces (10).
+* **Parameters.** $h$ is the integer $\lceil k^{1/100}\rceil$ and the scale is $1/\alpha=8h^3$ instead of $16h^4$.
+  The rate $z=1584h^2/k$ is the same. The condition (1) becomes $k\ge10^{60}$ and $10^8q^2\le k\log k$.
+* The scale $8$ of the quadratic and linear proofs is a parameter now (`arr`, `pw`), and the part of `State`
+  without the pair bounds is the separate structure `Law`.
 
 ## 8. Reproduction
 
 From the repository root run
 
 ```sh
-lake build Outerplanar.Wecc.Dichotomy.Top.LongWalks Outerplanar.Wecc.Dichotomy.Top.MeanBalance
+lake build Outerplanar.Wecc.Dichotomy.Top.Sharp
 python3 -B Outerplanar/Wecc/check_log_topological.py
 ```
 

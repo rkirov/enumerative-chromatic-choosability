@@ -42,7 +42,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} [NeZero k] {G : Simple
 
 /-- The interaction at `u` is bounded by the single weight for a change of all other labels. -/
 theorem abs_inter_le_mark (hF : Dep S F) (u : V) {β : ℝ}
-    (h : ∀ τ₀ τ₁, wt₁ (arr ∅ (dl (S.erase u) τ₀ τ₁ F)) u / 8 ≤ β) (x : V → Fin k) :
+    (h : ∀ τ₀ τ₁, wt₁ (arr 8 ∅ (dl (S.erase u) τ₀ τ₁ F)) u / 8 ≤ β) (x : V → Fin k) :
     |inter u F x| ≤ β := by
   set T := S.erase u with hT
   have huT : u ∉ T := notMem_erase u S
@@ -85,11 +85,11 @@ theorem abs_inter_le_mark (hF : Dep S F) (u : V) {β : ℝ}
         · exact absurd h.1 (notMem_empty _)
       have := condE_blk_le (R := ∅) (B := {u}) (f := g) (some u) w
       rwa [hd.condE_eq] at this
-    have h4 : arr ∅ g {u} ≤ wt₁ (arr ∅ g) u := by
-      refine le_trans (le_of_eq ?_) (single_le_sum (f := fun B => arr ∅ g B * memb u B)
+    have h4 : arr 8 ∅ g {u} ≤ wt₁ (arr 8 ∅ g) u := by
+      refine le_trans (le_of_eq ?_) (single_le_sum (f := fun B => arr 8 ∅ g B * memb u B)
         (fun B _ => mul_nonneg (arr_nonneg _ _ _) (memb_nonneg _ _)) (mem_univ {u}))
       simp [memb]
-    rw [arr_empty_left, card_singleton, pow_one] at h4
+    rw [arr_empty_left, card_singleton, pow_one, Nat.cast_ofNat] at h4
     linarith [h x' x]
   -- the interaction is an average of them
   have h5 : inter u F x = 𝔼 x', 𝔼 c, (F x - F (Function.update x u c)
@@ -120,7 +120,7 @@ theorem inter_swap {x y : V} (hxy : x ≠ y) (hF : Dep {x, y} F) (z : V → Fin 
 the pair recursion in the contraction of `T` to `y`. -/
 def Marked (G : SimpleGraph V) (y : V) (m : List V) (F : (V → Fin k) → ℝ) : Prop :=
   ∀ T : Finset V, y ∈ T → T ⊆ rest m → ∀ τ₀ τ₁, ∀ i ∈ rest m, i ∉ T →
-    wt₁ (arr ∅ (dl T τ₀ τ₁ F)) i / 8
+    wt₁ (arr 8 ∅ (dl T τ₀ τ₁ F)) i / 8
       ≤ R (ctr G T y) (Quadratic.step k) univ m i y - adjR (ctr G T y) i y
 
 theorem marked_init (G : SimpleGraph V) (y : V) (a : V → Fin k → ℝ) : Marked G y [] (field a) := by
@@ -155,9 +155,9 @@ theorem Marked.cons {D γ b : ℝ} {u : V} (hM : Marked G y m F) (H : State G E 
     (adjR_nonneg _ _) (fun j hj hjT => by
       rw [adjR, ite_eq_left (ctr_adj_of_mem hy huT hjT (mem_nbIn.mp hj).2)])
     (Real.log (𝔼 j, Real.exp (una F u j)))
-  have h5 : 0 ≤ adjR (ctr G T y) u y + wt₁ (arr ∅ (dl T τ₀ τ₁ F)) u / 8 :=
+  have h5 : 0 ≤ adjR (ctr G T y) u y + wt₁ (arr 8 ∅ (dl T τ₀ τ₁ F)) u / 8 :=
     add_nonneg (adjR_nonneg _ _) (div_nonneg (wt₁_nonneg (arr_nonneg _ _) _) (by norm_num))
-  have h6 := mul_le_mul h3 (show adjR (ctr G T y) u y + wt₁ (arr ∅ (dl T τ₀ τ₁ F)) u / 8
+  have h6 := mul_le_mul h3 (show adjR (ctr G T y) u y + wt₁ (arr 8 ∅ (dl T τ₀ τ₁ F)) u / 8
       ≤ R (ctr G T y) (Quadratic.step k) univ m u y by linarith) h5
     (mul_nonneg (Quadratic.rate_nonneg k) (R_nonneg hz _ _ _ _))
   refine h4.trans ?_
@@ -249,8 +249,8 @@ theorem exists_marked_state (hG : ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fi
       rw [rest_cons, adj_sum] at f2; exact_mod_cast f2
     have hb := hM.inter_le hG hz H.dep hn' hcl.1 hv hvy hy' (by
       rw [← rest_cons]; exact hl.head.core)
-    have hout : ∑ w ∈ (rest m).erase v, pw F v w + 48 / k * ((3 * t + 2 : ℕ) : ℝ) ≤ 1 / 128 := by
-      have h1 : ∑ w ∈ (rest m).erase v, pw F v w ≤ Quadratic.rate k
+    have hout : ∑ w ∈ (rest m).erase v, pw 8 F v w + 48 / k * ((3 * t + 2 : ℕ) : ℝ) ≤ 1 / 128 := by
+      have h1 : ∑ w ∈ (rest m).erase v, pw 8 F v w ≤ Quadratic.rate k
           * ∑ w ∈ (rest m).erase v, (R G (Quadratic.step k) univ m v w - adjR G v w) := by
         rw [mul_sum]
         refine sum_le_sum fun w hw => ?_
@@ -309,7 +309,7 @@ theorem cavity_of_not_minor (hG : ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fi
   have hintx := hM.inter_le hG (minC_small hk) H.dep hn (hlay.cellList hG hn hyl) hx hxy hyl
     ⟨{y}, by rw [ex], by rw [coe_singleton]; exact isConn_singleton G y,
       fun s hs _ _ _ => by rwa [ex] at hs⟩
-  refine cavity_of_state hO he hrest hP hP0 ha H (β := 8 * Quadratic.step k * t) (q := 3 * t + 2)
+  refine cavity_of_state hO he hrest hP hP0 ha H.toLaw (β := 8 * Quadratic.step k * t) (q := 3 * t + 2)
     (fun v hv i => (hB v hv i).trans (by linarith)) hintx (fun z => ?_) (by omega) (minC_qk hk) ?_ ?_
   · rw [inter_swap hxy (hrest ▸ H.dep)]; exact hintx z
   · have : 4 * (2 * (2 * (8 * Quadratic.step k * (t : ℝ)) + 16 * (3 * t + 2 : ℕ) / k)

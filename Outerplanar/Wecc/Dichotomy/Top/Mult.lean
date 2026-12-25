@@ -29,7 +29,7 @@ variable {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} [NeZero k]
   {R : Finset V} {f g : (V → Fin k) → ℝ} {a a' : ℝ} {A A' : V → ℝ} {L L' : V → V → ℝ}
 
 theorem arr_sum {ι : Type} (s : Finset ι) (F : ι → (V → Fin k) → ℝ) (B : Finset V) :
-    arr R (fun x => ∑ i ∈ s, F i x) B ≤ ∑ i ∈ s, arr R (F i) B := by
+    arr 8 R (fun x => ∑ i ∈ s, F i x) B ≤ ∑ i ∈ s, arr 8 R (F i) B := by
   classical
   induction s using Finset.induction_on with
   | empty =>
@@ -42,7 +42,7 @@ theorem arr_sum {ι : Type} (s : Finset ι) (F : ι → (V → Fin k) → ℝ) (
     exact (arr_add _ _ B).trans (add_le_add_right ih _)
 
 theorem arr_single_le (u : V) (f : (V → Fin k) → ℝ) (B : Finset V) :
-    arr {u} f B ≤ arr ∅ f B := by
+    arr 8 {u} f B ≤ arr 8 ∅ f B := by
   by_cases hB : Disjoint B {u}
   swap
   · rw [arr_of_not_disjoint hB]; exact arr_nonneg _ _ _
@@ -52,24 +52,24 @@ theorem arr_single_le (u : V) (f : (V → Fin k) → ℝ) (B : Finset V) :
 
 namespace Typ
 
-theorem nonneg_A (H : Typ R f a A L) (i : V) : 0 ≤ A i :=
+theorem nonneg_A (H : Typ 8 R f a A L) (i : V) : 0 ≤ A i :=
   nonneg_of_mul_nonneg_right ((wt₁_nonneg (arr_nonneg R f) i).trans (H.h1 i)) (Real.exp_pos a)
 
-theorem mono (H : Typ R f a A L) (ha : a ≤ a') (hA : ∀ i, A i ≤ A' i)
-    (hL : ∀ i j, i ≠ j → L i j ≤ L' i j) : Typ R f a' A' L' := by
+theorem mono (H : Typ 8 R f a A L) (ha : a ≤ a') (hA : ∀ i, A i ≤ A' i)
+    (hL : ∀ i j, i ≠ j → L i j ≤ L' i j) : Typ 8 R f a' A' L' := by
   have he := Real.exp_le_exp.mpr ha
   refine ⟨H.h0.trans he, fun i => (H.h1 i).trans ?_, fun i j hij => (H.h2 i j hij).trans ?_⟩
   · exact mul_le_mul he (hA i) (H.nonneg_A i) (Real.exp_pos _).le
-  · have h1 := nonneg_of_mul_nonneg_right ((wt₂_nonneg (arr_nonneg R f) i j).trans (H.h2 i j hij))
+  · have h1 := nonneg_of_mul_nonneg_right ((wt₂_nonneg (arr_nonneg (Λ := 8) R f) i j).trans (H.h2 i j hij))
       (Real.exp_pos a)
     have h2 := mul_le_mul (hA i) (hA j) (H.nonneg_A j) ((H.nonneg_A i).trans (hA i))
     exact mul_le_mul he (by linarith [hL i j hij]) h1 (Real.exp_pos _).le
 
 /-- Averages of functions with the same bounds. -/
 theorem expect {ι : Type} [Fintype ι] [Nonempty ι] {F : ι → (V → Fin k) → ℝ}
-    (H : ∀ i, Typ R (F i) a A L) : Typ R (fun x => 𝔼 i, F i x) a A L := by
+    (H : ∀ i, Typ 8 R (F i) a A L) : Typ 8 R (fun x => 𝔼 i, F i x) a A L := by
   have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
-  have hb : ∀ B, arr R (fun x => 𝔼 i, F i x) B ≤ (Fintype.card ι : ℝ)⁻¹ * ∑ i, arr R (F i) B := by
+  have hb : ∀ B, arr 8 R (fun x => 𝔼 i, F i x) B ≤ (Fintype.card ι : ℝ)⁻¹ * ∑ i, arr 8 R (F i) B := by
     intro B
     have e : (fun x => 𝔼 i, F i x) = fun x => (Fintype.card ι : ℝ)⁻¹ * ∑ i, F i x := by
       funext x; rw [Fintype.expect_eq_sum_div_card, div_eq_inv_mul]
@@ -77,12 +77,12 @@ theorem expect {ι : Type} [Fintype ι] [Nonempty ι] {F : ι → (V → Fin k) 
     refine (arr_const_mul _ _ B).trans ?_
     rw [abs_of_pos (inv_pos.mpr hn)]
     exact mul_le_mul_of_nonneg_left (arr_sum univ F B) (inv_pos.mpr hn).le
-  have key : ∀ (φ : Finset V → ℝ) (c : ℝ), (∀ B, 0 ≤ φ B) → (∀ i, ∑ B, arr R (F i) B * φ B ≤ c) →
-      ∑ B, arr R (fun x => 𝔼 i, F i x) B * φ B ≤ c := by
+  have key : ∀ (φ : Finset V → ℝ) (c : ℝ), (∀ B, 0 ≤ φ B) → (∀ i, ∑ B, arr 8 R (F i) B * φ B ≤ c) →
+      ∑ B, arr 8 R (fun x => 𝔼 i, F i x) B * φ B ≤ c := by
     intro φ c hφ h
-    calc _ ≤ ∑ B, (Fintype.card ι : ℝ)⁻¹ * (∑ i, arr R (F i) B) * φ B :=
+    calc _ ≤ ∑ B, (Fintype.card ι : ℝ)⁻¹ * (∑ i, arr 8 R (F i) B) * φ B :=
           sum_le_sum fun B _ => mul_le_mul_of_nonneg_right (hb B) (hφ B)
-      _ = (Fintype.card ι : ℝ)⁻¹ * ∑ i, ∑ B, arr R (F i) B * φ B := by
+      _ = (Fintype.card ι : ℝ)⁻¹ * ∑ i, ∑ B, arr 8 R (F i) B * φ B := by
           rw [sum_comm, mul_sum]
           refine sum_congr rfl fun B _ => ?_
           rw [mul_assoc, sum_mul]
@@ -97,20 +97,20 @@ theorem expect {ι : Type} [Fintype ι] [Nonempty ι] {F : ι → (V → Fin k) 
   exact this
 
 /-- The factors of the approximation of the exponential. -/
-theorem one_add_div {H : (V → Fin k) → ℝ} (h0 : wt₀ (arr R H) ≤ a)
-    (h1 : ∀ i, wt₁ (arr R H) i ≤ A i) (h2 : ∀ i j, i ≠ j → wt₂ (arr R H) i j ≤ L i j)
-    {n : ℕ} (hn : 0 < n) : Typ R (fun x => 1 + H x / n) ((n : ℝ)⁻¹ * a) (fun i => (n : ℝ)⁻¹ * A i)
+theorem one_add_div {H : (V → Fin k) → ℝ} (h0 : wt₀ (arr 8 R H) ≤ a)
+    (h1 : ∀ i, wt₁ (arr 8 R H) i ≤ A i) (h2 : ∀ i j, i ≠ j → wt₂ (arr 8 R H) i j ≤ L i j)
+    {n : ℕ} (hn : 0 < n) : Typ 8 R (fun x => 1 + H x / n) ((n : ℝ)⁻¹ * a) (fun i => (n : ℝ)⁻¹ * A i)
       fun i j => (n : ℝ)⁻¹ * L i j := by
-  have ha : 0 ≤ a := (wt₀_nonneg (arr_nonneg R H)).trans h0
-  have hA : ∀ i, 0 ≤ A i := fun i => (wt₁_nonneg (arr_nonneg R H) i).trans (h1 i)
+  have ha : 0 ≤ a := (wt₀_nonneg (arr_nonneg (Λ := 8) R H)).trans h0
+  have hA : ∀ i, 0 ≤ A i := fun i => (wt₁_nonneg (arr_nonneg (Λ := 8) R H) i).trans (h1 i)
   have hL : ∀ i j, i ≠ j → 0 ≤ L i j := fun i j hij =>
     (wt₂_nonneg (arr_nonneg R H) i j).trans (h2 i j hij)
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hi : (0 : ℝ) ≤ (n : ℝ)⁻¹ := by positivity
-  have hb : ∀ B, arr R (fun x => 1 + H x / n) B
-      ≤ arr R (fun _ : V → Fin k => (1 : ℝ)) B + (n : ℝ)⁻¹ * arr R H B := fun B => by
+  have hb : ∀ B, arr 8 R (fun x => 1 + H x / n) B
+      ≤ arr 8 R (fun _ : V → Fin k => (1 : ℝ)) B + (n : ℝ)⁻¹ * arr 8 R H B := fun B => by
     refine (arr_add _ _ B).trans (add_le_add_right ?_ _)
-    have := arr_const_mul (R := R) (n : ℝ)⁻¹ H B
+    have := arr_const_mul (Λ := 8) (R := R) (n : ℝ)⁻¹ H B
     rw [abs_of_nonneg hi] at this
     simpa only [div_eq_inv_mul] using this
   have he : 1 ≤ Real.exp ((n : ℝ)⁻¹ * a) := Real.one_le_exp (by positivity)
@@ -118,7 +118,7 @@ theorem one_add_div {H : (V → Fin k) → ℝ} (h0 : wt₀ (arr R H) ≤ a)
   · refine (wt₀_mono hb).trans ?_
     rw [wt₀_add, wt₀_mul]
     have := mul_le_mul_of_nonneg_left h0 hi
-    have := wt₀_arr_const (R := R) (V := V) (k := k) zero_le_one
+    have := wt₀_arr_const (Λ := 8) (R := R) (V := V) (k := k) zero_le_one
     have := Real.add_one_le_exp ((n : ℝ)⁻¹ * a)
     linarith
   · refine (wt₁_mono hb i).trans ?_
@@ -146,13 +146,13 @@ theorem tendsto_pow_pred (c : ℝ) :
   rw [pow_succ, mul_div_assoc, div_self hn.ne', mul_one]
 
 /-- **The difference quotient of the exponential.** -/
-theorem dslope_exp (hR : R.card ≤ 1) {H H' : (V → Fin k) → ℝ} (h0 : wt₀ (arr R H) ≤ a)
-    (h0' : wt₀ (arr R H') ≤ a) (h1 : ∀ i, wt₁ (arr R H) i ≤ A i) (h1' : ∀ i, wt₁ (arr R H') i ≤ A i)
-    (h2 : ∀ i j, i ≠ j → wt₂ (arr R H) i j ≤ L i j)
-    (h2' : ∀ i j, i ≠ j → wt₂ (arr R H') i j ≤ L i j) :
-    Typ R (fun x => dslope Real.exp (H x) (H' x)) a A L := by
-  have ha : 0 ≤ a := (wt₀_nonneg (arr_nonneg R H)).trans h0
-  have hA : ∀ i, 0 ≤ A i := fun i => (wt₁_nonneg (arr_nonneg R H) i).trans (h1 i)
+theorem dslope_exp (hR : R.card ≤ 1) {H H' : (V → Fin k) → ℝ} (h0 : wt₀ (arr 8 R H) ≤ a)
+    (h0' : wt₀ (arr 8 R H') ≤ a) (h1 : ∀ i, wt₁ (arr 8 R H) i ≤ A i) (h1' : ∀ i, wt₁ (arr 8 R H') i ≤ A i)
+    (h2 : ∀ i j, i ≠ j → wt₂ (arr 8 R H) i j ≤ L i j)
+    (h2' : ∀ i j, i ≠ j → wt₂ (arr 8 R H') i j ≤ L i j) :
+    Typ 8 R (fun x => dslope Real.exp (H x) (H' x)) a A L := by
+  have ha : 0 ≤ a := (wt₀_nonneg (arr_nonneg (Λ := 8) R H)).trans h0
+  have hA : ∀ i, 0 ≤ A i := fun i => (wt₁_nonneg (arr_nonneg (Λ := 8) R H) i).trans (h1 i)
   have hL : ∀ i j, i ≠ j → 0 ≤ L i j := fun i j hij =>
     (wt₂_nonneg (arr_nonneg R H) i j).trans (h2 i j hij)
   refine lim (F := fun n x => 𝔼 l : Fin (n + 1),
@@ -222,32 +222,32 @@ theorem eight_mul_sq_le (n : ℕ) : 8 * n ^ 2 ≤ 9 * 2 ^ n := by
     | succ n hn ih => rw [pow_succ 2 n]; nlinarith
 
 /-- **The difference quotient of the logarithm.** -/
-theorem dslope_log {h h' : (V → Fin k) → ℝ} {κ : V → ℝ} (h0 : wt₀ (arr ∅ h) ≤ 1 / 4)
-    (h0' : wt₀ (arr ∅ h') ≤ 1 / 4) (h1 : ∀ i, wt₁ (arr ∅ h) i ≤ 4 * κ i)
-    (h1' : ∀ i, wt₁ (arr ∅ h') i ≤ 4 * κ i)
-    (h2 : ∀ i j, i ≠ j → wt₂ (arr ∅ h) i j ≤ 4 * (L i j + κ i * κ j))
-    (h2' : ∀ i j, i ≠ j → wt₂ (arr ∅ h') i j ≤ 4 * (L i j + κ i * κ j))
+theorem dslope_log {h h' : (V → Fin k) → ℝ} {κ : V → ℝ} (h0 : wt₀ (arr 8 ∅ h) ≤ 1 / 4)
+    (h0' : wt₀ (arr 8 ∅ h') ≤ 1 / 4) (h1 : ∀ i, wt₁ (arr 8 ∅ h) i ≤ 4 * κ i)
+    (h1' : ∀ i, wt₁ (arr 8 ∅ h') i ≤ 4 * κ i)
+    (h2 : ∀ i j, i ≠ j → wt₂ (arr 8 ∅ h) i j ≤ 4 * (L i j + κ i * κ j))
+    (h2' : ∀ i j, i ≠ j → wt₂ (arr 8 ∅ h') i j ≤ 4 * (L i j + κ i * κ j))
     (hL : ∀ i j, i ≠ j → 0 ≤ L i j) :
-    Typ ∅ (fun x => dslope Real.log (1 + h x) (1 + h' x)) (1 / 3) (fun i => 24 * κ i)
+    Typ 8 ∅ (fun x => dslope Real.log (1 + h x) (1 + h' x)) (1 / 3) (fun i => 24 * κ i)
       fun i j => 16 * L i j := by
-  have hκ : ∀ i, 0 ≤ κ i := fun i => by linarith [h1 i, wt₁_nonneg (arr_nonneg ∅ h) i]
+  have hκ : ∀ i, 0 ≤ κ i := fun i => by linarith [h1 i, wt₁_nonneg (arr_nonneg (Λ := 8) ∅ h) i]
   have hR : (∅ : Finset V).card ≤ 1 := by simp
   have e4 : Real.exp (-Real.log 4) = 1 / 4 := by
     rw [Real.exp_neg, Real.exp_log (by norm_num)]; norm_num
-  have t : ∀ {h : (V → Fin k) → ℝ}, wt₀ (arr ∅ h) ≤ 1 / 4 → (∀ i, wt₁ (arr ∅ h) i ≤ 4 * κ i) →
-      (∀ i j, i ≠ j → wt₂ (arr ∅ h) i j ≤ 4 * (L i j + κ i * κ j)) →
-      Typ ∅ h (-Real.log 4) (fun i => 16 * κ i) fun i j => 16 * L i j := by
+  have t : ∀ {h : (V → Fin k) → ℝ}, wt₀ (arr 8 ∅ h) ≤ 1 / 4 → (∀ i, wt₁ (arr 8 ∅ h) i ≤ 4 * κ i) →
+      (∀ i j, i ≠ j → wt₂ (arr 8 ∅ h) i j ≤ 4 * (L i j + κ i * κ j)) →
+      Typ 8 ∅ h (-Real.log 4) (fun i => 16 * κ i) fun i j => 16 * L i j := by
     intro h h0 h1 h2
     refine ⟨by rw [e4]; exact h0, fun i => ?_, fun i j hij => ?_⟩ <;> rw [e4]
     · linarith [h1 i]
     · linarith [h2 i j hij, mul_nonneg (hκ i) (hκ j)]
-  have hx : ∀ {h : (V → Fin k) → ℝ}, wt₀ (arr ∅ h) ≤ 1 / 4 → ∀ x, |h x| ≤ 1 / 4 := fun {h} h4 x => by
+  have hx : ∀ {h : (V → Fin k) → ℝ}, wt₀ (arr 8 ∅ h) ≤ 1 / 4 → ∀ x, |h x| ≤ 1 / 4 := fun {h} h4 x => by
     refine (abs_le_nm x).trans (le_trans ?_ h4)
-    refine le_trans (le_of_eq ?_) (single_le_sum (fun T _ => arr_nonneg ∅ h T) (mem_univ ∅))
+    refine le_trans (le_of_eq ?_) (single_le_sum (fun T _ => arr_nonneg (Λ := 8) ∅ h T) (mem_univ ∅))
     rw [arr_empty_left, card_empty, pow_zero, one_mul]
   -- the terms of the double series
   let q : ℕ → (V → Fin k) → ℝ := fun n x => 𝔼 l : Fin (n + 1), h' x ^ (l : ℕ) * h x ^ (n - l)
-  have hq : ∀ n, Typ ∅ (q n) (n * -Real.log 4) (fun i => n * (16 * κ i)) fun i j => n * (16 * L i j) := by
+  have hq : ∀ n, Typ 8 ∅ (q n) (n * -Real.log 4) (fun i => n * (16 * κ i)) fun i j => n * (16 * L i j) := by
     intro n
     refine expect fun l => ?_
     have hn : ((l : ℕ) : ℝ) + ((n - l : ℕ) : ℝ) = n := by
@@ -259,11 +259,11 @@ theorem dslope_log {h h' : (V → Fin k) → ℝ} {κ : V → ℝ} (h0 : wt₀ (
     rw [Real.exp_nat_mul, e4]
   let s : ℕ → ℝ := fun n => (-1) ^ n
   let F : ℕ → (V → Fin k) → ℝ := fun m x => ∑ n ∈ range m, s n * q n x
-  have hF : ∀ m B, arr ∅ (F m) B ≤ ∑ n ∈ range m, arr ∅ (q n) B := fun m B => by
+  have hF : ∀ m B, arr 8 ∅ (F m) B ≤ ∑ n ∈ range m, arr 8 ∅ (q n) B := fun m B => by
     refine (arr_sum _ _ B).trans (sum_le_sum fun n _ => (arr_const_mul _ _ B).trans (le_of_eq ?_))
     simp [s]
   have key : ∀ m (φ : Finset V → ℝ), (∀ B, 0 ≤ φ B) →
-      ∑ B, arr ∅ (F m) B * φ B ≤ ∑ n ∈ range m, ∑ B, arr ∅ (q n) B * φ B := by
+      ∑ B, arr 8 ∅ (F m) B * φ B ≤ ∑ n ∈ range m, ∑ B, arr 8 ∅ (q n) B * φ B := by
     intro m φ hφ
     rw [sum_comm]
     refine sum_le_sum fun B _ => ?_
@@ -299,7 +299,7 @@ theorem dslope_log {h h' : (V → Fin k) → ℝ} {κ : V → ℝ} (h0 : wt₀ (
     refine (sum_le_sum fun n _ => (hq n).h0.trans (hexp n).le).trans ((h4 m).trans ?_)
     linarith [show (0 : ℝ) ≤ (1 / 4) ^ m by positivity]
   · refine (key m _ (memb_nonneg i)).trans ?_
-    have h5 : ∀ n ∈ range m, ∑ B, arr ∅ (q n) B * memb i B ≤ 8 * κ i * (1 / 2) ^ n := fun n _ => by
+    have h5 : ∀ n ∈ range m, ∑ B, arr 8 ∅ (q n) B * memb i B ≤ 8 * κ i * (1 / 2) ^ n := fun n _ => by
       refine ((hq n).h1 i).trans ?_
       rw [hexp]
       have := mul_le_mul_of_nonneg_left (c1 n) (show 0 ≤ 16 * κ i by linarith [hκ i])
@@ -311,7 +311,7 @@ theorem dslope_log {h h' : (V → Fin k) → ℝ} {κ : V → ℝ} (h0 : wt₀ (
     linarith [hκ i]
   · refine (key m _ fun B => mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _)).trans ?_
     have hκκ := mul_nonneg (hκ i) (hκ j)
-    have h5 : ∀ n ∈ range m, ∑ B, arr ∅ (q n) B * (memb i B * memb j B)
+    have h5 : ∀ n ∈ range m, ∑ B, arr 8 ∅ (q n) B * (memb i B * memb j B)
         ≤ (8 * L i j + 288 * (κ i * κ j)) * (1 / 2) ^ n := fun n _ => by
       refine ((hq n).h2 i j hij).trans ?_
       rw [hexp]
@@ -376,11 +376,11 @@ theorem dslope_log {h h' : (V → Fin k) → ℝ} {κ : V → ℝ} (h0 : wt₀ (
 /-- **A difference of two products as a sum of single differences.** -/
 theorem telescope (hR : R.card ≤ 1) {ι : Type} [DecidableEq ι] (N : Finset ι)
     {p r : ι → (V → Fin k) → ℝ} {a : ℝ} {A : ι → V → ℝ} (ha : 0 ≤ a) (hA : ∀ l i, 0 ≤ A l i)
-    (hp : ∀ l ∈ N, Typ R (p l) a (A l) fun _ _ => 0)
-    (hr : ∀ l ∈ N, Typ R (r l) a (A l) fun _ _ => 0) :
+    (hp : ∀ l ∈ N, Typ 8 R (p l) a (A l) fun _ _ => 0)
+    (hr : ∀ l ∈ N, Typ 8 R (r l) a (A l) fun _ _ => 0) :
     ∃ w : ι → (V → Fin k) → ℝ,
       (∀ x, ∏ l ∈ N, p l x - ∏ l ∈ N, r l x = ∑ l ∈ N, (p l x - r l x) * w l x) ∧
-      ∀ l ∈ N, Typ R (w l) (∑ _l ∈ N, a) (fun i => ∑ l ∈ N, A l i) fun _ _ => 0 := by
+      ∀ l ∈ N, Typ 8 R (w l) (∑ _l ∈ N, a) (fun i => ∑ l ∈ N, A l i) fun _ _ => 0 := by
   induction N using Finset.induction_on with
   | empty => exact ⟨fun _ _ => 0, fun x => by simp, by simp⟩
   | insert m N hm ih =>

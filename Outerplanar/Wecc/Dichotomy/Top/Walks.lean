@@ -67,6 +67,17 @@ theorem R_nonneg (hz : 0 ≤ z) (A : Finset V) (m : List V) (i j : V) : 0 ≤ R 
     · exact mul_nonneg (mul_nonneg hz (ih _ _)) (ih _ _)
     · exact le_rfl
 
+theorem adjR_le_R (hz : 0 ≤ z) (A : Finset V) (m : List V) (i j : V) : adjR G i j ≤ R G z A m i j := by
+  induction m generalizing i j with
+  | nil => exact le_rfl
+  | cons u m ih =>
+    have h1 := R_nonneg (G := G) hz A m
+    rw [R]
+    refine (ih i j).trans (le_add_of_nonneg_right ?_)
+    split_ifs
+    · exact mul_nonneg (mul_nonneg hz (h1 _ _)) (h1 _ _)
+    · exact le_rfl
+
 theorem R_comm (A : Finset V) (m : List V) (i j : V) : R G z A m i j = R G z A m j i := by
   induction m generalizing i j with
   | nil => exact adjR_comm i j

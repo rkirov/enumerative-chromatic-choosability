@@ -48,13 +48,13 @@ theorem adj_sum (S : Finset V) (v : V) :
   classical
   simp only [adjR, nbIn, sum_boole]
 
-theorem abs_field_le {D : ℝ} {b : V → Fin k → ℝ} (ha0 : ∀ v, ∑ i, a v i = 0) {v : V}
-    (hd : ∀ i, |b v i - a v i| ≤ D) (hl : ∀ i, |Real.log (den b v i)| ≤ 1 / 2) (i : Fin k) :
-    |a v i| ≤ 1 + 2 * D := by
+theorem abs_field_le' {D κ : ℝ} {b : V → Fin k → ℝ} (ha0 : ∀ v, ∑ i, a v i = 0) {v : V}
+    (hd : ∀ i, |b v i - a v i| ≤ D) (hl : ∀ i, |Real.log (den b v i)| ≤ κ) (i : Fin k) :
+    |a v i| ≤ 2 * κ + 2 * D := by
   have hA := mean_pos b v
   have h1 : ∀ i, Real.log (den b v i) = b v i - Real.log (𝔼 j, Real.exp (b v j)) := fun i => by
     rw [den, Real.log_div (Real.exp_pos _).ne' hA.ne', Real.log_exp]
-  have h2 : ∀ j, |a v i - a v j| ≤ 1 + 2 * D := by
+  have h2 : ∀ j, |a v i - a v j| ≤ 2 * κ + 2 * D := by
     intro j
     have e1 := abs_le.mp (hl i)
     have e2 := abs_le.mp (hl j)
@@ -67,6 +67,11 @@ theorem abs_field_le {D : ℝ} {b : V → Fin k → ℝ} (ha0 : ∀ v, ∑ i, a 
   rw [h3]
   refine (abs_expect_le _ _).trans ((expect_le_expect fun j _ => h2 j).trans (le_of_eq ?_))
   exact Fintype.expect_const _
+
+theorem abs_field_le {D : ℝ} {b : V → Fin k → ℝ} (ha0 : ∀ v, ∑ i, a v i = 0) {v : V}
+    (hd : ∀ i, |b v i - a v i| ≤ D) (hl : ∀ i, |Real.log (den b v i)| ≤ 1 / 2) (i : Fin k) :
+    |a v i| ≤ 1 + 2 * D :=
+  (abs_field_le' ha0 hd hl i).trans (by linarith)
 
 /-- The elimination along a cell list. -/
 theorem exists_state (hG : ¬ HasTopK2t G t) (h : Quadratic.Large k t q) (hO : Orients G E)
@@ -84,7 +89,7 @@ theorem exists_state (hG : ¬ HasTopK2t G t) (h : Quadratic.Large k t q) (hO : O
     have f2 := (fwd_le hG h.small hn hc).2
     have hq : (nbIn G (rest m) v).card ≤ q := by
       rw [rest_cons, adj_sum] at f2; exact_mod_cast f2
-    obtain ⟨g1, g2⟩ := h.forward hG hn hc (pw F v) fun w hw => by
+    obtain ⟨g1, g2⟩ := h.forward hG hn hc (pw 8 F v) fun w hw => by
       rw [rest_cons] at hw
       obtain ⟨hwv, hw⟩ := mem_erase.mp hw
       exact H.pair v hv w hw hwv.symm
@@ -136,7 +141,7 @@ theorem lastM_pos (F : (V → Fin k) → ℝ) (x y : V) (i j : Fin k) : 0 < last
 /-- **The marginal of the last pair**, exactly. -/
 theorem last_pair (hO : Orients G E) {x y : V} (he : (x, y) ∈ E) {l : List V}
     (hrest : rest l = {x, y}) (hP0 : ∀ e ∈ E, ∀ i j, 0 < P e i j) {F : (V → Fin k) → ℝ} {D γ : ℝ}
-    (H : State G E P a l F D γ) :
+    (H : Law E P a l F D γ) :
     ∃ A Q : ℝ, Real.exp (-γ) ≤ A ∧ 0 < Q ∧ Q = avg₂ (fun i j => lastM F x y i j * P (x, y) i j) ∧
       Zf E P a = A * Q ∧ ∀ U : Fin k → Fin k → ℝ,
         𝔼 x' : V → Fin k, Real.exp (field a x') * U (x' x) (x' y) * edgeProd (E.erase (x, y)) P x'
@@ -232,7 +237,7 @@ theorem last_pair (hO : Orients G E) {x y : V} (he : (x, y) ∈ E) {l : List V}
 depend on the matrices. -/
 theorem cavity_of_state (hO : Orients G E) {x y : V} (he : (x, y) ∈ E) {l : List V}
     (hrest : rest l = {x, y}) (hP : ∀ e ∈ E, Adm k (P e)) (hP0 : ∀ e ∈ E, ∀ i j, 0 < P e i j)
-    (ha : Balanced E P a) {F : (V → Fin k) → ℝ} {D γ β C : ℝ} (H : State G E P a l F D γ)
+    (ha : Balanced E P a) {F : (V → Fin k) → ℝ} {D γ β C : ℝ} (H : Law E P a l F D γ)
     (hB : ∀ v ∈ l, ∀ i, |a v i| ≤ 1 + 2 * D) (hintx : ∀ z, |inter x F z| ≤ β)
     (hinty : ∀ z, |inter y F z| ≤ β) (hq : 1 ≤ q) (hqk : 48 * (q : ℝ) ≤ k)
     (hC : 4 * (2 * (2 * β + 16 * q / k) + β) ≤ C / k) (hC1 : C / k ≤ 1 / 500) :
@@ -358,7 +363,7 @@ theorem cavity_of_pos (hG : ¬ HasTopK2t G t) (hk : (336 * topC t) ^ 2 ≤ k) (h
     constructor
     · rintro ⟨h1, h2⟩; exact h2.resolve_right h1
     · rintro rfl; exact ⟨hxy, Or.inl rfl⟩
-  refine cavity_of_state hO he hrest hP hP0 ha H (β := 152064 * t / k) (q := 2 * t + 2)
+  refine cavity_of_state hO he hrest hP hP0 ha H.toLaw (β := 152064 * t / k) (q := 2 * t + 2)
     (fun v hv i => (hB v hv i).trans (by linarith)) (fun z => ?_) (fun z => ?_) (by omega) hL.qk ?_
     ((topC_div_le hk).trans (by norm_num))
   · refine (abs_inter_le H.dep x z).trans ?_

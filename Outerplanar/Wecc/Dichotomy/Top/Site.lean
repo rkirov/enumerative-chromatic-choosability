@@ -14,7 +14,7 @@ For a function `F` of the coordinates and a vertex `u`,
 
 where `eu u F` is the average over the coordinate at `u`, `una F u` is the centred function of the
 coordinate at `u` and `inter u F` is the interaction of `u` with the other coordinates. The pair weight of
-`F` is `pw F i j = wt₂ (arr ∅ F) i j / 8`.
+`F` is `pw F i j = wt₂ (arr Λ ∅ F) i j / Λ`.
 
 `Site`: the interaction is bounded by `b`, and there are at most `q` further factors
 `M j (x u) (x j)`, `j ∈ N`. The average `site x` over `x u` of `s (x u) * exp (inter u F x) * ∏ j ∈ N, M j` is
@@ -34,7 +34,7 @@ open Finset
 open scoped BigOperators
 
 variable {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} [NeZero k]
-  {F : (V → Fin k) → ℝ} {B : Finset V} {u i j : V}
+  {Λ : ℕ} {F : (V → Fin k) → ℝ} {B : Finset V} {u i j : V}
 
 /-! ### The three parts of a function -/
 
@@ -51,12 +51,12 @@ noncomputable def inter (u : V) (F : (V → Fin k) → ℝ) (x : V → Fin k) : 
   F x - eu u F x - una F u (x u)
 
 /-- The pair weight. -/
-noncomputable def pw (F : (V → Fin k) → ℝ) (i j : V) : ℝ := wt₂ (arr ∅ F) i j / 8
+noncomputable def pw (Λ : ℕ) (F : (V → Fin k) → ℝ) (i j : V) : ℝ := wt₂ (arr Λ ∅ F) i j / Λ
 
-theorem pw_nonneg (F : (V → Fin k) → ℝ) (i j : V) : 0 ≤ pw F i j :=
+theorem pw_nonneg (F : (V → Fin k) → ℝ) (i j : V) : 0 ≤ pw Λ F i j :=
   div_nonneg (wt₂_nonneg (arr_nonneg _ _) _ _) (by norm_num)
 
-theorem pw_eq_zero {S : Finset V} (hF : Dep S F) (hj : j ∉ S) : pw F i j = 0 := by
+theorem pw_eq_zero {S : Finset V} (hF : Dep S F) (hj : j ∉ S) : pw Λ F i j = 0 := by
   rw [pw, wt₂, sum_eq_zero, zero_div]
   intro B _
   by_cases h : j ∈ B
@@ -123,27 +123,29 @@ theorem nm_cen (hu : u ∉ B) : nm {u} B (cen u F) ≤ nm ∅ (insert u B) F := 
   rw [condE_condE]
   exact condE_le_nm inter_subset_left w
 
-theorem arr_cen (hu : u ∉ B) : arr {u} (cen u F) B ≤ arr ∅ F (insert u B) / 8 := by
+theorem arr_cen [NeZero Λ] (hu : u ∉ B) : arr Λ {u} (cen u F) B ≤ arr Λ ∅ F (insert u B) / Λ := by
   rw [arr_of_disjoint (disjoint_singleton_right.mpr hu), arr_empty_left, card_insert_of_notMem hu,
     pow_succ]
-  have := mul_le_mul_of_nonneg_left (nm_cen (F := F) hu) (show (0 : ℝ) ≤ 8 ^ B.card by positivity)
-  linarith
+  have := mul_le_mul_of_nonneg_left (nm_cen (F := F) hu) (show (0 : ℝ) ≤ (Λ : ℝ) ^ B.card by positivity)
+  have hΛ : (0 : ℝ) < Λ := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne Λ)
+  rw [le_div_iff₀ hΛ]
+  linarith [mul_le_mul_of_nonneg_right this hΛ.le]
 
 /-- Sums over the marks of the centred function. -/
-theorem sum_cen_le {φ : Finset V → ℝ} (hφ : ∀ B, 0 ≤ φ B) (hm : ∀ B, φ B ≤ φ (insert u B)) :
-    ∑ B, arr {u} (cen u F) B * φ B ≤ (∑ B, arr ∅ F B * (memb u B * φ B)) / 8 := by
-  have h1 : ∑ B, arr {u} (cen u F) B * φ B = ∑ B with u ∉ B, arr {u} (cen u F) B * φ B := by
+theorem sum_cen_le [NeZero Λ] {φ : Finset V → ℝ} (hφ : ∀ B, 0 ≤ φ B) (hm : ∀ B, φ B ≤ φ (insert u B)) :
+    ∑ B, arr Λ {u} (cen u F) B * φ B ≤ (∑ B, arr Λ ∅ F B * (memb u B * φ B)) / Λ := by
+  have h1 : ∑ B, arr Λ {u} (cen u F) B * φ B = ∑ B with u ∉ B, arr Λ {u} (cen u F) B * φ B := by
     rw [sum_filter]
     refine sum_congr rfl fun B _ => ?_
     by_cases h : u ∈ B
     · rw [arr_of_not_disjoint fun h' => disjoint_singleton_right.mp h' h, zero_mul]
       simp [h]
     · simp [h]
-  have h2 : ∑ B, arr ∅ F B * (memb u B * φ B) = ∑ B with u ∈ B, arr ∅ F B * φ B := by
+  have h2 : ∑ B, arr Λ ∅ F B * (memb u B * φ B) = ∑ B with u ∈ B, arr Λ ∅ F B * φ B := by
     rw [sum_filter]
     exact sum_congr rfl fun B _ => by unfold memb; split_ifs <;> simp
-  have h3 : ∑ B with u ∈ B, arr ∅ F B * φ B
-      = ∑ B with u ∉ B, arr ∅ F (insert u B) * φ (insert u B) := by
+  have h3 : ∑ B with u ∈ B, arr Λ ∅ F B * φ B
+      = ∑ B with u ∉ B, arr Λ ∅ F (insert u B) * φ (insert u B) := by
     refine sum_nbij' (fun B => B.erase u) (fun B => insert u B) ?_ ?_ ?_ ?_ ?_
     · intro B _; simp
     · intro B _; simp
@@ -153,9 +155,9 @@ theorem sum_cen_le {φ : Finset V → ℝ} (hφ : ∀ B, 0 ≤ φ B) (hm : ∀ B
   rw [h1, h2, h3, sum_div]
   refine sum_le_sum fun B hB => ?_
   refine (mul_le_mul (arr_cen (mem_filter.mp hB).2) (hm B) (hφ B)
-    (div_nonneg (arr_nonneg _ _ _) (by norm_num))).trans (le_of_eq (by ring))
+    (div_nonneg (arr_nonneg _ _ _) (Nat.cast_nonneg Λ))).trans (le_of_eq (by ring))
 
-theorem arr_inter_le (hB : B.Nonempty) : arr {u} (inter u F) B ≤ arr {u} (cen u F) B := by
+theorem arr_inter_le (hB : B.Nonempty) : arr Λ {u} (inter u F) B ≤ arr Λ {u} (cen u F) B := by
   unfold arr
   split_ifs with h
   · refine mul_le_mul_of_nonneg_left (nm_mono_of fun w => mx_le fun x y hx hy => ?_) (by positivity)
@@ -169,9 +171,9 @@ theorem arr_inter_le (hB : B.Nonempty) : arr {u} (inter u F) B ≤ arr {u} (cen 
   · exact le_rfl
 
 /-- Sums over the marks of the interaction. -/
-theorem sum_inter_le {φ : Finset V → ℝ} (h0 : φ ∅ = 0) (hφ : ∀ B, 0 ≤ φ B)
+theorem sum_inter_le [NeZero Λ] {φ : Finset V → ℝ} (h0 : φ ∅ = 0) (hφ : ∀ B, 0 ≤ φ B)
     (hm : ∀ B, φ B ≤ φ (insert u B)) :
-    ∑ B, arr {u} (inter u F) B * φ B ≤ (∑ B, arr ∅ F B * (memb u B * φ B)) / 8 := by
+    ∑ B, arr Λ {u} (inter u F) B * φ B ≤ (∑ B, arr Λ ∅ F B * (memb u B * φ B)) / Λ := by
   refine (sum_le_sum fun B _ => ?_).trans (sum_cen_le hφ hm)
   rcases B.eq_empty_or_nonempty with rfl | hne
   · rw [h0, mul_zero, mul_zero]
@@ -184,22 +186,22 @@ theorem memb_insert (i u : V) (B : Finset V) : memb i B ≤ memb i (insert u B) 
   · rw [ite_eq_right h]; split_ifs <;> norm_num
 
 /-- The pair weight of the differences marked at `u`. -/
-noncomputable def pw₃ (u : V) (F : (V → Fin k) → ℝ) (i j : V) : ℝ :=
-  (∑ B, arr ∅ F B * (memb u B * (memb i B * memb j B))) / 8
+noncomputable def pw₃ (Λ : ℕ) (u : V) (F : (V → Fin k) → ℝ) (i j : V) : ℝ :=
+  (∑ B, arr Λ ∅ F B * (memb u B * (memb i B * memb j B))) / Λ
 
-theorem pw₃_nonneg (u : V) (F : (V → Fin k) → ℝ) (i j : V) : 0 ≤ pw₃ u F i j :=
+theorem pw₃_nonneg (u : V) (F : (V → Fin k) → ℝ) (i j : V) : 0 ≤ pw₃ Λ u F i j :=
   div_nonneg (sum_nonneg fun _ _ => mul_nonneg (arr_nonneg _ _ _) (mul_nonneg (memb_nonneg _ _)
     (mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _)))) (by norm_num)
 
 /-- The pair weights at `u`. -/
-noncomputable def pwu (u : V) (F : (V → Fin k) → ℝ) (i : V) : ℝ := if i = u then 0 else pw F u i
+noncomputable def pwu (Λ : ℕ) (u : V) (F : (V → Fin k) → ℝ) (i : V) : ℝ := if i = u then 0 else pw Λ F u i
 
-theorem pwu_nonneg (i : V) : 0 ≤ pwu u F i := by
+theorem pwu_nonneg (i : V) : 0 ≤ pwu Λ u F i := by
   unfold pwu; split_ifs
   · exact le_rfl
   · exact pw_nonneg _ _ _
 
-theorem wt₁_inter (i : V) : wt₁ (arr {u} (inter u F)) i ≤ pwu u F i := by
+theorem wt₁_inter [NeZero Λ] (i : V) : wt₁ (arr Λ {u} (inter u F)) i ≤ pwu Λ u F i := by
   unfold pwu
   split_ifs with h
   · subst h
@@ -209,7 +211,7 @@ theorem wt₁_inter (i : V) : wt₁ (arr {u} (inter u F)) i ≤ pwu u F i := by
     · simp [memb, h]
   · exact sum_inter_le (by simp [memb]) (memb_nonneg i) (memb_insert i u)
 
-theorem wt₂_inter (i j : V) : wt₂ (arr {u} (inter u F)) i j ≤ pw₃ u F i j :=
+theorem wt₂_inter [NeZero Λ] (i j : V) : wt₂ (arr Λ {u} (inter u F)) i j ≤ pw₃ Λ u F i j :=
   sum_inter_le (φ := fun B => memb i B * memb j B) (by simp [memb])
     (fun B => mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _))
     fun B => mul_le_mul (memb_insert i u B) (memb_insert j u B) (memb_nonneg _ _) (memb_nonneg _ _)
@@ -227,7 +229,7 @@ theorem wt₀_le_sum {ω : Finset V → ℝ} (hω : ∀ T, 0 ≤ ω T) : wt₀ �
   simp [memb, hv]
 
 /-- The average over the coordinate at `u` loses the differences marked at `u`. -/
-theorem arr_eu (B : Finset V) : arr ∅ (eu u F) B ≤ arr ∅ F B - arr ∅ F B * memb u B := by
+theorem arr_eu (B : Finset V) : arr Λ ∅ (eu u F) B ≤ arr Λ ∅ F B - arr Λ ∅ F B * memb u B := by
   by_cases hu : u ∈ B
   · rw [arr_eq_zero (dep_eu u F) fun h => (mem_erase.mp (h hu)).1 rfl]
     simp [memb, hu]
@@ -242,10 +244,10 @@ theorem arr_eu (B : Finset V) : arr ∅ (eu u F) B ≤ arr ∅ F B - arr ∅ F B
     rw [h3, mul_zero, sub_zero, arr_empty_left, arr_empty_left]
     exact mul_le_mul_of_nonneg_left h1 (by positivity)
 
-theorem pw_eu (i j : V) : pw (eu u F) i j ≤ pw F i j - pw₃ u F i j := by
+theorem pw_eu (i j : V) : pw Λ (eu u F) i j ≤ pw Λ F i j - pw₃ Λ u F i j := by
   rw [pw, pw, pw₃, ← sub_div, wt₂, wt₂, ← sum_sub_distrib]
   refine div_le_div_of_nonneg_right (sum_le_sum fun B _ => ?_) (by norm_num)
-  have := mul_le_mul_of_nonneg_right (arr_eu (F := F) (u := u) B)
+  have := mul_le_mul_of_nonneg_right (arr_eu (Λ := Λ) (F := F) (u := u) B)
     (mul_nonneg (memb_nonneg i B) (memb_nonneg j B))
   linarith
 
@@ -268,7 +270,7 @@ theorem dep_site (u : V) (s : Fin k → ℝ) (J : (V → Fin k) → ℝ) : Dep (
     · simp [hv, h v (mem_erase.mpr ⟨hv, mem_univ _⟩)]
 
 theorem arr_site {s : Fin k → ℝ} (hs0 : ∀ i, 0 ≤ s i) (hs : ∀ i, s i ≤ 2) (J : (V → Fin k) → ℝ)
-    (B : Finset V) : arr ∅ (site u s J) B ≤ 2 * arr {u} J B := by
+    (B : Finset V) : arr Λ ∅ (site u s J) B ≤ 2 * arr Λ {u} J B := by
   by_cases hu : u ∈ B
   · rw [arr_eq_zero (dep_site u s J) fun h => (mem_erase.mp (h hu)).1 rfl]
     exact mul_nonneg zero_le_two (arr_nonneg _ _ _)
@@ -298,7 +300,7 @@ theorem arr_site {s : Fin k → ℝ} (hs0 : ∀ i, 0 ≤ s i) (hs : ∀ i, s i �
     rw [condE_const_mul, condE_condE]
     exact mul_le_mul_of_nonneg_left (condE_le_nm inter_subset_left w) zero_le_two
   rw [arr_empty_left, arr_of_disjoint (disjoint_singleton_right.mpr hu)]
-  have := mul_le_mul_of_nonneg_left h2 (show (0 : ℝ) ≤ 8 ^ B.card by positivity)
+  have := mul_le_mul_of_nonneg_left h2 (show (0 : ℝ) ≤ (Λ : ℝ) ^ B.card by positivity)
   linarith
 
 /-- The hypotheses at the vertex `u`. The number `σ` bounds the outgoing pair weight. -/
@@ -306,7 +308,7 @@ structure Site (u : V) (F : (V → Fin k) → ℝ) (M : V → Fin k → Fin k �
     (s : Fin k → ℝ) (q : ℕ) (b : ℝ) : Prop where
   bd : ∀ x, |inter u F x| ≤ b
   b_le : b ≤ 1 / 128
-  out : ∑ i, pwu u F i + 48 / k * q ≤ 1 / 128
+  out : ∑ i, pwu 8 u F i + 48 / k * q ≤ 1 / 128
   adm : ∀ j ∈ N, Adm k (M j)
   notMem : u ∉ N
   card : N.card ≤ q
@@ -323,14 +325,14 @@ include H
 theorem b_nonneg : 0 ≤ b := (abs_nonneg _).trans (H.bd fun _ => 0)
 
 theorem qk : 48 / k * (q : ℝ) ≤ 1 / 128 := by
-  linarith [H.out, sum_nonneg fun i (_ : i ∈ (univ : Finset V)) => pwu_nonneg (u := u) (F := F) i]
+  linarith [H.out, sum_nonneg fun i (_ : i ∈ (univ : Finset V)) => pwu_nonneg (Λ := 8) (u := u) (F := F) i]
 
-theorem wt₀_inter_le : wt₀ (arr {u} (inter u F)) ≤ b + ∑ i, pwu u F i :=
+theorem wt₀_inter_le : wt₀ (arr 8 {u} (inter u F)) ≤ b + ∑ i, pwu 8 u F i :=
   (wt₀_le_sum (arr_nonneg _ _)).trans
     (add_le_add (arr_empty_le H.bd) (sum_le_sum fun i _ => wt₁_inter i))
 
 /-- The product of the matrices. -/
-theorem typ_prod : Typ {u} (fun x : V → Fin k => ∏ j ∈ N, M j (x u) (x j))
+theorem typ_prod : Typ 8 {u} (fun x : V → Fin k => ∏ j ∈ N, M j (x u) (x j))
     (∑ _j ∈ N, (4 / k + 48 / k : ℝ)) (fun i => if i ∈ N then (48 / k : ℝ) else 0) fun _ _ => 0 := by
   have h := Typ.prod (R := {u}) (by simp) N fun j hj =>
     Typ.mat (V := V) (H.adm j hj) (u := u) (j := j) fun e => H.notMem (e ▸ hj)
@@ -339,7 +341,7 @@ theorem typ_prod : Typ {u} (fun x : V → Fin k => ∏ j ∈ N, M j (x u) (x j))
     funext i; rw [sum_ite_eq]
   simpa only [sum_const_zero, hA] using h
 
-theorem total_le : b + ∑ i, pwu u F i + ∑ _j ∈ N, (4 / k + 48 / k : ℝ) ≤ 1 / 16 := by
+theorem total_le : b + ∑ i, pwu 8 u F i + ∑ _j ∈ N, (4 / k + 48 / k : ℝ) ≤ 1 / 16 := by
   rw [sum_const, nsmul_eq_mul]
   have hN : (N.card : ℝ) ≤ q := by exact_mod_cast H.card
   have e1 : (N.card : ℝ) * (4 / k + 48 / k) ≤ q * (4 / k + 48 / k) :=
@@ -348,10 +350,10 @@ theorem total_le : b + ∑ i, pwu u F i + ∑ _j ∈ N, (4 / k + 48 / k : ℝ) �
   linarith [H.out, H.b_le, H.qk]
 
 /-- The single weights at `u`, including the matrices. -/
-theorem typ : Typ {u} (fac u F M N) (1 / 16) (fun i => pwu u F i + if i ∈ N then (48 / k : ℝ) else 0)
-    (pw₃ u F) := by
+theorem typ : Typ 8 {u} (fac u F M N) (1 / 16) (fun i => pwu 8 u F i + if i ∈ N then (48 / k : ℝ) else 0)
+    (pw₃ 8 u F) := by
   have hR : ({u} : Finset V).card ≤ 1 := by simp
-  have h1 : Typ {u} (fun x => Real.exp (inter u F x)) (b + ∑ i, pwu u F i) (pwu u F) (pw₃ u F) :=
+  have h1 : Typ 8 {u} (fun x => Real.exp (inter u F x)) (b + ∑ i, pwu 8 u F i) (pwu 8 u F) (pw₃ 8 u F) :=
     Typ.exp hR H.wt₀_inter_le wt₁_inter fun i j _ => wt₂_inter i j
   have h2 := h1.mul hR H.typ_prod
   have he := Real.exp_le_exp.mpr H.total_le
@@ -421,7 +423,7 @@ theorem abs_sub_one_le (x : V → Fin k) : |site u s (fac u F M N) x + -1| ≤ 1
 
 /-- The weights of the average minus one. -/
 theorem arr_le {B : Finset V} (hB : B ≠ ∅) :
-    arr ∅ (fun x => site u s (fac u F M N) x + -1) B ≤ 2 * arr {u} (fac u F M N) B := by
+    arr 8 ∅ (fun x => site u s (fac u F M N) x + -1) B ≤ 2 * arr 8 {u} (fac u F M N) B := by
   refine (arr_add _ _ B).trans ?_
   rw [arr_const _ hB, add_zero]
   exact arr_site H.s_nonneg H.s_le _ B
@@ -431,10 +433,10 @@ theorem exp_le : Real.exp (1 / 16) ≤ 2 := by
   norm_num [abs_of_pos] at h ⊢
   linarith
 
-theorem wt₁_le (i : V) : wt₁ (arr ∅ fun x => site u s (fac u F M N) x + -1) i
-    ≤ 4 * (pwu u F i + if i ∈ N then (48 / k : ℝ) else 0) := by
-  have h1 : wt₁ (arr ∅ fun x => site u s (fac u F M N) x + -1) i
-      ≤ wt₁ (fun B => 2 * arr {u} (fac u F M N) B) i := by
+theorem wt₁_le (i : V) : wt₁ (arr 8 ∅ fun x => site u s (fac u F M N) x + -1) i
+    ≤ 4 * (pwu 8 u F i + if i ∈ N then (48 / k : ℝ) else 0) := by
+  have h1 : wt₁ (arr 8 ∅ fun x => site u s (fac u F M N) x + -1) i
+      ≤ wt₁ (fun B => 2 * arr 8 {u} (fac u F M N) B) i := by
     refine sum_le_sum fun B _ => ?_
     rcases eq_or_ne B ∅ with rfl | hB
     · simp [memb]
@@ -442,30 +444,30 @@ theorem wt₁_le (i : V) : wt₁ (arr ∅ fun x => site u s (fac u F M N) x + -1
   rw [wt₁_mul] at h1
   have h2 := H.typ.h1 i
   have h3 := mul_le_mul_of_nonneg_right H.exp_le
-    (add_nonneg (pwu_nonneg (u := u) (F := F) i) (show (0 : ℝ) ≤ if i ∈ N then (48 / k : ℝ) else 0 by
+    (add_nonneg (pwu_nonneg (Λ := 8) (u := u) (F := F) i) (show (0 : ℝ) ≤ if i ∈ N then (48 / k : ℝ) else 0 by
       split_ifs <;> positivity))
   linarith
 
-theorem wt₂_le (hij : i ≠ j) : wt₂ (arr ∅ fun x => site u s (fac u F M N) x + -1) i j
-    ≤ 4 * (pw₃ u F i j + (pwu u F i + if i ∈ N then (48 / k : ℝ) else 0)
-      * (pwu u F j + if j ∈ N then (48 / k : ℝ) else 0)) := by
-  have h1 : wt₂ (arr ∅ fun x => site u s (fac u F M N) x + -1) i j
-      ≤ wt₂ (fun B => 2 * arr {u} (fac u F M N) B) i j := by
+theorem wt₂_le (hij : i ≠ j) : wt₂ (arr 8 ∅ fun x => site u s (fac u F M N) x + -1) i j
+    ≤ 4 * (pw₃ 8 u F i j + (pwu 8 u F i + if i ∈ N then (48 / k : ℝ) else 0)
+      * (pwu 8 u F j + if j ∈ N then (48 / k : ℝ) else 0)) := by
+  have h1 : wt₂ (arr 8 ∅ fun x => site u s (fac u F M N) x + -1) i j
+      ≤ wt₂ (fun B => 2 * arr 8 {u} (fac u F M N) B) i j := by
     refine sum_le_sum fun B _ => ?_
     rcases eq_or_ne B ∅ with rfl | hB
     · simp [memb]
     · exact mul_le_mul_of_nonneg_right (H.arr_le hB) (mul_nonneg (memb_nonneg _ _) (memb_nonneg _ _))
   rw [wt₂_mul] at h1
   have h2 := H.typ.h2 i j hij
-  have h0 : ∀ i, 0 ≤ pwu u F i + if i ∈ N then (48 / k : ℝ) else 0 := fun i =>
+  have h0 : ∀ i, 0 ≤ pwu 8 u F i + if i ∈ N then (48 / k : ℝ) else 0 := fun i =>
     add_nonneg (pwu_nonneg i) (by split_ifs <;> positivity)
   have h3 := mul_le_mul_of_nonneg_right H.exp_le
-    (add_nonneg (pw₃_nonneg u F i j) (mul_nonneg (h0 i) (h0 j)))
+    (add_nonneg (pw₃_nonneg (Λ := 8) u F i j) (mul_nonneg (h0 i) (h0 j)))
   linarith
 
-theorem wt₀_le : wt₀ (arr ∅ fun x => site u s (fac u F M N) x + -1) ≤ 1 / 4 := by
+theorem wt₀_le : wt₀ (arr 8 ∅ fun x => site u s (fac u F M N) x + -1) ≤ 1 / 4 := by
   refine (wt₀_le_sum (arr_nonneg _ _)).trans ?_
-  have h1 := arr_empty_le (R := ∅) H.abs_sub_one_le
+  have h1 := arr_empty_le (Λ := 8) (R := ∅) H.abs_sub_one_le
   have h2 := sum_le_sum fun i (_ : i ∈ (univ : Finset V)) => H.wt₁_le i
   rw [← mul_sum, sum_add_distrib] at h2
   have h3 : ∑ i, (if i ∈ N then (48 / k : ℝ) else 0) ≤ 48 / k * q := by

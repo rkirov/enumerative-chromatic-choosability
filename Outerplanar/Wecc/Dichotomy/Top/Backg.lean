@@ -198,7 +198,7 @@ structure Bg (G : SimpleGraph V) (E : Finset (V × V)) (P : V × V → Fin k →
   state : State G E P a m (Fs G E P a m) (2 * m.length) m.length
   marked : Marked G y m (Fs G E P a m)
   third : ∀ i ∈ rest m, ∀ j ∈ rest m, ∀ l ∈ rest m, i ≠ j → i ≠ l → j ≠ l →
-    pw₃ i (Fs G E P a m) j l ≤ Quadratic.rate k ^ 2 * Y G k m i j l
+    pw₃ 8 i (Fs G E P a m) j l ≤ Quadratic.rate k ^ 2 * Y G k m i j l
 
 variable (hO : Orients G E) (hP : ∀ e ∈ E, Adm k (P e)) (hP0 : ∀ e ∈ E, ∀ i j, 0 < P e i j)
   (ha : Balanced E P a) (hN : Num k t q)
@@ -216,7 +216,7 @@ theorem Bg.site (H : Bg G E P a y m) (hv : Nice G k (zz k) t q y m v) :
   have hr := Quadratic.rate_nonneg k
   refine (H.state.toSite hO hP hP0 ha (mem_rest.mpr hv.nd) hv.card hN.qk
     (hv.sup _ H.state.dep H.marked H.state.pair) (by linarith [hN.beta]) ?_).2
-  have h1 : ∑ w ∈ (rest m).erase v, pw (Fs G E P a m) v w
+  have h1 : ∑ w ∈ (rest m).erase v, pw 8 (Fs G E P a m) v w
       ≤ Quadratic.rate k * ∑ w ∈ (rest m).erase v, R G (zz k) univ m v w := by
     rw [mul_sum]
     refine sum_le_sum fun w hw => ?_
@@ -234,7 +234,7 @@ theorem Bg.site (H : Bg G E P a y m) (hv : Nice G k (zz k) t q y m v) :
 omit hP hP0 ha hO in
 /-- The interaction of the next vertex, against the recursions. -/
 theorem Bg.kappa (H : Bg G E P a y m) (hv : v ∉ m) (hi : i ∈ rest m) (hiv : i ≠ v) :
-    pwu v (Fs G E P a m) i + (if i ∈ nbIn G (rest m) v then (48 / k : ℝ) else 0)
+    pwu 8 v (Fs G E P a m) i + (if i ∈ nbIn G (rest m) v then (48 / k : ℝ) else 0)
       ≤ Quadratic.rate k * R G (zz k) univ m v i :=
   (H.state.single_le (mem_rest.mpr hv) hi hiv).trans (mul_le_mul_of_nonneg_left
     (R_mono_step (Quadratic.step_nonneg k) hN.step_le _ _ _ _) (Quadratic.rate_nonneg k))
@@ -255,7 +255,7 @@ theorem Bg.cons (H : Bg G E P a y m) (hv : Nice G k (zz k) t q y m v) : Bg G E P
     obtain ⟨hjv, hj⟩ := mem_erase.mp hj
     obtain ⟨hlv, hl⟩ := mem_erase.mp hl
     refine (third_update hS _ hij hil hjl).trans ?_
-    have k0 : ∀ i, 0 ≤ pwu v (Fs G E P a m) i + (if i ∈ nbIn G (rest m) v then (48 / k : ℝ) else 0) :=
+    have k0 : ∀ i, 0 ≤ pwu 8 v (Fs G E P a m) i + (if i ∈ nbIn G (rest m) v then (48 / k : ℝ) else 0) :=
       fun i => add_nonneg (pwu_nonneg i) (by split_ifs <;> positivity)
     have ki := H.kappa hN hv.nd hi hiv
     have kj := H.kappa hN hv.nd hj hjv
@@ -264,7 +264,7 @@ theorem Bg.cons (H : Bg G E P a y m) (hv : Nice G k (zz k) t q y m v) : Bg G E P
     have t1 := H.third v hvr j hj l hl hjv.symm hlv.symm hjl
     have t2 := H.third v hvr i hi l hl hiv.symm hlv.symm hil
     have t3 := H.third v hvr i hi j hj hiv.symm hjv.symm hij
-    have p := pw₃_nonneg v (Fs G E P a m)
+    have p := pw₃_nonneg (Λ := 8) v (Fs G E P a m)
     have r0 := fun i => mul_nonneg hr (Rz_nonneg (G := G) (k := k) m v i)
     have e1 := mul_le_mul ki t1 (p j l) (r0 i)
     have e2 := mul_le_mul kj t2 (p i l) (r0 j)
@@ -286,11 +286,11 @@ theorem Bg.nil : Bg G E P a y [] := by
     simpa [Fs] using this
   · have h := (State.init (G := G) (E := E) (P := P) ha.centred).pair i (by simp [mem_rest]) j
       (by simp [mem_rest]) hij
-    have h1 : pw (Fs G E P a []) i j ≤ 0 := by
+    have h1 : pw 8 (Fs G E P a []) i j ≤ 0 := by
       refine h.trans (le_of_eq ?_)
       change _ * (adjR G i j - adjR G i j) = 0
       rw [sub_self, mul_zero]
-    have h2 : pw₃ i (Fs G E P a []) j l ≤ pw (Fs G E P a []) i j := by
+    have h2 : pw₃ 8 i (Fs G E P a []) j l ≤ pw 8 (Fs G E P a []) i j := by
       unfold pw₃ pw wt₂
       refine div_le_div_of_nonneg_right (sum_le_sum fun B _ => ?_) (by norm_num)
       refine mul_le_mul_of_nonneg_left ?_ (arr_nonneg _ _ _)

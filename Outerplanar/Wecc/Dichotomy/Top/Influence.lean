@@ -347,7 +347,7 @@ theorem step {𝒱 : ℝ} (h𝒱 : 0 ≤ 𝒱) (hm : ∀ w m', w :: m' <:+ m →
   have hQ' : rest (w :: m) = Q := rest_cons
   let κ : V → ℝ := fun i => if i ∈ Q then r * R G (zz k) univ m w i else 0
   let L : J → V → V → ℝ := fun j i i' => if i ∈ Q ∧ i' ∈ Q then r ^ 2 * Y G k m w i i'
-    else pw₃ w (Fs G E (P₀ j) (a₀ j) m) i i' + pw₃ w (Fs G E (P₁ j) (a₁ j) m) i i'
+    else pw₃ 8 w (Fs G E (P₀ j) (a₀ j) m) i i' + pw₃ 8 w (Fs G E (P₁ j) (a₁ j) m) i i'
   let p : J → V → ℝ := fun j l =>
     if G.Adj w l ∧ mat E (P₀ j) w l ≠ mat E (P₁ j) w l then r else 0
   let σ : J → ℝ := fun j => 3 * vs G E P₀ P₁ a₀ a₁ j m w
@@ -357,8 +357,8 @@ theorem step {𝒱 : ℝ} (h𝒱 : 0 ≤ 𝒱) (hm : ∀ w m', w :: m' <:+ m →
     · exact mul_nonneg hr (hRn _ _)
     · exact le_rfl
   have hB : ∀ (P : V × V → Fin k → Fin k → ℝ) (a : V → Fin k → ℝ) (j : J), Bg G E P a y m →
-      (∀ i i', pw₃ w (Fs G E P a m) i i' ≤ pw₃ w (Fs G E (P₀ j) (a₀ j) m) i i'
-        + pw₃ w (Fs G E (P₁ j) (a₁ j) m) i i') →
+      (∀ i i', pw₃ 8 w (Fs G E P a m) i i' ≤ pw₃ 8 w (Fs G E (P₀ j) (a₀ j) m) i i'
+        + pw₃ 8 w (Fs G E (P₁ j) (a₁ j) m) i i') →
       Bds w (Fs G E P a m) (nbIn G (rest m) w) κ (L j) := by
     intro P a j H hle
     refine ⟨fun i => ?_, fun i i' hii => ?_⟩

@@ -35,6 +35,7 @@ import Outerplanar.Wecc.Dichotomy.Top.LongWalks
 import Outerplanar.Wecc.Dichotomy.Top.MeanBalance
 import Outerplanar.Wecc.Dichotomy.Top.Minor
 import Outerplanar.Wecc.Dichotomy.Top.Linear
+import Outerplanar.Wecc.Dichotomy.Top.Sharp
 import Outerplanar.Wecc.Dichotomy.PairBudget
 import Outerplanar.Wecc.SeriesParallel.Budget
 

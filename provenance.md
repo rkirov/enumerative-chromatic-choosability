@@ -406,10 +406,13 @@ published construction.
     influence of disjoint changes. It uses the order and the bounds of `ConnectedBoundary.md` (Codex). Two
     lemmas for Codex's version are in `Dichotomy/PairBudget.lean` (Codex) and are not used. No literature search was
     made.
-  - **Paper proofs, not in Lean**, by Codex, checked by Claude; no literature search was made: the upper
-    bound `O(t² / log t)` for topological minors (`Outerplanar/Wecc/LogTopological.md`; two of its lemmas are
-    in Lean, by Codex: `Top/LongWalks.lean`, `Top/MeanBalance.lean`), and the limit of simultaneous
-    labelling (`LabellingBarrier.md`), which applies a theorem of T. Li, J. Liang, H. Yu and R. Zhou on
+  - **The upper bound `O(t² / log t)` for topological minors** (`wecc_of_not_isTopMinor_log`, `threshold_top`,
+    `Top/Sharp.lean`) is by Codex (`Outerplanar/Wecc/LogTopological.md`), including the Lean files
+    `Top/LongWalks.lean` and `Top/MeanBalance.lean`. The rest was formalized by Claude (`Top/Dom.lean`, `Wide.lean`,
+    `WideLog.lean`, `History.lean`, `LogState.lean`), who bounded the interaction pointwise by functions of two
+    labels (`Dom.lean`), from which the averaged estimates of the note follow. No literature search was made.
+  - **Paper proof, not in Lean**, by Codex, checked by Claude; no literature search was made: the limit of
+    simultaneous labelling (`LabellingBarrier.md`), which applies a theorem of T. Li, J. Liang, H. Yu and R. Zhou on
     stateless allocation (*Tight Cell-Probe Lower Bounds for Dynamic Succinct Dictionaries*, Theorem 1.5).
 
   **Not ours:** Menger's theorem (`Top/Menger.lean`, the proof in Diestel, *Graph Theory*, §3.3);

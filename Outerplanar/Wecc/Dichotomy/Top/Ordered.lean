@@ -12,8 +12,8 @@ import Outerplanar.Wecc.Dichotomy.Top.TopMinor
 * `exists_not_eccAt_of_log`: if `k ≥ 20`, `4 ∣ k` and `200 k log k ≤ t²`, then some finite graph without
   `K₂,ₜ` as a topological minor is not `k`-ECC.
 * `sq_lt_of_threshold_top`: a threshold `K ≥ 17` valid for all graphs without `K₂,ₜ` as a topological
-  minor has `t² < 200 (K + 3) log (K + 3)`. So the threshold of `wecc_of_not_isTopMinor` is sharp up to
-  a factor of order `log t`.
+  minor has `t² < 200 (K + 3) log (K + 3)`. The upper bound in `Sharp.lean`
+  has the same order.
 
 With equal lists the colourings whose core has a single colour are already many: every middle vertex gains
 a choice. For the other lists the core has three groups and the colours three types, and group `i` misses
