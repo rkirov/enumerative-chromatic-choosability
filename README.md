@@ -482,7 +482,7 @@ topological minor** (`topMinorClosed_iff`, `Outerplanar/Wecc/Dichotomy/Top/TopMi
 in the comparator). Weighted `k`-ECC and a single `k ≥ 2` can be added as in the minor-closed case
 (`topMinorClosed_tfae`). This covers, for example, all graphs of maximum degree at most `Δ`.
 
-**The threshold is quadratic in `t`:** a graph without `K₂,ₜ` as a topological minor is weighted `k`-ECC
+**The threshold is at most quadratic in `t`:** a graph without `K₂,ₜ` as a topological minor is weighted `k`-ECC
 for every `k ≥ (2688000000·(t+1))²` (`wecc_of_not_isTopMinor`), about `2·10²⁰` at `t = 4`. The same
 holds for ordinary minors (`wecc_of_not_isMinor`), which improves `dichK t` above.
 
@@ -496,9 +496,14 @@ with a core of a single colour are too many, and suitable lists prevent them.
 without a `K₂,ₜ` minor has `t ≤ 2K + 2` (`le_threshold`, `Top/Lower.lean`). The example is the complete
 multipartite graph `K₄,₂,…,₂` with an even number `k` of parts. It is not `k`-choosable
 (Enomoto–Ohba–Ota–Sakamoto 2002), and its `2k + 2` vertices are too few for `K₂,ₜ` with `t ≥ 2k + 1`.
-The true order for minors, between `t` and `t²`, is not known.
 
-The proof averages out the vertices one at a time, in an order in which every vertex is cut off from the
+**Better upper bounds, on paper only** (by Codex, checked by Claude, not in Lean): order `t² / log t` for
+topological minors, which matches the lower bound up to a constant factor
+([LogTopological.md](Outerplanar/Wecc/LogTopological.md)), and `O(t log t)` for ordinary minors
+([ConnectedBoundary.md](Outerplanar/Wecc/ConnectedBoundary.md)). For ordinary minors this leaves a gap of a
+factor `log t`.
+
+The Lean proof averages out the vertices one at a time, in an order in which every vertex is cut off from the
 later ones by at most `2t + 2` vertices, and controls finite differences of the logarithm of the
 remaining density. The argument is by Codex, in
 [QuadraticTopological.md](Outerplanar/Wecc/QuadraticTopological.md). The first proof of the

@@ -1,6 +1,7 @@
 # The threshold for topological minors up to constant factors
 
-24 December 2026. **Proposed proof for independent review.** By Codex.
+24 December 2026. **Paper proof, not in Lean.** By Codex. Claude checked it line by
+line on 25 December and found no gap.
 The [longer-walk estimate](Dichotomy/Top/LongWalks.lean) and
 [one-site balancing lemma](Dichotomy/Top/MeanBalance.lean) are checked in Lean.
 The full argument is on paper. The previous
@@ -17,12 +18,12 @@ In particular the uniform eventual thresholds for both ECC and WECC are
 $$
                   \Theta(t^2/\log(t+1)).
 $$
-For the lower bound use [the three-group construction](TopologicalTripleCount.md)
-of Claude, which already gives failures of unweighted ECC. For the upper
+For the lower bound use [the three-group construction](TopologicalLowerBound.md)
+of Claude (proved in Lean), which already gives failures of unweighted ECC. For the upper
 bound, for large $t$ take $k\ge 10^{11} t^2/\log t$ in (1).
 The constants serve only to make the estimates easy to check. For
 ordinary minors the [connected-boundary proof](ConnectedBoundary.md)
-gives a smaller proposed upper bound, $O(t\log(t+1))$.
+gives a smaller upper bound, $O(t\log(t+1))$.
 
 **Idea.** Allow the centred log interaction at a site to grow like a
 small multiple of $\log k$. The worst-case exponential can then cost a
@@ -299,10 +300,7 @@ Apply `wecc_of_edgeEstimate_log` in [Conditional.lean](Dichotomy/Conditional.lea
   uniform projections commuting on disjoint coordinates. For (6)
   prove one lemma with arbitrary pin law, a set of exceptional pins,
   and uniform marginals on its complement.
-* Review the order of the expectations in (6) and (12), the loss
-  from applying both centring operators in (9), and the dependence
-  of the constants on $\alpha$. No hypothesis of independence
-  between actual pin labels enters the proof.
+* No hypothesis of independence between actual pin labels enters the proof.
 
 ## 8. Reproduction
 

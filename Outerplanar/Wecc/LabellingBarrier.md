@@ -1,6 +1,8 @@
 # A limit of simultaneous labelling for ordinary minors
 
-24 December 2026. Reduction by Codex. This concerns the proof strategy
+24 December 2026. **Paper proof, not in Lean.** Reduction by Codex, checked by Claude on
+25 December. It rests on the external theorem quoted in §1, whose proof is only sketched in
+its source for this case and was not checked. This concerns the proof strategy
 in [ConnectedBoundary.md §5](ConnectedBoundary.md), not a lower bound on ECC.
 
 **Claim.** For all sufficiently large $t$ and every $k\ge t$, there is

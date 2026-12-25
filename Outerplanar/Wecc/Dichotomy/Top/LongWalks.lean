@@ -7,7 +7,7 @@ import Outerplanar.Wecc.Dichotomy.Top.Walks
 /-!
 # Separating paths of length two in the pair recurrence
 
-For the proposed sharp topological threshold in `LogTopological.md`.
+For the sharp topological threshold in `LogTopological.md` (on paper; not yet in Lean).
 `excess` sums the products at earlier sites after subtracting the direct
 two-edge contribution. It includes walks with repetitions. Scaling at a
 larger rate gives a second power of the rate in `long_fwd_le`.

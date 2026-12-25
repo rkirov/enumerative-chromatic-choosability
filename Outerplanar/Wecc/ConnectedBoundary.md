@@ -1,6 +1,7 @@
 # A connected boundary for the ordinary-minor threshold
 
-24 December 2026. **Proposed proof for review.** This note builds on
+24 December 2026. **Paper proof, not in Lean.** By Codex. Claude checked it line by
+line on 25 December and found no gap (§6). This note builds on
 [QuadraticTopological.md](QuadraticTopological.md), abbreviated QT.
 The existing Lean proof of the quadratic threshold is independent of this
 argument. Only ordinary minors are treated here.
@@ -8,7 +9,7 @@ argument. Only ordinary minors are treated here.
 ## 1. Result
 
 Let $t\ge2$, $q=3t+2$ and suppose the finite simple graph $G$ has no
-$K_{2,t}$ minor. The following bounds are proposed.
+$K_{2,t}$ minor. The following bounds hold.
 
 * For $k\ge10^8 q$ the [edge estimate](Dichotomy/Gibbs.lean) holds with
   $C=200000q$. In particular the cavity error is $O(t/k)$ already for $k$
@@ -270,7 +271,7 @@ positive approximation, since $|\log I|\le1$ and $|\log s|\le1$
 hold at every step. Thus QT's limit argument applies without change.
 Other components can be balanced independently by the same procedure
 at any test edge of their own, and isolated vertices have zero fields.
-This proves the proposed edge estimate.
+This proves the edge estimate.
 
 For the final comparison use `wecc_of_edgeEstimate_log` in
 [Conditional.lean](Dichotomy/Conditional.lean). This part is proved in
@@ -292,16 +293,18 @@ since $16(5/16+4+8H_k)\le197(1+\log k)$. The older squared-threshold theorem fol
 
 For example all $k\ge 10^{10} q (1+\log q)$ suffice. The ratio
 $k/(1+\log k)$ is nondecreasing for $k\ge1$, and at this endpoint
-$1+\log k\le 25(1+\log q)$. This finishes the proposed proof.
+$1+\log k\le 25(1+\log q)$. This finishes the proof.
 
-## 6. What to check next
+## 6. Review and what remains
 
-* Verify the order and the cell-list property after contraction. Only
-  $K_{2,t}$ exclusion **as an ordinary minor** justifies using the pair
+* The review covered the order and the cell property in $G$ and in $G/T$,
+  both invariants, the constants in (5)–(8), and the final comparison.
+* Only $K_{2,t}$ exclusion **as an ordinary minor** justifies using the pair
   bounds on $G/T$. Absence of a subdivision is not preserved by that
   operation.
-* Check (8) and the coefficient of $L_i$ in (5) against QT (7)–(10).
-  The alternative proof in §4 uses only products and power series.
+* For Lean, the new parts are the order of §2, the walk bounds in $G/T$, and
+  the second invariant (2). A disconnected graph can be made connected by
+  adding bridges with the constant matrix $1$, which creates no $K_{2,t}$ minor.
 * The remaining logarithm comes entirely from simultaneous labelling.
   The comparison needs control only of the weighted **sum** of losses.
   A uniform improvement of the cavity estimate for all admissible

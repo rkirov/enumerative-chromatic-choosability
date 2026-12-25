@@ -393,6 +393,13 @@ published construction.
   - **The lower bound `t² / log t` for topological minors** (`exists_not_eccAt_of_log`,
     `sq_lt_of_threshold_top`, `Top/Ordered.lean`; `Outerplanar/Wecc/TopologicalLowerBound.md`) is by Claude.
     No separate literature search was made for it.
+  - **Paper proofs, not in Lean**, by Codex, checked by Claude; no literature search was made: the upper
+    bounds `O(t² / log t)` for topological minors (`Outerplanar/Wecc/LogTopological.md`) and `O(t log t)`
+    for ordinary minors (`ConnectedBoundary.md`), and the limit of simultaneous labelling
+    (`LabellingBarrier.md`), which applies a theorem of T. Li, J. Liang, H. Yu and R. Zhou on stateless
+    allocation (*Tight Cell-Probe Lower Bounds for Dynamic Succinct Dictionaries*, Theorem 1.5).
+    Parts used by them are in Lean, by Codex: `wecc_of_edgeEstimate_log`, `Top/LongWalks.lean` and
+    `Top/MeanBalance.lean`.
 
   **Not ours:** Menger's theorem (`Top/Menger.lean`, the proof in Diestel, *Graph Theory*, §3.3);
   Weißauer's theorem on graphs without a large block

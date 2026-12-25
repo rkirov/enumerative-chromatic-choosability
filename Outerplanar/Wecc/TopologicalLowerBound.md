@@ -85,9 +85,29 @@ $m\nu\ge t^2/14\ge12k\log k$. $\square$
   connectors) gives a $K_{2,t'}$ minor with $t'$ of order $mn^2$. So this example says nothing beyond the
   linear lower bound of [Lower.lean](Dichotomy/Top/Lower.lean). A linear or $O(t\log t)$ upper bound
   for ordinary minors remains possible.
-* **Open.** The factor $\log t$ for topological minors, and the order between $t$ and $t^2$ for minors.
+* **Upper bounds.** On paper, the order $t^2/\log t$ is attained for topological minors
+  ([LogTopological.md](LogTopological.md)), and the threshold for ordinary minors is $O(t\log t)$
+  ([ConnectedBoundary.md](ConnectedBoundary.md)). Open: the factor $\log t$ for ordinary minors.
 
-## 6. Reproduction
+## 6. A shorter count, by triples
+
+By Codex, on paper. It replaces §§3–4 and gives a better constant: **for $t\ge42$ and $k$ divisible by
+four, $84\,k\log k\le t^2$ suffices.**
+
+Fix the colours of the core. Each core vertex points to the one other group with which it shares its colour.
+Call a pair in different groups mixed if exactly one of its vertices points to the group of the other. Let a
+connector $w$ have $(k-1)-d_w$ choices. The deficits $d_w$ of a pair have a nonnegative sum, and the sum is
+$m/2$ for a mixed pair (these are the three cases of §3).
+
+Choose one vertex from each group. The three vertices issue three arrows. If no pair were mixed, every
+pair would receive none or two of them, which is impossible by parity. So each of the $\nu^3$ triples
+contains a mixed pair. A mixed pair lies in $\nu$ triples, so there are at least $\nu^2$ mixed pairs, and
+$\sum_wd_w\ge m\nu^2/2$. As $1-x\le e^{-x}$ for all real $x$, the number of colourings is at most
+$$k^{3\nu}(k-1)^M\exp\Big(-\frac{m\nu^2}{2(k-1)}\Big).$$
+Equal lists give at least $k(k-1)^M$, which is more as soon as $m\nu\ge6k\log k$. With $\nu$ and $m$ as in §4,
+$m\nu\ge t^2/14$.
+
+## 7. Reproduction
 
 `python3 Outerplanar/Wecc/check_topological_lower.py` counts all colourings exactly for $k=4,8$ and cores of
 $3,6,9$ vertices, compares one case with a direct count, and confirms the maximum in the Lemma. For example
