@@ -53,13 +53,15 @@ jobs:
   verify:
     name: Comparator (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    # The claims run as four parallel shards (comparator/shard.py): the kernel replay is one
-    # sequential pass per run, and three kernel-decided certificates dominate it, so each gets a
+    # The claims run as parallel shards (comparator/shard.py): the kernel replay is one
+    # sequential pass per run, and the kernel-decided certificates dominate it, so each gets a
     # job of its own. Together the shards check exactly what one run over config.json checks.
+    # `thresholds` is a second, separate run: its own challenge (comparator/ChallengeThresholds.lean)
+    # and its own config (comparator/thresholds.json).
     strategy:
       fail-fast: false
       matrix:
-        shard: [grid3-three, k2n, grid4, grid5, grid6, outerplanar, rest]
+        shard: [grid3-three, k2n, grid4, grid5, grid6, outerplanar, thresholds, rest]
     steps:
       - uses: actions/checkout@v4
 
@@ -67,7 +69,8 @@ jobs:
       # 60), grid5 (about 30), grid6 (about 20) and outerplanar (Outerplanar/Full/). The import
       # closure of grid3-three's claim is Grid3/ and ListColoring/ (plus Mathlib); that of grid4,
       # grid5 and grid6 is inside GridGen/ and ListColoring/; that of outerplanar is inside
-      # Outerplanar/, Cacti/ and ListColoring/. Each is run only when its closure, the build
+      # Outerplanar/, Cacti/ and ListColoring/; that of the separate `thresholds` run is inside
+      # Outerplanar/, TwoDegenerate/ and ListColoring/. Each is run only when its closure, the build
       # configuration, or the comparator setup changed since the previous commit (push) or the
       # base (pull request); manual and the weekly scheduled runs always run all of them. The
       # other shards take minutes and always run.
@@ -86,6 +89,7 @@ jobs:
             grid3-three)       own='Grid3/|Grid3\.lean$' ;;
             grid4|grid5|grid6) own='GridGen/|GridGen\.lean$' ;;
             outerplanar)       own='Outerplanar/|Outerplanar\.lean$|Cacti/|Cacti\.lean$' ;;
+            thresholds)        own='Outerplanar/|Outerplanar\.lean$|TwoDegenerate/|TwoDegenerate\.lean$' ;;
             *)                 own='' ;;
           esac
           if [ -n "$own" ] && { [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; } \

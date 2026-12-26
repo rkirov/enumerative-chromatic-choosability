@@ -478,8 +478,8 @@ related literature are in `provenance.md`.
 
 The same holds for the larger family of classes closed under topological minors: **such a class is
 `k`-ECC for all large `k`, with one threshold for the whole class, iff it excludes some `K₂,ₜ` as a
-topological minor** (`topMinorClosed_iff`, `Outerplanar/Wecc/Dichotomy/Top/TopMinor.lean`; not claimed
-in the comparator). Weighted `k`-ECC and a single `k ≥ 2` can be added as in the minor-closed case
+topological minor** (`topMinorClosed_iff`, `Outerplanar/Wecc/Dichotomy/Top/TopMinor.lean`; claimed in
+the second comparator run, `comparator/thresholds.json`, with the thresholds below). Weighted `k`-ECC and a single `k ≥ 2` can be added as in the minor-closed case
 (`topMinorClosed_tfae`). This covers, for example, all graphs of maximum degree at most `Δ`.
 
 **The threshold is at most quadratic in `t`:** a graph without `K₂,ₜ` as a topological minor is weighted `k`-ECC
@@ -546,6 +546,12 @@ classification, also by Codex, is in
   from a `lean4export` export. (lean-eval's second, independent `nanoda` replay is not run: with
   the k = 3 certificate the export is close to 1 GB and a second sequential replay does not fit
   CI's six-hour limit.) It is CI-only — it builds three external tools.
+* A **second comparator run** (`comparator/thresholds.json`, CI job `thresholds`) has its own challenge,
+  `comparator/ChallengeThresholds.lean`, because the first one is close to a verifier's size limit. It claims
+  eight theorems: the topological dichotomy, the linear and the `t log t` threshold for `K₂,ₜ` minors, the
+  quadratic and the `t² / log t` threshold for topological minors, the two theorems on the exact order, and that
+  weighted `k`-ECC implies `k`-ECC. Its config lists no `definition_names`, so all definitions behind these
+  statements are compared in full.
 * Every displayed statement in the companion book is an `example` discharged against the real
   theorem, so the prose cannot drift from the proofs.
 

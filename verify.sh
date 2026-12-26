@@ -101,6 +101,12 @@ fi
 #
 # COMPARATOR_CONFIG selects the config (default config.json); CI runs one shard per job, with
 # configs written by comparator/shard.py (see its docstring for why that checks the same thing).
+# The two modules to build are read from the config: thresholds.json has a challenge of its own.
 cd "$WS"
-lake build Challenge Submission
-exec lake env "$COMPARATOR_BIN" "${COMPARATOR_CONFIG:-config.json}"
+CONFIG="${COMPARATOR_CONFIG:-config.json}"
+MODULES=$(python3 -c 'import json, sys
+c = json.load(open(sys.argv[1]))
+print(c["challenge_module"], c["solution_module"])' "$CONFIG")
+# shellcheck disable=SC2086
+lake build $MODULES
+exec lake env "$COMPARATOR_BIN" "$CONFIG"

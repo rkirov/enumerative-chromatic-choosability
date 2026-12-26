@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write comparator/config.<shard>.json: config.json restricted to one shard of its claims.
+"""Write comparator/config.<shard>.json for one CI job: a shard of config.json, or thresholds.json.
 
 The comparator exports and kernel-replays the closure of `theorem_names` only, and consults
 `definition_names` only for constants that closure reaches, so running it once per shard checks
@@ -20,6 +20,11 @@ isolate the kernel-decided certificates, whose replay dominates the running time
 
 config.json stays the single source of truth; `rest` is its complement, so the union of the
 shards is always all of config.json.
+
+One more job, `thresholds`, is not a shard of config.json. It is a second, separate comparator run with
+its own challenge (ChallengeThresholds.lean) and its own config, thresholds.json: the uniform thresholds for
+graphs without K_{2,t}. For it this script copies thresholds.json unchanged. That config lists no
+`definition_names`, because the comparator compares definitions listed there by type only.
 
 Usage: python3 comparator/shard.py SHARD   (run from the repository root or from comparator/)
 """
@@ -54,13 +59,25 @@ SHARDS = {
     ],
 }
 ALL_SHARDS = list(SHARDS) + ["rest"]
+# Separate configs, each with its own challenge and solution module.
+SEPARATE = {"thresholds": "thresholds.json"}
 
 
 def main() -> None:
-    if len(sys.argv) != 2 or sys.argv[1] not in ALL_SHARDS:
-        sys.exit(f"usage: shard.py {{{','.join(ALL_SHARDS)}}}")
+    jobs = ALL_SHARDS + list(SEPARATE)
+    if len(sys.argv) != 2 or sys.argv[1] not in jobs:
+        sys.exit(f"usage: shard.py {{{','.join(jobs)}}}")
     shard = sys.argv[1]
     here = os.path.dirname(os.path.abspath(__file__))
+    if shard in SEPARATE:
+        with open(os.path.join(here, SEPARATE[shard])) as f:
+            config = json.load(f)
+        out = os.path.join(here, f"config.{shard}.json")
+        with open(out, "w") as f:
+            json.dump(config, f, indent=2)
+            f.write("\n")
+        print(f"{out}: all {len(config['theorem_names'])} claims of {SEPARATE[shard]}")
+        return
     with open(os.path.join(here, "config.json")) as f:
         config = json.load(f)
     names = config["theorem_names"]

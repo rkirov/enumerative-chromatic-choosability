@@ -255,7 +255,8 @@ review:
     by brute-force evaluation before being proved, which repeatedly caught indexing and
     orientation errors that do not surface as type errors; those checks are #guard commands in
     the library and in Checks/. In addition, leanprover/comparator runs in CI against
-    comparator/Challenge.lean, checking statement identity, the permitted axioms, and replay of
+    comparator/Challenge.lean, and in a second run against comparator/ChallengeThresholds.lean
+    (config comparator/thresholds.json), checking statement identity, the permitted axioms, and replay of
     the exported proofs through Lean's kernel (the independent NanoDa kernel is not run: a
     second sequential replay of the k = 3 certificate does not fit CI's time limit). No
     independent human review has been performed.

@@ -372,7 +372,8 @@ published construction.
 
 * **The topological dichotomy (`Outerplanar/Wecc/Dichotomy/Top/`).** A class of finite graphs closed
   under topological minors is `k`-ECC for all large `k`, with one threshold for the class, iff it
-  excludes some `K₂,ₜ` as a topological minor (`topMinorClosed_iff`). Not claimed in the comparator.
+  excludes some `K₂,ₜ` as a topological minor (`topMinorClosed_iff`). It is claimed in the second comparator run
+  (`comparator/thresholds.json`), with the thresholds below.
   **New as far as we can determine** (short web searches of 2026-12-24; no expert has been asked). It
   is a result of the AI research collaboration of December 2026:
   - The conjecture, the mixed averages and a first, incomplete proof are by Claude.

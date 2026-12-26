@@ -1,0 +1,20 @@
+{
+  "challenge_module": "ChallengeThresholds",
+  "solution_module": "SubmissionThresholds",
+  "theorem_names": [
+    "Outerplanar.Wecc.WECC.eccAt",
+    "Outerplanar.Wecc.Dichotomy.topMinorClosed_iff",
+    "Outerplanar.Wecc.Dichotomy.wecc_of_not_isTopMinor",
+    "Outerplanar.Wecc.Dichotomy.wecc_of_not_isTopMinor_log",
+    "Outerplanar.Wecc.Dichotomy.threshold_top",
+    "Outerplanar.Wecc.Dichotomy.wecc_of_not_minor_linear",
+    "Outerplanar.Wecc.Dichotomy.wecc_of_not_minor_explicit",
+    "Outerplanar.Wecc.Dichotomy.threshold_linear"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

@@ -21,7 +21,7 @@ name = "graph_coloring_comparator"
 # Mathlib now declares `requiresModuleSystem`; these libraries are ordinary (non-`module`) files,
 # so opt out of the per-import warning Lake v4.35.0 would otherwise print.
 allowNonModules = true
-defaultTargets = ["Challenge", "Submission"]
+defaultTargets = ["Challenge", "Submission", "ChallengeThresholds", "SubmissionThresholds"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -37,6 +37,14 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Submission"
+
+# The second challenge: the thresholds for graphs without `K₂,ₜ`, with its own config `thresholds.json`.
+# It is separate because `Challenge.lean` is close to the size limit of a registry verifier.
+[[lean_lib]]
+name = "ChallengeThresholds"
+
+[[lean_lib]]
+name = "SubmissionThresholds"
 
 # lean-eval's own harness (`WorkspaceTest.lean`, `lake test`) is not used: it forces
 # `enable_nanoda := true`, and the second kernel replay does not fit CI for this development.
