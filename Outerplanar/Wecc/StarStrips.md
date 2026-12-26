@@ -175,8 +175,8 @@ For $B^+$ the other piece is an edge whose ends see $(f,e)$ and $(e,g)$,
 so $w=(k-|\{x,y\}|)(k-|\{y,z\}|)-n$. For $C^+$ the other piece is a
 triangle with one root per vertex. Inclusion-exclusion gives
 $w=(k-1)(k-2)(k-3)+(k-2)([x\ne y]+[x\ne z]+[y\ne z])-[n=k-3]$.
-The cutoff is 6 for both. This leaves (1) for those other pieces under
-these laws open.
+The cutoff is 6 for both. The remaining pieces and the four-colour cases are treated
+in [PlusCores](PlusCores.md).
 
 ## 3. A path piece and its endpoint law
 

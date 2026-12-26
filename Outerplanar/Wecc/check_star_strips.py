@@ -22,11 +22,11 @@ def log_bounds(x):
     return n-1, n+1
 
 
-def transport(mass, target, allowed, sizes):
+def transport(mass, target, allowed, sizes, bounds=log_bounds):
     """Lower bound for mean conditional entropy minus mean log(sizes).
 
-    Each row has one or two output coordinates, with the same required marginal
-    in either coordinate. Only the proposal and choice of pivots use floats.
+    Each row has one to three output coordinates, with the same required marginal
+    in each coordinate. Only the proposal and choice of pivots use floats.
     """
     total = sum(mass)
     k = len(target)
@@ -34,7 +34,7 @@ def transport(mass, target, allowed, sizes):
     assert all(type(t) is int for t in target)
     mask = np.array(allowed, bool)
     arity = mask.ndim-1
-    assert mask.shape == (len(mass),)+(k,)*arity and arity in (1,2)
+    assert mask.shape == (len(mass),)+(k,)*arity and arity in (1,2,3)
     assert len(sizes) == len(mass)
     q = mask.astype(float)
     rows = np.array(mass).reshape((-1,)+(1,)*arity)
@@ -64,8 +64,8 @@ def transport(mass, target, allowed, sizes):
     bound = 0
     for row, m, size in zip(n.reshape(len(mass),-1), mass, sizes):
         assert sum(row) == m*Q
-        bound += m*Q*(log_bounds(m*Q)[0]-log_bounds(size)[1])
-        bound -= sum(v*log_bounds(v)[1] for v in row if v)
+        bound += m*Q*(bounds(m*Q)[0]-bounds(size)[1])
+        bound -= sum(v*bounds(v)[1] for v in row if v)
     return F(bound, SCALE*Q*total)
 
 
