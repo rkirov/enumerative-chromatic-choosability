@@ -1,17 +1,17 @@
 # Removing one vertex: weighted ECC for $K_{2,4}$-minor-free graphs, nine colours up
 
-26 December 2026. Research proof by Claude. **Not independently reviewed and not in Lean.**
+26 December 2026. Research proof by Claude. **Reviewed once by an independent Claude agent (no gap; its repairs are included). Not in Lean.**
 Checker: [check_vertex_removal.py](check_vertex_removal.py).
 
 ## 1. Results
 
 Let $z$ be a vertex of a graph $G$. A pair of non-adjacent neighbours of $z$ is *good* if one of the two, its *light end*, has
-at most two neighbours besides $z$. Call $z$ **removable** if $s=\deg z\le3$, all non-adjacent pairs $b=\{i,j\}$ of its neighbours are
+at most two neighbours besides $z$ (if both ends qualify, choose one). Call $z$ **removable** if $s=\deg z\le3$, all non-adjacent pairs $b=\{i,j\}$ of its neighbours are
 good, and their number $e$ is at most 2. Put $H=G-z$, and let $K_b=H/ij$ be $H$ with $i$ and $j$ identified.
 
 **Theorem 1.** Let $z$ be removable, and let $H$ and all $K_b$ be weighted $k$-ECC. Then $G$ is weighted $k$-ECC if
 
-* $s\le2$ and $k\ge6$, or
+* $s\le2$ and $k\ge6$ (for $s=0$ this is trivial, and we assume $s\ge1$ below), or
 * $s=3$, $e\le1$ and $k\ge8$, or
 * $s=3$, $e=2$ and $k\ge9$.
 
@@ -38,11 +38,10 @@ $$ P(G)=nP(H)+\sum_bP(K_b),\qquad \theta_b:=P(K_b)/P(H)\le\frac1{k-2}. \tag{1}$$
 For the bound colour the light end last: it has at least $k-2$ choices, at most one of which is the colour of the other end.
 
 **Critical weights.** Put $F=\log Z(G)-\sum\log g_v$, a convex function of the logarithms $t$ of all weights. Its derivative at $(v,c)$ is
-$\Pr(\psi_v=c)-1/k$ for the Gibbs law of the weights. $F$ is bounded below: since $F_H$ is bounded below, there is
-a law on the list colourings of $H$ with uniform marginals (take limits of Gibbs laws as in the next sentences), and it extends to
-$z$ with uniform marginals by Hall's condition: for $C\subseteq L_z$, some colour of $C$ is free with probability at least
-$1-\frac3k$, and at least $|C|/k$ if $|C|\le3$, as $k\ge6$; it is 1 if $|C|\ge4$. By Jensen $F$ is at least the entropy of
-that law. Now minimise $F+\eta|t|^2$. The minimum is attained, and there $|\nabla F|=2\eta|t|\le2\sqrt{\eta(F(0)-\inf F)}\to0$ as $\eta\to0$, while $F$ tends to
+$\Pr(\psi_v=c)-1/k$ for the Gibbs law of the weights. $F$ is bounded below by $\log P(H)$: let $p_1\ge p_2\ge p_3\ge p_4$ be the four largest
+weights at $z$, at the colours $c_1,\dots,c_4$, and put $a(c_m)=p_{m+1}/p_m$ for $m\le3$ and $a=1$ elsewhere. Let $c_m$ be the first of these colours that is not used on
+$N(z)$; then $m\le s+1\le4$, and the weight left for $z$ is at least $p_m=p_1a(c_1)\cdots a(c_{m-1})\ge p_1\prod_{i\in N(z)}a(\psi_i)$. As $H$ is weighted $k$-ECC,
+$Z(G)\ge P(H)\prod_{v\ne z}g_v\cdot p_1(p_4/p_1)^{s/k}$, and $g_z\le p_1^{3/k}p_4^{1-3/k}\le p_1(p_4/p_1)^{s/k}$ because $k\ge s+3$. Now minimise $F+\eta|t|^2$. The minimum is attained, and there $|\nabla F|=2\eta|t|\le2\sqrt{\eta(F(0)-\inf F)}\to0$ as $\eta\to0$, while $F$ tends to
 $\inf F$. So **it suffices to bound $F$ at weights for which every vertex has a uniform marginal**, up to an error that tends
 to 0. I write the proof for exactly uniform marginals. All inequalities that use this are strict or continuous in the marginals,
 see the end of §5.
@@ -122,24 +121,32 @@ $$ C(s,e,k):=\frac{M\gamma}e+M\log(1-\delta)+\log\delta'+\log\lambda-\frac{se}{2
 $$ C\ge\frac1e\Big(n-2+\frac3n-\frac{7.5}{n^2}-\frac{13.5}{n^3}\Big)-1-\frac{2+1.5e}{n(n+1)}+\log\frac{(n+3)^2(n-3)(n-4)}{n^3(n+1)} , $$
 and for $s=2$, where $M=n^2$,
 $$ C\ge n-2+\frac8{3n}-\frac4{n^2}-1-\frac2{n^2}+\log\frac{(n+2)^2(n-2)(n^2-4n+2)}{n^5} . $$
-Both right sides increase with $n$. At $n=5$ they are $0.307$ ($s=3$, $e=1$) and $1.18$ ($s=2$), and at $n=7$ the value for $s=3$, $e=2$ is $0.70$. $\square$
+Both right sides increase with $n$. For $s=3$ the logarithm has derivative $\frac2{n+3}+\frac1{n-3}+\frac1{n-4}-\frac3n-\frac1{n+1}\ge\frac1{n^2}$, by
+$\frac2{n+3}\ge\frac2n-\frac6{n^2}$, $\frac1{n-3}\ge\frac1n+\frac3{n^2}$, $\frac1{n-4}\ge\frac1n+\frac4{n^2}$, and the rest has derivative at least $\frac1e(1-\frac3{n^2})$. For $s=2$ it is
+$\frac2{n+2}+\frac1{n-2}+\frac{2n-4}{n^2-4n+2}-\frac5n\ge\frac2{n^2}$, by $\frac2{n+2}\ge\frac2n-\frac4{n^2}$ and $\frac{2n-4}{n^2-4n+2}\ge\frac2{n-2}\ge\frac2n+\frac4{n^2}$, and the rest has derivative at least $1-\frac8{3n^2}$. At $n=5$ they are $0.307$ ($s=3$, $e=1$) and $1.18$ ($s=2$), and at $n=7$ the value for $s=3$, $e=2$ is $0.70$. $\square$
 
 This proves Theorem 1 except for $(s,k)=(2,6)$ and $(s,e,k)=(3,2,9)$, treated in §6.
 
+*The case $t'=0$.* $\gamma\ge e\ell$ holds in all cases of Theorem 1: by the same Taylor bounds $M\gamma\ge n-2+\frac3n-\frac{7.5}{n^2}-\frac{13.5}{n^3}$ for $s=3$ and
+$M\gamma\ge n-2+\frac8{3n}-\frac4{n^2}$ for $s=2$, both increasing, while $Me\ell\le e(1+\frac1M)$. The smallest cases are $3.19>1.04$ ($n=5$, $e=1$), $4.23>2.05$ ($n=6$, $e=2$) and $2.41>1.07$ ($s=2$, $n=4$).
+
 *Approximately uniform marginals.* Lemma 1 then holds with constants that tend to the stated ones. $f$ is still $\ge0$ on the slightly longer interval, since
-$f(1/n)>0$. In the case $D_b=0$ for all $b$ nothing else is used. In the other cases (9) is strict and there are finitely many list types, so (5) still holds.
+$f(1/n)>0$. In the case $D_b=0$ for all $b$ nothing else is used. In the other cases (9), or in §6 the final
+inequality of each case, is strict for the given lists, so (5) still holds. (In §6 the interval for $p$ gets slightly longer too; the convexity and monotonicity used there are
+needed only up to an error that tends to 0.)
 
 ## 6. The two remaining cases
 
 We keep the terms $f(p_c)\ge0$ that were dropped. Let $j(L)=\sum_cj_c$, so $D_b\le j(L)$ for each $b$.
 
 **$s=2$, $k=6$** ($n=4$, $M=16$, $\theta\le\frac14$). If $j(L)\ge3$, drop the $K$-term and put $\delta=0$: $4(e^{3\gamma/6}-1)>0.32>\frac14$. Let $j(L)\le2$, so $D\le2$, and
-let $D\ge1$. Let $C_0=C(2,1,6)-\log s_0=0.8175$. Let $p_1\ge p_2$ be the two largest values of $p$, and
-$q$ the mean of $\max(p_1,\frac16)$ and $\max(p_2,\frac16)$. Lemma 1(b) holds with $w_0$ replaced by $w=1-2q\le W$, and $w(3w-1)=(1-2q)(2-6q)$. A colour with $j_c=0$ gives an additional $16f(p_c)$ in $ME$. For a colour with
+let $D\ge1$. Let $C_0=C(2,1,6)-\log s_0=0.81696\ldots$ Let $p_1\ge p_2$ be the two largest values of $p$, and
+$q$ the mean of $\max(p_1,\frac16)$ and $\max(p_2,\frac16)$. Lemma 1(b) holds with $w_0$ replaced by $w=1-2q\le1-p_1-p_2\le W$. In (2) the $\delta'$-term uses $m(\psi)$ only when $\psi_i\notin I_b$, and there $m\ge w$ as well: if $\psi_i\ne\psi_j$
+this is clear, and if $\psi_i=\psi_j=c$, then $c\notin L_z$ and $m=1$. So $w_0$ may be replaced by $w$ throughout. We have $w(3w-1)=(1-2q)(2-6q)$. A colour with $j_c=0$ gives an additional $16f(p_c)$ in $ME$. For a colour with
 $j_c\ge1$ the excess in (8) is $h(p)=8(g(p)-2\gamma)-\log p-\log\lambda+\frac1{16}\ge0$, and $h\ge16f$ on $[\frac16,\frac14]$: this holds at $\frac16$, and
 $h'-16f'=-72+\frac7p+\frac{32}{1-2p}>0$. As $f(\frac16)=0$ and $f$ is convex, the two largest colours give at least $32f(q)$. So (7) follows from
 $$ D\big(C_0+\log((1-2q)(2-6q))\big)+32f(q)\ge0,\qquad \tfrac16\le q\le\tfrac14,\ D\in\{1,2\}. $$
-On $[\frac16,0.2]$ the bracket is positive. On $[0.2,0.22]$, $[0.22,0.24]$, $[0.24,0.25]$ the left side is at least $0.098$, $0.063$, $0.36$, by monotonicity of both terms.
+On $[\frac16,0.2]$ the bracket is positive. On $[0.2,0.22]$, $[0.22,0.24]$, $[0.24,0.25]$ the left side is at least $0.097$, $0.062$, $0.36$, by monotonicity of both terms.
 
 **$s=3$, $e=2$, $k=9$** ($n=6$, $M=42$, $\theta_b\le\frac17$). If $j(L)\ge5$, put $\delta=0$ and drop the $K$-terms: $6(e^{5\gamma/9}-1)>0.35>\frac27$. Let $j(L)\le4$, so
 $\sum_bD_b\le8$. Let $p$ be the largest weight. If $p\le0.16$, then $w_0$ may be replaced by $1-3p\ge0.52$, and $C$ increases from $-0.054$ to more than $0.04$.
@@ -157,14 +164,14 @@ edge has two adjacent neighbours. Otherwise it has two adjacent vertices of degr
 
 *(ii) or (iii): $G$ contains an $xy$-outerplanar strip with an interior vertex.* Here (ii) is a union of three such strips with common ends, possibly with the edge $xy$, and (iii) arises from a 3-connected
 $K_{2,4}$-minor-free graph $G_0$ by replacing some edges by strips. If a strip has an inner edge, or its path has at least two
-interior vertices, argue as in (i), with a face that does not contain the edge $xy$. So let every strip be a path $xzy$. If $xy\in E(G)$, $z$ is removable. Otherwise we need that $x$ or $y$ has degree at
+interior vertices, argue as in (i) in the strip together with the edge $xy$, choosing the face away from $xy$ if there is an inner edge. So let every strip be a path $xzy$. If $xy\in E(G)$ for one of them, its $z$ is removable. Otherwise we need that $x$ or $y$ has degree at
 most 3. In (ii) both have degree 3. In (iii) the degrees are those in $G_0$.
 
 *(iii) with $G_0$ on at most 8 vertices.* Contract all strips except one. This gives a $K_{2,4}$-minor-free graph on at most 9 vertices with exactly one vertex $z$ of degree 2. Part C of the checker verifies for all such graphs that $z$
 is removable, so $x$ or $y$ has degree at most 3. This includes the nine sporadic graphs.
 
 *(iii) with $G_0=G^{(+)}_{N,a,b}$, $N\ge7$*: a path $v_1\dots v_N$, $p=v_1$ joined to $v_{N-a},\dots,v_{N-1}$, $q=v_N$ joined to $v_2,\dots,v_{b+1}$, and possibly $pq$, with $a,b\ge1$. Here $a+b\le N-1$ (EMOT), and
-$a+b\ge N-2$ since inner vertices have degree at least 3. A vertex other than $p,q$ has degree 3, except $w=v_{b+1}=v_{N-a}$ if $a+b=N-1$, which has degree 4 unless $a=1$ or $b=1$.
+$a+b\ge N-2$ since inner vertices have degree at least 3. A vertex other than $p,q$ has degree 3, except $w=v_{b+1}=v_{N-a}$ if $a+b=N-1$, which has degree 4 (then $a,b\ge2$).
 If $a=1$ or $b=1$ only one vertex has degree more than 3. Let $a,b\ge2$, and suppose the edge $xy$ is replaced by $xzy$, where $x,y\in\{p,q,w\}$ have degree at least 4. We find a $K_{2,4}$ minor, a contradiction.
 For $\{p,q\}$ take $z$, $v_2$, $v_{N-1}$, and $w$ or the pair $v_{b+1}v_{b+2}$. For $\{p,w\}$ take $z$, the path $v_2\dots v_b$, the vertex $v_{b+2}$, and $q$. The latter is adjacent to $w$. If $pq$ is an edge this is enough. Otherwise
 $\deg p\ge4$ gives $a\ge3$, and we use the pair $qv_{N-1}$. The case $\{q,w\}$ is symmetric.
@@ -173,7 +180,8 @@ $\deg p\ge4$ gives $a\ge3$, and we use the pair $qv_{N-1}$. The case $\{q,w\}$ i
 are adjacent to $q$, they are not adjacent to each other, and $v_2$ has degree 3, since $p$ is joined to $v_2$ only along the path ($a\le N-4$). So $e=1$ and $z$ is removable. $\square$
 
 *Check.* Part C of the checker tests all 34,541 graphs of our list of 2-connected $K_{2,4}$-minor-free graphs on 3 to 10 vertices. Only $K_5$ and $K_{3,3}$ have no removable vertex, and only seven others need $e=2$: the
-prism and the cores $A,A^+,B,B^+,C,C^+$. (The list was generated by our own program. It is a local file, not in the repository.)
+prism and the cores $A,A^+,B,B^+,C,C^+$. (The list was generated by our own program. It is a local file, not in the repository. The reviewer's
+separate enumeration gives the same graphs.)
 
 **Proof of Theorem 2.** Induction on the number of vertices. If $G$ is disconnected or has a cut vertex $r$, combine laws on the parts: they are taken independent given
 the colour of $r$, all marginals stay uniform, and the entropies add up to at least $\log(P_1P_2/k)=\log P(G)$. $K_1$, $K_2$, $K_5$ and $K_{3,3}$ are weighted $k$-ECC. Otherwise $G$ has a removable vertex $z$. The
@@ -195,4 +203,6 @@ For $k=5$ the inequality of §3 still holds in numerical tests over the critical
 * Why it is short: the earlier proofs constructed a law on the whole graph for every list assignment. Here the laws of $H$ and $K_b$ are black boxes, and
   different lists are paid for locally. A colour that is missing at one end costs a part of the $K$-term of order $k^{-2}$ and gives a gain of order $k^{-2}$ in the $H$-term. The $\delta$-term recovers most of the cost,
   because the $k$-th root makes even a small weight at the missing colours count almost fully.
-* Lean: Theorem 1 needs no labellings and no certificates. The two ingredients that are not in the repository are critical weights (§2) and Lemma 4.
+* Lean: Theorem 1 needs no labellings and no certificates. Critical weights (§2) are not in the repository, but they are elementary. Lemma 4 is the expensive part: it needs the
+  EMOT structure theorem, which is not in Lean and rests on further classification results, and a finite check. So Theorem 1 should be formalized first, and Theorem 2 with
+  the existence of a removable vertex as an explicit hypothesis.

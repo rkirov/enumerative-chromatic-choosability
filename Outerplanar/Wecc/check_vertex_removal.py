@@ -2,11 +2,13 @@
 """Checks for VertexRemoval.md.  Parts A, B, C use the standard library, part D needs NumPy.  Run:  python3 check_vertex_removal.py [graphs file]
 
 A. constants: the inequality C(s,e,k) > 0 and the two special cases, with 40-digit decimal logarithms
-   (margins are > 1e-3, far above the rounding error);
+   (margins are > 1e-3, far above the rounding error), and on a grid of p the comparison colour by colour (for every
+   t' <= t <= e), gamma >= e*l, and h >= 16 f in the case k = 6;
 B. the decomposition Z(G) >= Z(H; reduced weights) + sum_b Z(K_b; zeta_b), exactly, by brute force in rationals,
    on small graphs with random lists, weights and delta;
 D. the whole argument at critical weights (floating point): the weights minimising Z / prod g are found for random
-   lists on real graphs, and every inequality used in the proof is tested there;
+   lists on real graphs; there Lemma 1, the bound for P(K_b)/P(H), the lower bound X P(H) + sum Y_b P(K_b) for Z and
+   the final comparison with P(G) are tested (few list systems, lists differ in at most two colours);
 C. optional: every 2-connected K_{2,4}-minor-free graph in the file (n, adjacency masks) has a removable vertex or
    is K5 or K33; if it has vertices of degree 2, one of these is removable.
 """
@@ -49,11 +51,23 @@ def part_a():
         vals = {k: Const(s, k).C(e) for k in range(k0, 201)}
         assert all(v > D("0.001") for v in vals.values()) and min(vals, key=vals.get) == k0
         print(f"   C({s},{e},k) > 0 for {k0} <= k <= 200, smallest {float(vals[k0]):.4f} at k = {k0}")
-        # the closed lower bound used for all k
-        n = D(k0 - s)
-        if s == 3: b = (n - 2 + 3 / n - D("7.5") / n**2 - D("13.5") / n**3) / e - 1 - (2 + D("1.5") * e) / (n * (n + 1)) + ln((n + 3)**2 * (n - 3) * (n - 4) / (n**3 * (n + 1)))
-        else: b = n - 2 + 8 / (3 * n) - 4 / n**2 - 1 - 2 / n**2 + ln((n + 2)**2 * (n - 2) * (n * n - 4 * n + 2) / n**5)
-        assert D("0.001") < b <= vals[k0]; print(f"      closed bound at the first k: {float(b):.4f}")
+        # the closed lower bound used for all k (increasing: derivative computed in the text)
+        def closed(k):
+            n = D(k - s)
+            if s == 3: return (n - 2 + 3 / n - D("7.5") / n**2 - D("13.5") / n**3) / e - 1 - (2 + D("1.5") * e) / (n * (n + 1)) + ln((n + 3)**2 * (n - 3) * (n - 4) / (n**3 * (n + 1)))
+            return n - 2 + 8 / (3 * n) - 4 / n**2 - 1 - 2 / n**2 + ln((n + 2)**2 * (n - 2) * (n * n - 4 * n + 2) / n**5)
+        cl = [closed(k) for k in range(k0, 201)]; b = cl[0]
+        assert D("0.001") < b and all(x <= vals[k] for k, x in zip(vals, cl)) and all(x < y for x, y in zip(cl, cl[1:])); print(f"      closed bound at the first k: {float(b):.4f}")
+    # gamma >= e l, and the comparison colour by colour on a grid of p
+    for s, e, k0 in ((2, 1, 6), (3, 1, 8), (3, 2, 9)):
+        for k in range(k0, 201):
+            c = Const(s, k); assert c.M * (c.gam + e * ln(1 - 1 / D(c.M))) > 1
+        for k in range(k0 if e == 1 and s == 3 else k0 + 1, 31):
+            c = Const(s, k); M = D(c.M); d = 1 / M; dd = d * (1 - d / 2) if e > 1 else d; l = -ln(1 - d); s0 = c.s0(1 - D(s) / c.n)
+            for i in range(1, 101):
+                p = D(i) / (100 * c.n)
+                for t in range(1, e + 1):
+                    for t1 in range(t + 1): assert M * (c.gam + (c.g(p) - s * c.gam) / s - t * l) >= t1 * (ln(p) - ln(dd * s0)), (s, e, k, p)
     # f >= 0 on (0,1/n]
     for s, k0 in ((1, 6), (2, 6), (3, 8)):
         for k in range(k0, 201):
@@ -61,10 +75,13 @@ def part_a():
     # k = 6, s = 2
     c = Const(2, 6); C0 = c.core(1)
     assert 4 * ((3 * c.gam / 6).exp() - 1) > D("0.25") + D("0.01")                      # J >= 3
+    for i in range(200, 301):
+        p = D(i) / 1200; assert 8 * (c.g(p) - 2 * c.gam) - ln(p) - ln(c.lam) + D(1) / 16 > 16 * c.f(p)
+    assert abs(C0 - D("0.81696")) < D("0.00001")
     grid = [D(1) / 6, D("0.2"), D("0.22"), D("0.24"), D("0.25")]; worst = 9
     for a, b in zip(grid, grid[1:]):
         br = C0 + ln((1 - 2 * b) * (2 - 6 * b)); val = min(br, 2 * br) + 32 * max(c.f(a), D(0)); worst = min(worst, val)
-    assert worst > D("0.01"); print(f"   k = 6, s = 2: worst interval value {float(worst):.4f}")
+    assert worst > D("0.062"); print(f"   k = 6, s = 2: worst interval value {float(worst):.4f}")
     # k = 9, s = 3, e = 2
     c = Const(3, 9); C0 = c.core(2); assert 6 * ((5 * c.gam / 9).exp() - 1) > D(2) / 7 + D("0.01")   # J >= 5
     assert C0 + ln(c.s0(1 - 3 * D("0.16"))) > D("0.01")
@@ -95,7 +112,7 @@ def part_b(rng, rounds=60):
     graphs.append(("5-wheel, rim vertex", 6, [(0, i) for i in range(1, 6)] + [(1, 2), (2, 3), (3, 4), (4, 5), (5, 1)], 3))
     graphs.append(("prism", 6, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (0, 3), (1, 4), (2, 5)], 0))
     graphs.append(("cycle C5", 5, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)], 2))
-    tested = Counter(); smallest = {}
+    tested = Counter(); smallest = {}; orient = set()
     for name, n, E, z in graphs:
         for _ in range(rounds):
             k = rng.choice([4, 5]) if name != "prism" else 4
@@ -111,7 +128,8 @@ def part_b(rng, rounds=60):
             pairs = [(i, j) for i, j in itertools.combinations(nb, 2) if not adj[i] >> j & 1]
             boxes = []
             for i, j in pairs:
-                if bin(adj[j]).count("1") <= bin(adj[i]).count("1"): boxes.append((i, j))
+                di, dj = bin(adj[i]).count("1"), bin(adj[j]).count("1")
+                if dj < di or dj == di and rng.random() < .5: boxes.append((i, j))   # either end if both are light
                 else: boxes.append((j, i))
             if len(boxes) == 3: continue
             delta = F(rng.randint(1, 20), 100)
@@ -146,7 +164,9 @@ def part_b(rng, rounds=60):
                         if t not in (i, j): w *= wt[t][psi[t]]
                     total += w
             assert Z >= total, (name, lists, wt)
+            if name == "prism": orient.add(tuple(boxes))
             tested[name] += 1; smallest[name] = min(smallest.get(name, 9), float(Z / total))
+    assert len(orient) == 4   # two pairs with a common vertex: all four choices of the light ends occur
     for name in tested: print(f"   {name}: {tested[name]} instances, smallest Z / (sum of the parts) = {smallest[name]:.4f}")
 
 
