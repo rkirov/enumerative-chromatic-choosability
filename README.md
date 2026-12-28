@@ -516,6 +516,23 @@ remaining density. The argument is by Codex, in
 classification, also by Codex, is in
 [TopologicalDichotomy.md](Outerplanar/Wecc/TopologicalDichotomy.md).
 
+### Graphs with no `K₂,₄` minor
+
+**Every graph with no `K₂,₄` minor is `k`-ECC, and weighted `k`-ECC, for every `k ≥ 8`** (`ecc_of_not_K24`,
+`wecc_of_not_K24`, `Outerplanar/Wecc/VertexRemoval/K24/Theorem.lean`; claimed in the second comparator run). The
+general bounds above give only astronomically large `k` at `t = 4`. The proof
+([VertexRemoval.md](Outerplanar/Wecc/VertexRemoval.md)) is an induction with two parts:
+
+* **Removing a vertex** (`wecc_of_removable`): weighted `k`-ECC passes to `G` from `G - z`, and from the graphs
+  obtained by also identifying two non-adjacent neighbours of `z`, if `z` has degree at most 2 and `k ≥ 6`, or
+  degree 3 and `k ≥ 8`. All but at most two pairs of neighbours of `z` must be adjacent, and in each
+  other pair one of the two has at most two neighbours besides `z`.
+* **A removable vertex exists** (`stuck_iso`): if every hanging block has been removed, the only graphs without a
+  removable vertex are `K₅` and `K₃,₃`. This uses Menger's theorem and minimal separations.
+
+The cases `3 ≤ k ≤ 7` are open. For `k = 2` the statement is false: two 4-cycles sharing a vertex have no
+`K₂,₄` minor and are not `2`-ECC.
+
 ## Standard of proof
 
 * No `sorry`, `admit`, or `native_decide` anywhere in `ListColoring/`, `Cacti/`,
@@ -548,10 +565,10 @@ classification, also by Codex, is in
   CI's six-hour limit.) It is CI-only — it builds three external tools.
 * A **second comparator run** (`comparator/thresholds.json`, CI job `thresholds`) has its own challenge,
   `comparator/ChallengeThresholds.lean`, because the first one is close to a verifier's size limit. It claims
-  eight theorems: the topological dichotomy, the linear and the `t log t` threshold for `K₂,ₜ` minors, the
-  quadratic and the `t² / log t` threshold for topological minors, the two theorems on the exact order, and that
-  weighted `k`-ECC implies `k`-ECC. Its config lists no `definition_names`, so all definitions behind these
-  statements are compared in full.
+  ten theorems: the topological dichotomy, the linear and the `t log t` threshold for `K₂,ₜ` minors, the
+  quadratic and the `t² / log t` threshold for topological minors, the two theorems on the exact order, that
+  weighted `k`-ECC implies `k`-ECC, and the two theorems on graphs without a `K₂,₄` minor.
+  Its config lists no `definition_names`, so all definitions behind these statements are compared in full.
 * Every displayed statement in the companion book is an `example` discharged against the real
   theorem, so the prose cannot drift from the proofs.
 

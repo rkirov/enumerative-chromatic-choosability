@@ -423,6 +423,17 @@ published construction.
   ([arXiv:1209.0129](https://arxiv.org/abs/1209.0129)). We did not find the bound for graphs without a
   topological `K₂,ₜ` stated, but it may well be known.
 
+* **Graphs with no `K₂,₄` minor are `k`-ECC for every `k ≥ 8` (`Outerplanar/Wecc/VertexRemoval/`).** The
+  theorems are `ecc_of_not_K24` and `wecc_of_not_K24`, claimed in the second comparator run. A result of the AI
+  research collaboration of December 2026; no literature search was made for this theorem, and no expert has been
+  asked. The vertex-removal step (`wecc_of_removable`), the proof that a removable vertex exists (`stuck_iso`) and
+  the formalization are by Claude. An independent Claude agent reviewed an earlier version, for `k ≥ 9`; the only
+  referee of the present proof is Lean.
+
+  **Not ours:** Menger's theorem, and the structure theorem for graphs with no `K₂,₄` minor by Ellingham,
+  Marshall, Ozeki and Tsuchiya ([arXiv:1409.4632](https://arxiv.org/abs/1409.4632)). The first version of the
+  proof used that theorem; the present one does not.
+
 * **The formalization itself.** As far as we can determine, list coloring and choosability had not
   been formalized in any proof assistant before this project.
 * **A Mathlib `TODO` discharged.** *A graph that is not 2-colourable contains an odd cycle* is listed

@@ -9,7 +9,9 @@
     "Outerplanar.Wecc.Dichotomy.threshold_top",
     "Outerplanar.Wecc.Dichotomy.wecc_of_not_minor_linear",
     "Outerplanar.Wecc.Dichotomy.wecc_of_not_minor_explicit",
-    "Outerplanar.Wecc.Dichotomy.threshold_linear"
+    "Outerplanar.Wecc.Dichotomy.threshold_linear",
+    "Outerplanar.Wecc.VertexRemoval.K24.wecc_of_not_K24",
+    "Outerplanar.Wecc.VertexRemoval.K24.ecc_of_not_K24"
   ],
   "permitted_axioms": [
     "propext",
