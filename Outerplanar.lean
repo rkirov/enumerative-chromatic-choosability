@@ -38,6 +38,8 @@ import Outerplanar.Wecc.Dichotomy.Top.Linear
 import Outerplanar.Wecc.Dichotomy.Top.Sharp
 import Outerplanar.Wecc.Dichotomy.PairBudget
 import Outerplanar.Wecc.SeriesParallel.Budget
+import Outerplanar.Wecc.VertexRemoval.Isolated
+import Outerplanar.Wecc.VertexRemoval.K24.Theorem
 
 /-! `Outerplanar.Wecc.WheelSmall` (wheels with strips at every `k ≥ 5`) is not imported here: it rests
 on the kernel-checked certificates of `Wecc/P1Cert/`, 147 modules that take about 1.5 hours to build.

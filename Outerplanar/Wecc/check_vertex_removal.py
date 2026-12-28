@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Checks for VertexRemoval.md.  Parts A, B, C use the standard library, part D needs NumPy.  Run:  python3 check_vertex_removal.py [graphs file]
 
-A. constants: the inequality C(s,e,k) > 0 and the two special cases, with 40-digit decimal logarithms
-   (margins are > 1e-3, far above the rounding error), and on a grid of p the comparison colour by colour (for every
-   t' <= t <= e), gamma >= e*l, and h >= 16 f in the case k = 6;
+A. constants: Lemma 2 (f >= 0) and Lemma 3 (both inequalities) on a grid of p, for s = 2, k >= 6 and s = 3, k >= 8,
+   with 40-digit decimal logarithms, once for exactly critical weights and once with the 1% margins of the Lean proof;
 B. the decomposition Z(G) >= Z(H; reduced weights) + sum_b Z(K_b; zeta_b), exactly, by brute force in rationals,
    on small graphs with random lists, weights and delta;
 D. the whole argument at critical weights (floating point): the weights minimising Z / prod g are found for random
@@ -24,70 +23,39 @@ def ln(x): return D(x).ln()
 
 # ---------------------------------------------------------------- A
 class Const:
-    def __init__(self, s, k):
-        self.s, self.k, self.n = s, k, k - s
-        n = D(self.n); self.lam = D(k) ** 2 / n
-        self.gam = (2 * ln(D(k) / n) - D(s) / n) / s
-        self.M = self.n * (k - 2)
+    """The constants of the text.  tol = 0: exactly critical weights; tol = 1/100: the version proved in Lean."""
+    def __init__(self, s, k, tol=D(0)):
+        self.s, self.k = s, k; n = self.n = D(k - s); self.lam = D(k) ** 2 / n; self.M = n * (k - 2)
+        self.r = (1 + tol) / n; self.a = 1 - (s - 1) * self.r; kp = k - tol                    # p <= r
+        self.eta = 1 - 2 / (1 + (kp - 3) * (1 - self.r / self.a))
+        self.d = 1 / self.M; self.dd = self.d * (1 - self.d / 2); self.kp = kp
 
-    def f(self, p):   # log(1-sp) - log p + lam p - log n - k/n
-        p = D(p); return ln(1 - self.s * p) - ln(p) + self.lam * p - ln(self.n) - D(self.k) / self.n
+    def f(self, p): return ln(1 - self.s * p) + self.g(p)
 
-    def g(self, p):
-        p = D(p); return -ln(p) + self.lam * p - ln(self.n) - D(self.k) / self.n
+    def g(self, p): return -ln(p) + self.lam * p - ln(self.n) - D(self.k) / self.n
 
-    def core(self, e):   # C without the term log s0
-        M = D(self.M); d = 1 / M
-        return M * self.gam / e + M * ln(1 - d) + ln(d) + (ln(1 - d / 2) if e > 1 else 0) + ln(self.lam) - D(self.s * e) / (2 * M)
+    def share(self, p): return self.g(p) / (self.s * (self.s - 1)) + ln(1 - self.d)
 
-    def s0(self, w): w = D(w); return w * ((self.k - 3) * w - 1)
-
-    def C(self, e): return self.core(e) + ln(self.s0(1 - D(self.s) / self.n))
+    def diff(self, p):   # right side minus left side in the second inequality of Lemma 3
+        return self.M * self.share(p) - ln(p) + ln(self.dd * self.a * self.eta * (self.kp - 2)) + ln(1 - p / self.a)
 
 
 def part_a():
     print("A. constants")
-    for s, e, k0 in ((2, 1, 7), (3, 1, 8), (3, 2, 10)):
-        vals = {k: Const(s, k).C(e) for k in range(k0, 201)}
-        assert all(v > D("0.001") for v in vals.values()) and min(vals, key=vals.get) == k0
-        print(f"   C({s},{e},k) > 0 for {k0} <= k <= 200, smallest {float(vals[k0]):.4f} at k = {k0}")
-        # the closed lower bound used for all k (increasing: derivative computed in the text)
-        def closed(k):
-            n = D(k - s)
-            if s == 3: return (n - 2 + 3 / n - D("7.5") / n**2 - D("13.5") / n**3) / e - 1 - (2 + D("1.5") * e) / (n * (n + 1)) + ln((n + 3)**2 * (n - 3) * (n - 4) / (n**3 * (n + 1)))
-            return n - 2 + 8 / (3 * n) - 4 / n**2 - 1 - 2 / n**2 + ln((n + 2)**2 * (n - 2) * (n * n - 4 * n + 2) / n**5)
-        cl = [closed(k) for k in range(k0, 201)]; b = cl[0]
-        assert D("0.001") < b and all(x <= vals[k] for k, x in zip(vals, cl)) and all(x < y for x, y in zip(cl, cl[1:])); print(f"      closed bound at the first k: {float(b):.4f}")
-    # gamma >= e l, and the comparison colour by colour on a grid of p
-    for s, e, k0 in ((2, 1, 6), (3, 1, 8), (3, 2, 9)):
-        for k in range(k0, 201):
-            c = Const(s, k); assert c.M * (c.gam + e * ln(1 - 1 / D(c.M))) > 1
-        for k in range(k0 if e == 1 and s == 3 else k0 + 1, 31):
-            c = Const(s, k); M = D(c.M); d = 1 / M; dd = d * (1 - d / 2) if e > 1 else d; l = -ln(1 - d); s0 = c.s0(1 - D(s) / c.n)
-            for i in range(1, 101):
-                p = D(i) / (100 * c.n)
-                for t in range(1, e + 1):
-                    for t1 in range(t + 1): assert M * (c.gam + (c.g(p) - s * c.gam) / s - t * l) >= t1 * (ln(p) - ln(dd * s0)), (s, e, k, p)
-    # f >= 0 on (0,1/n]
-    for s, k0 in ((1, 6), (2, 6), (3, 8)):
-        for k in range(k0, 201):
-            c = Const(s, k); assert abs(c.f(D(1) / k)) < D("1e-30") and c.f(D(1) / c.n) > D("1e-5") and D(s) / c.n <= D("0.6") and c.gam > 0
-    # k = 6, s = 2
-    c = Const(2, 6); C0 = c.core(1)
-    assert 4 * ((3 * c.gam / 6).exp() - 1) > D("0.25") + D("0.01")                      # J >= 3
-    for i in range(200, 301):
-        p = D(i) / 1200; assert 8 * (c.g(p) - 2 * c.gam) - ln(p) - ln(c.lam) + D(1) / 16 > 16 * c.f(p)
-    assert abs(C0 - D("0.81696")) < D("0.00001")
-    grid = [D(1) / 6, D("0.2"), D("0.22"), D("0.24"), D("0.25")]; worst = 9
-    for a, b in zip(grid, grid[1:]):
-        br = C0 + ln((1 - 2 * b) * (2 - 6 * b)); val = min(br, 2 * br) + 32 * max(c.f(a), D(0)); worst = min(worst, val)
-    assert worst > D("0.062"); print(f"   k = 6, s = 2: worst interval value {float(worst):.4f}")
-    # k = 9, s = 3, e = 2
-    c = Const(3, 9); C0 = c.core(2); assert 6 * ((5 * c.gam / 9).exp() - 1) > D(2) / 7 + D("0.01")   # J >= 5
-    assert C0 + ln(c.s0(1 - 3 * D("0.16"))) > D("0.01")
-    low = C0 + ln(c.s0(D("0.5"))); assert 42 * c.f("0.16") + 8 * low > 1
-    gg = c.g("0.16") - 3 * c.gam; assert 14 * gg + 2 * (ln(6) - ln(c.lam)) + 8 * low > 1
-    print(f"   k = 9, s = 3, e = 2: C = {float(low):.4f} at p = 1/6, repaired by the two cases")
+    ks = list(range(6, 31)) + [40, 60, 100, 200]
+    for tol in (D(0), D("0.01")):
+        for s, k0 in ((1, 6), (2, 6), (3, 8)):
+            worst = {}
+            for k in ks:
+                if k < k0: continue
+                c = Const(s, k, tol); assert abs(c.f(D(1) / k)) < D("1e-30")
+                grid = [c.r * i / 200 for i in range(1, 201)]
+                assert all(c.f(p) > D("-1e-30") for p in grid)
+                if s > 1:
+                    assert all(c.share(p) > 0 for p in grid)
+                    worst[k] = min(c.diff(p) for p in grid); assert worst[k] > 0
+            if s > 1:
+                k = min(worst, key=worst.get); print(f"   margin {tol}: s = {s}, k >= {k0}: smallest difference in Lemma 3 {float(worst[k]):.4f} at k = {k}")
 
 
 # ---------------------------------------------------------------- B
@@ -138,10 +106,8 @@ def part_b(rng, rounds=60):
             red = {(i, c): F(1) for i in nb for c in lists[i]}
             cnt = {(i, c): sum(1 for b in boxes if b[0] == i and c not in Ib[b]) for i in nb for c in lists[i]}
             for key in red: red[key] = (1 - delta) ** cnt[key]
-            dd = delta * (1 - delta / 2) if len(boxes) > 1 else delta
+            dd = delta * (1 - delta / 2)
             if min(red.values()) <= 0: continue
-            wmin = min(1 - sum(P(psi[i]) for i in nb) for psi in cols)
-            if wmin <= 0: continue
             Z = Hterm = F(0)
             for psi in cols:
                 w = F(1)
@@ -154,7 +120,7 @@ def part_b(rng, rounds=60):
             for b in boxes:   # K_b = H with i,j identified, list of i ; weight zeta at the merged vertex
                 i, j = b; beta = wt[j]; r = bin(Hadj[j]).count("1")
                 srt = sorted(beta.values()); R = sum(srt[:max(0, k - r)])
-                zeta = {c: (beta[c] * p[c] if c in Ib[b] else dd * wmin * R) for c in lists[i]}
+                zeta = {c: (beta[c] * p[c] if c in Ib[b] else dd * (1 - (s - 1) * max(p.values()) - P(c)) * R) for c in lists[i]}
                 KL = [HL[t] if t != j else [-1] for t in range(n)]; Kadj = [Hadj[t] & ~(1 << j) for t in range(n)]; Kadj[j] = 0
                 for t in range(n):
                     if Hadj[j] >> t & 1: Kadj[t] |= 1 << i; Kadj[i] |= 1 << t
@@ -177,7 +143,7 @@ def part_d(seed=3):
     rng = random.Random(seed)
     cases = [("K4 with a subdivided edge", 5, [(0, 1), (0, 2), (0, 3), (1, 2), (2, 3), (4, 1), (4, 3)], 4, 6, 14),
              ("4-wheel, rim vertex", 5, [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (2, 3), (3, 4), (4, 1)], 4, 8, 6),
-             ("prism", 6, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (0, 3), (1, 4), (2, 5)], 0, 9, 3)]
+             ("prism", 6, [(0, 1), (1, 2), (0, 2), (3, 4), (4, 5), (3, 5), (0, 3), (1, 4), (2, 5)], 0, 8, 6)]
     for name, n, E, z, k, reps in cases:
         adj = [0] * n
         for a, b in E: adj[a] |= 1 << b; adj[b] |= 1 << a
@@ -235,17 +201,17 @@ def part_d(seed=3):
             PH = count(oth); PK = [count(oth, set(b)) for b in boxes]; PG = N_ * PH + sum(PK)
             assert all(x * (k - 2) <= PH for x in PK)
             low = min(low, math.log(Z / PG))
-            p = w[z] / w[z].sum(); wm = 1 - s / N_
+            p = w[z] / w[z].sum(); aa = 1 - (s - 1) / N_; eta = 1 - 2 / (1 + (k - 3) * (1 - 1 / (N_ * aa)))
             assert p.max() <= 1 / N_ + 1e-6                                    # bound for p
             for i, j in boxes:
-                be = np.sort(w[j][lists[j]])[::-1]; R = be[2:].sum(); assert ((k - 3) * wm - 1) * be[0] <= R + 1e-6   # bound for beta
-            dl = 1 / (N_ * (k - 2)); dd = dl * (1 - dl / 2) if len(boxes) > 1 else dl
+                S = w[j][lists[j]].sum(); assert all(w[j][c] * (1 + (k - 3) * (1 - p[c] / aa)) <= S + 1e-6 for c in lists[j])   # bound for beta
+            dl = 1 / (N_ * (k - 2)); dd = dl * (1 - dl / 2)
             Ib = [set(lists[i]) & set(lists[j]) & set(lists[z]) for i, j in boxes]
             lx = sum(math.log(1 - s * p[c]) / s for i in nb for c in lists[i]) - sum(math.log(p[c]) for c in lists[z]) + sum((k - len(I)) * math.log(1 - dl) for I in Ib)
             tot = PH * math.exp(lx / k)
             for (i, j), I, x in zip(boxes, Ib, PK):
-                be = np.sort(w[j][lists[j]])[::-1]; R = be[2:].sum()
-                ly = sum(math.log(w[j][c] * p[c]) if c in I else math.log(dd * wm * R) for c in lists[i]) - sum(math.log(p[c]) for c in lists[z])
+                S = w[j][lists[j]].sum()
+                ly = sum(math.log(w[j][c] * p[c]) if c in I else math.log(dd * (aa - p[c]) * eta * S) for c in lists[i]) - sum(math.log(p[c]) for c in lists[z])
                 tot += x * math.exp(ly / k)
             assert tot >= PG * (1 - 1e-7) and Z >= tot * (1 - 1e-7)
             lowc = min(lowc, math.log(tot / PG))
