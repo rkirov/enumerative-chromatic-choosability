@@ -27,6 +27,34 @@ assistant before**, and Mathlib at the revision targeted here has no chromatic p
 choosability, no DP-coloring, no chordality, and no Brooks or Vizing. Everything here is built from
 `SimpleGraph` and `Finset`.
 
+## Results at a glance
+
+`k`-ECC is short for "enumeratively chromatic-choosable at `k`". Every positive result, order of growth and
+refutation in these two tables is proved in Lean from the three standard axioms. **The paper and the results it quotes** are listed under
+[What is proved](#what-is-proved). **Beyond the paper**, from the AI research collaboration on this repository in
+2026 (credits, and what is known from the literature, are in `provenance.md`):
+
+| Graphs | `k`-ECC for | Remarks |
+|---|---|---|
+| cacti | every `k ≥ 3` | the cacti that are `2`-ECC are classified |
+| no `K₂,₃` minor, in particular outerplanar | every `k ≥ 3` | `3` is best possible |
+| no `K₂,₄` minor | every `k ≥ 8` | false at `k = 2`; `3 ≤ k ≤ 7` open |
+| no `K₂,ₜ` minor | every `k ≥ 10¹³(t+1)` | linear in `t` is the right order |
+| no `K₂,ₜ` as a topological minor | every `k ≥ 10⁶⁰·t²/log t`, `t ≥ 2` | `t²/log t` is the right order |
+| `K₂,ₙ` | `n ≤ 11, 25, 43` at `k = 3, 4, 5` | exact; for `k ≥ 6` the first failure is at `n = 4 log(2)(k−1)² + O(1)` |
+| grids of height 2, 3 | every `k ≥ 3` | `3` is best possible |
+| grids of height 4, 5, 6 | every `k ≥ 4`, `5`, `6` | |
+| all rectangular grids | every `k ≥ 7` | |
+| maximum degree `Δ` | every `k ≥ 5.67Δ` | slightly better for small `Δ` |
+
+| Question | Answer |
+|---|---|
+| Which minor-closed classes are `k`-ECC for all large `k`, with one threshold for the class? | exactly those that exclude some `K₂,ₜ`; the same holds for topological minors |
+| Kirov–Naimi, Question 1: for `k ≥ 3`, is the Cartesian product of two `k`-ECC graphs `k`-ECC? | no: a clique times a star |
+| Kirov–Naimi, Question 2: is a `k`-colourable `k`-ECC graph also `(k+1)`-ECC? | not always (Zhang–Dong) |
+
+What is left open is collected under [Open questions](#open-questions).
+
 ## Maximum-degree bounds and arbitrary grids
 
 Every finite simple graph is `k`-ECC whenever `567 * Δ ≤ 100 * k`, equivalently
@@ -108,9 +136,9 @@ at heights `≥ 7`.
 | `ListColoring/` | the formalization |
 | `Cacti/` | the cactus classification — beyond the paper, see below |
 | `Ladder/` | ladders are `k`-ECC for every `k ≥ 3` — beyond the paper, see below |
-| `Outerplanar/` | **every outerplanar graph is 3-ECC** (`Outerplanar/Full/`); graphs built by pendant vertices and ears on edges are `k`-ECC for every `k ≥ 4`, and 3-ECC when no ear closes a triangle (triangles are allowed in a 2-tree seed) — beyond the paper, see below |
+| `Outerplanar/` | **every outerplanar graph is 3-ECC** (`Outerplanar/Full/`); graphs built by pendant vertices and ears on edges are `k`-ECC for every `k ≥ 4`, and 3-ECC when no ear closes a triangle (triangles are allowed in a 2-tree seed) — beyond the paper, see below. `Outerplanar/Minor/`: no `K₂,₃` minor. `Outerplanar/Wecc/`: weighted `k`-ECC, the dichotomy for minor-closed classes (`Dichotomy/`), graphs with no `K₂,₄` minor (`VertexRemoval/`), and research notes |
 | `Grid3/` | height-three grids are `k`-ECC for every `k ≥ 3` (`Grid3/Four/` is the `k = 4` case, `Grid3/Three/` the `k = 3` case) — beyond the paper, see below |
-| `GridGen/` | maximum-degree thresholds (`k ≥ ceil(5.67Δ)`; `Δ ≤ 3, 4` at `k ≥ 11, 16` by the degree-sensitive certificates); the column-lookback route, carried out at height four for `k ≥ 4` (`GridGen/Four/`) and height five for `k ≥ 5` (`GridGen/Five/`); and the gauge route, every rectangle at `k ≥ 7` (`GridGen/Gauge/`) |
+| `GridGen/` | maximum-degree thresholds (`k ≥ ceil(5.67Δ)`; `Δ ≤ 3, 4` at `k ≥ 11, 16` by the degree-sensitive certificates); the column-lookback route, carried out at height four for `k ≥ 4` (`GridGen/Four/`), height five for `k ≥ 5` (`GridGen/Five/`) and height six for `k ≥ 6` (`GridGen/Six/`); and the gauge route, every rectangle at `k ≥ 7` (`GridGen/Gauge/`) |
 | `NonPersistence/` | Zhang–Dong's theorem, which refutes Kirov–Naimi §6 Question 2 |
 | `ProductCounterexample/` | a clique times a star (Borowiecki–Jendrol'–Král'–Miškuf, Kaul–Mudrock) is not `k`-ECC, which refutes Kirov–Naimi §6 Question 1 |
 | `TwoDegenerate/` | `K₂,₂₆` is not 4-ECC (refuting a uniform 2-degenerate-graph conjecture); `K₂,ₙ` is 3-, 4-, 5-ECC exactly for `n ≤ 11, 25, 43`; `τ(K₂,ₙ) = O(√n)` (first failure at `4 log(2)(k−1)² + O(1)`), monotonicity in n for every k |
@@ -530,8 +558,30 @@ general bounds above give only astronomically large `k` at `t = 4`. The proof
 * **A removable vertex exists** (`stuck_iso`): if every hanging block has been removed, the only graphs without a
   removable vertex are `K₅` and `K₃,₃`. This uses Menger's theorem and minimal separations.
 
-The cases `3 ≤ k ≤ 7` are open. For `k = 2` the statement is false: two 4-cycles sharing a vertex have no
+The cases `3 ≤ k ≤ 7` are open; see [Open questions](#open-questions). For `k = 2` the statement is false: two 4-cycles sharing a vertex have no
 `K₂,₄` minor and are not `2`-ECC.
+
+### Smaller `k` for special graphs
+
+Some families with no `K₂,₄` minor are done for fewer colours, all in the weighted form:
+
+* In Lean: theta graphs (`wecc_theta`), `K₂,₄` (`wecc_K24`) and `K₃,₃` (`wecc_K33`), for `k ≥ 4`; and wheels with every rim
+  edge replaced by a path, for `k ≥ 5` (`Outerplanar/Wecc/WheelSmall.lean`). The last one is not part of the default
+  build, because its certificates take about 1.5 hours to check; the case `k ≥ 9` is in the build
+  (`wecc_wheelStrips_of_nine`).
+* On paper only, **neither reviewed nor in Lean**: wheels with any set of rim edges replaced by strips, `k ≥ 5`
+  ([PartialWheels.md](Outerplanar/Wecc/PartialWheels.md)), and some small exceptional graphs, `k ≥ 4`
+  ([StarStrips.md](Outerplanar/Wecc/StarStrips.md), [PlusCores.md](Outerplanar/Wecc/PlusCores.md), by Codex). No theorem
+  above uses them.
+
+## Open questions
+
+* **No `K₂,₄` minor, `3 ≤ k ≤ 7`.** Numerical experiments suggest that `3` colours are enough, as for `K₂,₃`. The
+  vertex-removal step is still proved for degree 2 at `k = 6, 7`, but its proof fails for degree 3 at `k = 7`.
+* **The constants for `K₂,ₜ`.** The orders `t` and `t²/log t` are right, but the factors `10¹³` and `10⁶⁰` come from the proofs
+  and are far from the lower bounds.
+* **Grids.** `k = 3` at height four, `k = 3, 4` at height five, `3 ≤ k ≤ 5` at height six, and `3 ≤ k ≤ 6` from height seven
+  on. No counterexample is known.
 
 ## Standard of proof
 
@@ -548,15 +598,16 @@ The cases `3 ≤ k ≤ 7` are open. For `k = 2` the statement is false: two 4-cy
   indexing and orientation errors that would not have surfaced as type errors. See the
   "Specs verified numerically" section of `plan.md`. The sweeps that cost minutes of evaluation live in `Checks/`, a library that is not a default build target; CI builds it separately (`lake build Checks`).
 * CI runs the real [leanprover/comparator](https://github.com/leanprover/comparator) against
-  `comparator/Challenge.lean`, which claims **forty-one keystone theorems** — ten from the
+  `comparator/Challenge.lean`, which claims **forty-five keystone theorems** — ten from the
   paper, three of the cactus classification, two of Zhang–Dong's non-persistence theorem, the
   clique-times-star refutation of Question 1, four
   ladder and height-three results, five maximum-degree results (the `⌈5.67Δ⌉` bound in two forms,
   subcubic graphs at `11`, maximum degree four at `16`, and the equality case), five on `K₂,ₙ`
   (`K₂,₂₆` not ECC at four, `K₂,₂₅` ECC at four, and the exact thresholds at list sizes three,
   four and five), two for `τ(K₂,ₙ) = O(√n)`, height-four grids at `k ≥ 4`, height-five grids at `k ≥ 5`, height-six grids at `k ≥ 6`, every grid at
-  `k ≥ 7`, and five on graphs built by pendant vertices and ears on edges (`k ≥ 4`, triangle-free and
-  2-tree-seeded at `k = 3`, and the two polygon-dissection forms) — superseded statements are not claimed —
+  `k ≥ 7`, five on graphs built by pendant vertices and ears on edges (`k ≥ 4`, triangle-free and
+  2-tree-seeded at `k = 3`, and the two polygon-dissection forms), two for outerplanar graphs at `k ≥ 3`, graphs with
+  no `K₂,₃` minor at `k ≥ 3`, and the dichotomy for minor-closed classes — superseded statements are not claimed —
   and the definitions needed to state them — deliberately not the whole library, so that what is certified is legible.
   That checks three things an axiom audit cannot: that the statements really are the ones claimed,
   that only the permitted axioms are used, and that every proof replays through Lean's kernel
