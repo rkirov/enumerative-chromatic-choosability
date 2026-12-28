@@ -40,6 +40,7 @@ import Outerplanar.Wecc.Dichotomy.PairBudget
 import Outerplanar.Wecc.SeriesParallel.Budget
 import Outerplanar.Wecc.VertexRemoval.Isolated
 import Outerplanar.Wecc.VertexRemoval.Seven
+import Outerplanar.Wecc.VertexRemoval.Six
 import Outerplanar.Wecc.VertexRemoval.K24.Theorem
 
 /-! `Outerplanar.Wecc.WheelSmall` (wheels with strips at every `k ≥ 5`) is not imported here: it rests
