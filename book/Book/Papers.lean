@@ -142,4 +142,74 @@ def bauerNipkow : InProceedings where
   year := 2002
   booktitle := inlines!"Theorem Proving in Higher Order Logics (TPHOLs 2002), LNCS 2410"
 
+def dongKoh : Article where
+  title := inlines!"Bounds for the real zeros of chromatic polynomials"
+  authors := #[inlines!"Fengming Dong", inlines!"Khee Meng Koh"]
+  journal := inlines!"Combinatorics, Probability and Computing"
+  month := none
+  year := 2008
+  volume := inlines!"17"
+  number := inlines!"6"
+  pages := some (749, 759)
+
+def zhangDongDegree : ArXiv where
+  title := inlines!"When chromatic polynomials coincide with list-color functions: a threshold linear in the maximum degree"
+  authors := #[inlines!"Meiqiao Zhang", inlines!"Fengming Dong"]
+  year := 2026
+  id := "2609.08540"
+
+def zhangDongPersistence : ArXiv where
+  title := inlines!"Non-persistence of equality between chromatic polynomials and list-color functions"
+  authors := #[inlines!"Meiqiao Zhang", inlines!"Fengming Dong"]
+  year := 2026
+  id := "2608.19773"
+
+def borowiecki : Article where
+  title := inlines!"List coloring of Cartesian products of graphs"
+  authors := #[inlines!"Mieczysław Borowiecki", inlines!"Stanislav Jendrol'", inlines!"Daniel Král'", inlines!"Jozef Miškuf"]
+  journal := inlines!"Discrete Mathematics"
+  month := none
+  year := 2006
+  volume := inlines!"306"
+  number := inlines!"16"
+  pages := some (1955, 1958)
+
+def kaulMudrockProduct : ArXiv where
+  title := inlines!"List Coloring a Cartesian Product with a Complete Bipartite Factor"
+  authors := #[inlines!"Hemanshu Kaul", inlines!"Jeffrey A. Mudrock"]
+  year := 2018
+  id := "1811.02420"
+
+def kaulAbove : Article where
+  title := inlines!"Bounding the list color function threshold from above"
+  authors := #[inlines!"Hemanshu Kaul", inlines!"Akash Kumar", inlines!"Andrew Liu", inlines!"Jeffrey A. Mudrock", inlines!"Patrick Rewers", inlines!"Paul Shin", inlines!"Michael Scott Tanahara", inlines!"Khue To"]
+  journal := inlines!"Involve, a Journal of Mathematics"
+  month := none
+  year := 2023
+  volume := inlines!"16"
+  number := inlines!"5"
+  pages := some (849, 882)
+  url := some "https://arxiv.org/abs/2207.04831"
+
+def kaulThreshold : Article where
+  title := inlines!"On the list color function threshold"
+  authors := #[inlines!"Hemanshu Kaul", inlines!"Akash Kumar", inlines!"Jeffrey A. Mudrock", inlines!"Patrick Rewers", inlines!"Paul Shin", inlines!"Khue To"]
+  journal := inlines!"Journal of Graph Theory"
+  month := none
+  year := 2024
+  volume := inlines!"105"
+  number := inlines!"3"
+  pages := some (386, 397)
+  url := some "https://arxiv.org/abs/2202.03431"
+
+def dvorakPostle : Article where
+  title := inlines!"Correspondence coloring and its application to list-coloring planar graphs without cycles of lengths 4 to 8"
+  authors := #[inlines!"Zdeněk Dvořák", inlines!"Luke Postle"]
+  journal := inlines!"Journal of Combinatorial Theory, Series B"
+  month := none
+  year := 2018
+  volume := inlines!"129"
+  number := inlines!""
+  pages := some (38, 54)
+
 end Book

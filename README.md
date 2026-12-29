@@ -144,7 +144,7 @@ at heights `≥ 7`.
 | `TwoDegenerate/` | `K₂,₂₆` is not 4-ECC (refuting a uniform 2-degenerate-graph conjecture); `K₂,ₙ` is 3-, 4-, 5-ECC exactly for `n ≤ 11, 25, 43`; `τ(K₂,ₙ) = O(√n)` (first failure at `4 log(2)(k−1)² + O(1)`), monotonicity in n for every k |
 | `OpenProblems.lean` | Kirov–Naimi §6's questions, both **refuted**; one known remark is still asserted with `sorry` |
 | `formalization.yaml` | registry metadata (mathlib-initiative v0.4): sources, main results, fidelity, and the `alignment` map from every numbered result of the paper, and every result beyond it, to its Lean name, file and status |
-| `book/` | a Verso textbook companion (see `book/README.md`) |
+| `book/` | a Verso textbook companion: the paper, and four chapters on the results beyond it (see `book/README.md`) |
 | `plan.md` | milestones, design decisions, progress log, and findings |
 | `references.md` | verified bibliography, with corrections to the literature |
 | `check-submission.py` | lints the repository against a registry's mechanical requirements — licence, metadata, layout |
@@ -627,7 +627,8 @@ Some families with no `K₂,₄` minor are done for fewer colours, all in the we
   weighted `k`-ECC implies `k`-ECC, and the two theorems on graphs without a `K₂,₄` minor.
   Its config lists no `definition_names`, so all definitions behind these statements are compared in full.
 * Every displayed statement in the companion book is an `example` discharged against the real
-  theorem, so the prose cannot drift from the proofs.
+  theorem, so the prose cannot drift from the proofs. The five exceptions, whose proofs take hours of
+  kernel evaluation, are marked in the text and checked by the comparator.
 
 ## Design decisions
 

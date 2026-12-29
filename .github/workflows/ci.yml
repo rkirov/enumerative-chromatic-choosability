@@ -96,8 +96,21 @@ jobs:
             book/.lake/packages/illuminate
           key: verso-${{ runner.os }}-${{ hashFiles('book/lake-manifest.json', 'book/lean-toolchain') }}
 
+      # The book imports the formalization as a path dependency, whose build products are in the root
+      # .lake/build and not in the cache that lean-action keeps for book/. Without this cache the
+      # book job would rebuild every library module it imports on each push. Lake decides what is
+      # still valid, so a stale entry only costs time.
+      - name: Cache the library modules the book imports
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: book-library-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ hashFiles('**/*.lean') }}
+          restore-keys: |
+            book-library-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
       # This also type-checks every example in the book text, each of which is discharged
-      # against the corresponding theorem — so the prose cannot drift from the proofs.
+      # against the corresponding theorem (but for five, marked in the text, whose proofs are too
+      # expensive to import) — so the prose cannot drift from the proofs.
       - name: Build book
         uses: leanprover/lean-action@v1
         with:

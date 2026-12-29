@@ -2,11 +2,12 @@
 
 A textbook companion to the Lean 4 formalization in `../ListColoring/`, covering Kirov & Naimi,
 *List coloring and n-monophilic graphs* (Ars Combin. **124** (2016), 329–340; arXiv:1004.5183), and
-closing with the cactus classification proved here in `../Cacti/`.
+four chapters on the results beyond the paper: cacti, bounded degree, grids, and excluded minors.
 
 Every displayed statement in the book is an `example` discharged against the corresponding theorem
 in the development, so the prose cannot drift from the proofs: rename a theorem or change its
-hypotheses and the book stops building.
+hypotheses and the book stops building. The five exceptions are marked in the text (see
+[below](#two-checks-the-build-enforces)).
 
 ## Chapters
 
@@ -19,19 +20,21 @@ Theorem 2, unconditional), *Every Graph, Eventually*, and *Reading `Challenge.le
 **Part II** is the proofs: *Counting List Colorings*, *Cones over Cliques* (Lemma 1), *Paths and the
 Two Recurrences* (`A_k`, `B_k`, Lemma 3(a)), *The Swapping Lemma* (Lemmas 2 and 4), *Minimizing
 Assignments, and Cycles* (Lemmas 3(b), 3(c), Theorem 1), *Cores* (Lemma 5, `K₂,₃`), *Theta Graphs
-and Theorem 2*, *Colorable but Not Choosable*, *Beyond the Paper: Cacti*, *What Mechanization
-Found*, and *The Declarations*.
+and Theorem 2*, *Colorable but Not Choosable*, four chapters titled *Beyond the Paper* (*Cacti*,
+*Bounded Degree*, *Grids*, *Excluding K₂,ₜ*), *What Mechanization Found*, and *The Declarations*.
 
-*Beyond the Paper: Cacti* is the odd one out: it guides a result that is not Kirov and Naimi's but
-this repository's — the complete spectrum of the enumeratively chromatic-choosable cacti — and is
-written to be read on its own once Part I is behind you.
+The *Beyond the Paper* chapters guide results that are not Kirov and Naimi's but this repository's.
+They are written to be read once Part I is behind you.
 
 The chapter order is `Book.lean`; each chapter is a module under `Book/`.
 
 ## Two checks the build enforces
 
 * **Every displayed statement is an `example`** discharged against a library theorem, so a rename or
-  a changed hypothesis breaks the build rather than the prose.
+  a changed hypothesis breaks the build rather than the prose. Five statements are displayed as an
+  `example : Prop` without a proof: grids of heights three to six, and graphs with no `K₂,₃` minor.
+  Importing their proofs would make every build of the book check hours of kernel certificates. The
+  text says so where they appear, and the comparator checks these theorems.
 * **Warnings are errors** (`warningAsError` in `lakefile.lean`), and `Book/Reference.lean` carries a
   command that walks every declaration docstring in the library and errors on a backticked name that
   resolves to neither a constant nor a module. Verso does not do this itself: its inline-code

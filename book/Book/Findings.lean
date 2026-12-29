@@ -279,7 +279,7 @@ None of that mathematics is new. What is new, as far as we can determine, is onl
 now checked a 1980 theorem, and — much more modestly — the three corrections to its exposition
 recorded above.
 
-What is *not* formalized is small and of one kind: two remarks the paper makes in passing. Section 3
+What is *not* formalized of the paper is small and of one kind: two remarks the paper makes in passing. Section 3
 notes that for `n = 2` a minimizing assignment on a path need not be of type A or type B, asserting
 it without proof ("examples are easy to construct"). Section 6 notes that $`P_2 \square P_3` is not
 enumeratively chromatic-choosable at `2`, which answers its own Question 1 negatively at `n = 2`;
@@ -296,4 +296,11 @@ standard example of Borowiecki, Jendrol', Král' and Miškuf and of Kaul and Mud
 [OpenProblems.lean](https://github.com/rkirov/enumerative-chromatic-choosability/blob/main/OpenProblems.lean),
 a separate library that also carries the one remark above asserted with `sorry`, so that nothing in
 the development can rest on an unproved statement.
+
+The first of these answers leaves a question behind. The counterexample is not a grid, and whether
+every rectangular grid is enumeratively chromatic-choosable at every `n ≥ 3` is open: it is proved here
+for `n ≥ 7`, and for fewer colours at small heights ({ref "grids"}[Grids]). The other question left open
+is about graphs with no $`K_{2,4}` minor, which are settled for `n ≥ 7` but not for $`3 \le n \le 6`
+({ref "minors"}[Excluding K₂,ₜ]). In both cases experiments suggest that three colours are enough, and
+in neither has a counterexample been found.
 {ref "twoecc"}[The Theorem 2 chapter] says what is known about the case $`\chi(G) = 2`.

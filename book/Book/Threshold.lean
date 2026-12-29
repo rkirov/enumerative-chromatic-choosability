@@ -238,6 +238,10 @@ between lies everything interesting, and what is known there is: chordal graphs 
 always, and at `n = 2` a complete classification. For `n ≥ 3` on a general graph, the honest answer
 is that nobody knows.
 
+What can be asked instead is whether one list size serves a whole infinite family of graphs. The bound
+of this chapter cannot say, because it grows with the graph. {ref "maxdegree"}[Bounded Degree] and the
+two chapters after it take up that question.
+
 Two directions in the modern literature are worth naming. Kaul and Mudrock {citep kaulMudrock}[]
 study the same equality for DP-colourings, a strengthening of list colouring in which even the
 identification of colours across an edge is allowed to vary; the analogous "DP colour function" can

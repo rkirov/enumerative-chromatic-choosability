@@ -3,6 +3,18 @@ import Book.Papers
 import ListColoring
 import Cacti
 import NonPersistence
+import Ladder
+import ProductCounterexample
+import GridGen.PeelDegree
+import GridGen.MaximumDegree
+import GridGen.PolymerStability
+import GridGen.Gauge.Seven.Assemble7
+import TwoDegenerate.K2nSqrt.Monotonicity
+import Outerplanar.Statements
+import Outerplanar.Wecc.Dichotomy.Main
+import Outerplanar.Wecc.Dichotomy.Top.Linear
+import Outerplanar.Wecc.Dichotomy.Top.Sharp
+import Outerplanar.Wecc.VertexRemoval.K24.Theorem
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -26,8 +38,9 @@ Everything up to here has been exposition. This chapter is a guide to a single f
 the point: `comparator/Challenge.lean` is the *statement surface* of the development — what is
 claimed, stated exactly as the library states it, with the proofs removed.
 
-If you have read Part I, you can now read that file top to bottom. Its eight sections are the
-eight chapters you have just read, in the same order.
+If you have read Part I, you can now read the first eight sections of that file top to bottom. They
+are the eight chapters you have just read, in the same order. The later sections state results beyond
+the paper, which have chapters of their own in Part II.
 
 # What the file is for
 
@@ -37,25 +50,26 @@ declarations with the same names and the same types, using only permitted axioms
 is the first of those; the second is `Submission.lean`, which contains no mathematics at all:
 
 > The comparator matches the placeholder statements of `Challenge.lean` against declarations of the
-> same fully-qualified names in this module's environment. Every one of them is proved in the
-> `ListColoring` library of this repository, under exactly those names, so importing the library is
-> the whole submission — no re-export shim is needed, and none is wanted: a shim would put a second
-> declaration between the comparator and the thing that was actually proved.
+> same fully-qualified names in this module's environment. \[…\] importing the libraries is the whole
+> submission — no re-export shim is needed, and none is wanted: a shim would put a second declaration
+> between the comparator and the thing that was actually proved.
 
-So `Challenge.lean` is a specification and `Submission.lean` is one line. What sits between them is
-the library, and this book.
+So `Challenge.lean` is a specification and `Submission.lean` is a list of imports. What sits between
+them is the library, and this book.
 
 Compiling `Challenge.lean` on its own is *expected* to report "declaration uses `sorry`". That is
 not a defect; the file exists to state, not to prove.
 
-# The fifteen claims
+# The claims
 
-`config.json` lists what is claimed under the key `theorem_names`, and it is a short list. Each of
-the fifteen is displayed below with the library theorem that discharges it, in the file's own
-order. The first ten are Kirov and Naimi's paper and what it quotes. The next three are the cactus
-classification, which is not from the paper at all ({ref "cacti"}[Beyond the Paper: Cacti]). The
-last two are not from the paper either, and are not this repository's: they are Zhang and Dong's
-answer, in August 2026, to a question the paper itself left open.
+`config.json` lists what is claimed under the key `theorem_names`: forty-five theorems. The first
+fifteen are displayed below with the library theorem that discharges each, in the file's own order. Of
+these, the first ten are Kirov and Naimi's paper and what it quotes. The next three are the cactus
+classification, which is not from the paper at all ({ref "cacti"}[Beyond the Paper: Cacti]). The next
+two are not from the paper either, and are not this repository's: they are Zhang and Dong's answer
+{citep zhangDongPersistence}[], in August 2026, to a question the paper itself left open.
+
+The remaining thirty go beyond the paper, and are listed in a table after these.
 
 *One: the chromatic polynomial evaluates to the colouring count* —
 {ref "polynomial"}[the chromatic polynomial chapter].
@@ -231,7 +245,83 @@ example : ¬ ZhangDong.Persistence :=
   ZhangDong.not_persistence
 ```
 
-# The ten sections
+*Sixteen to forty-five.* These are explained in three chapters of Part II, where most of them are
+displayed.
+
+:::table +header (align := left)
+*
+  * Claims
+  * What they say
+  * Chapter
+*
+  * 16, 17
+  * {name ListColoring.ecc_boxProd_pathG_one}`ecc_boxProd_pathG_one`, {name ListColoring.colConst_boxProd_pathG_one}`colConst_boxProd_pathG_one`: ladders at `k ≥ 3`, and their count for equal lists
+  * {ref "grids"}[Grids]
+*
+  * 18, 19
+  * `colConst_boxProd_pathG_two`, `ecc_boxProd_pathG_two_of_three`: the same for grids of height three
+  * {ref "grids"}[Grids]
+*
+  * 20 to 24
+  * {name SimpleGraph.eccAt_of_maxDegree_bound}`eccAt_of_maxDegree_bound` and four more: bounded degree, with the case of equality
+  * {ref "maxdegree"}[Bounded Degree]
+*
+  * 25 to 31
+  * {name SimpleGraph.TwoDegenerate.completeBipartite_two_eccAt_three_iff}`completeBipartite_two_eccAt_three_iff` and six more: $`K_{2,n}` at three, four and five colours, and for `n ≤ k²` from `k = 300` on
+  * {ref "minors"}[Excluding K₂,ₜ]
+*
+  * 32 to 34
+  * `ecc_boxProd_pathG_three`, `ecc_boxProd_pathG_four`, `ecc_boxProd_pathG_five`: grids of heights four, five and six
+  * {ref "grids"}[Grids]
+*
+  * 35
+  * {name ListColoring.ecc_boxProd_pathG_of_seven}`ecc_boxProd_pathG_of_seven`: every grid at `k ≥ 7`
+  * {ref "grids"}[Grids]
+*
+  * 36
+  * {name ProductCounterexample.not_productQuestion}`not_productQuestion`: the paper's Question 1 has the answer no
+  * {ref "grids"}[Grids]
+*
+  * 37 to 41
+  * {name Outerplanar.ecc_of_earBuilt_of_four_le}`ecc_of_earBuilt_of_four_le` and four more: graphs built by ears, at `k ≥ 4`, and at `k = 3` under conditions on triangles
+  * {ref "minors"}[Excluding K₂,ₜ]
+*
+  * 42 to 44
+  * `Full.ecc_three_of_isDissection_full`, `ecc_of_blocks_of_three_le`, `ecc_of_not_K23`: outerplanar graphs, and all graphs with no $`K_{2,3}` minor, at `k ≥ 3`
+  * {ref "minors"}[Excluding K₂,ₜ]
+*
+  * 45
+  * {name Outerplanar.Wecc.Dichotomy.uniform_iff}`uniform_iff`: which minor-closed classes have a uniform list size
+  * {ref "minors"}[Excluding K₂,ₜ]
+:::
+
+The names not set as links belong to the theorems whose proofs are too long to check while building
+this book. The comparator does check them.
+
+# The second file
+
+There is a second challenge file,
+[comparator/ChallengeThresholds.lean](https://github.com/rkirov/enumerative-chromatic-choosability/blob/main/comparator/ChallengeThresholds.lean),
+with its own configuration
+[comparator/thresholds.json](https://github.com/rkirov/enumerative-chromatic-choosability/blob/main/comparator/thresholds.json),
+because the first one had grown long enough. It can be read on its own: it repeats the vocabulary and
+claims ten theorems, all explained in {ref "minors"}[Excluding K₂,ₜ].
+
+* {name Outerplanar.Wecc.WECC.eccAt}`WECC.eccAt`: the weighted property implies the plain one.
+* {name Outerplanar.Wecc.Dichotomy.topMinorClosed_iff}`topMinorClosed_iff`: which classes closed under
+  topological minors have a uniform list size.
+* {name Outerplanar.Wecc.Dichotomy.wecc_of_not_isTopMinor}`wecc_of_not_isTopMinor`,
+  {name Outerplanar.Wecc.Dichotomy.wecc_of_not_isTopMinor_log}`wecc_of_not_isTopMinor_log` and
+  {name Outerplanar.Wecc.Dichotomy.threshold_top}`threshold_top`: the list size when $`K_{2,t}` is
+  excluded as a topological minor.
+* {name Outerplanar.Wecc.Dichotomy.wecc_of_not_minor_linear}`wecc_of_not_minor_linear`,
+  {name Outerplanar.Wecc.Dichotomy.wecc_of_not_minor_explicit}`wecc_of_not_minor_explicit` and
+  {name Outerplanar.Wecc.Dichotomy.threshold_linear}`threshold_linear`: the same for ordinary minors.
+* {name Outerplanar.Wecc.VertexRemoval.K24.wecc_of_not_K24}`wecc_of_not_K24` and
+  {name Outerplanar.Wecc.VertexRemoval.K24.ecc_of_not_K24}`ecc_of_not_K24`: graphs with no $`K_{2,4}`
+  minor, from seven colours on.
+
+# The sections
 
 ```
 ### 1. Colouring a graph
@@ -244,6 +334,13 @@ example : ¬ ZhangDong.Persistence :=
 ### 8. Every graph, eventually
 ### 9. Cacti
 ### 10. Non-persistence
+### 11, 12. Ladders and height-three grids
+### 13, 14. Bounded degree
+### 15, 16. The complete bipartite graphs `K₂,ₙ`
+### 17 to 20. Grids of heights four to six, and every grid
+### 21. A clique times a star: Question 1 is false
+### 22. Outerplanar graphs, and graphs with no `K₂,₃` minor
+### 23. Minor-closed classes
 ```
 
 :::table +header (align := left)
@@ -291,6 +388,18 @@ example : ¬ ZhangDong.Persistence :=
   * §10 Non-persistence
   * no chapter; the source is arXiv:2608.19773 and the Lean is `NonPersistence/`
   * 14, 15
+*
+  * §§11–12, 17–21 Grids and products
+  * {ref "grids"}[Beyond the Paper: Grids]
+  * 16 to 19, 32 to 36
+*
+  * §§13–14 Bounded degree
+  * {ref "maxdegree"}[Beyond the Paper: Bounded Degree]
+  * 20 to 24
+*
+  * §§15–16, 22–23 $`K_{2,n}` and minors
+  * {ref "minors"}[Beyond the Paper: Excluding K₂,ₜ]
+  * 25 to 31, 37 to 45
 :::
 
 One section carries no claim: §1 defines the vocabulary every later statement is written in —
@@ -306,22 +415,20 @@ makes it a challenge file rather than a library. Definitions, by contrast, are g
 to the tactic-proved `symm` and `loopless` fields of the two pendant attachments and the adjacency
 matches (`addPendantAdj`, `addPendantPairAdj`) they are built on, so the file reads as a complete
 specification; the comparator never inspects the body of a listed definition, so nothing is given
-away. Only two decidability instances are `sorry`, and a `Decidable` instance is a subsingleton:
+away. Only three decidability instances are `sorry`, and a `Decidable` instance is a subsingleton:
 which one is used cannot change any count.
 
-*`config.json` names what is claimed.* Two lists. `theorem_names` is the fifteen above.
-`definition_names` is not a curated aesthetic choice but a computed one: exactly the definitions
-reachable from the types of those fifteen statements, together with the notions those are in turn
-written in terms of, so that the file can be read without the library open beside it.
+*`config.json` names what is claimed.* Two lists. `theorem_names` is the forty-five above.
+`definition_names` lists definitions that the comparator matches by name and type only. Every other
+constant reachable from the statements — the ear construction, the block decomposition and the notion
+of a minor among them — has to be identical in the challenge and in the library, body and all. For the
+listed ones the reader compares the bodies, which is why the file gives them in full. The second file
+lists none, so there everything is compared.
 
-*Instances are in the list because the surface needs them.* The Erdős–Rubin–Taylor claims' types
-need decidable adjacency for `K n`, and the core alternatives name `⊥ : SimpleGraph (Fin 1)`,
-`cycleGraph n` and `thetaGraph m` through `CoreIs`, which asks for decidable adjacency and finite,
-decidable vertex types. Mathlib's own instances serve everything except `thetaGraph`, which
-carries its two (`instDecidableRelAddPendantPair`, `instDecidableRelThetaGraph`). The comparator's
-traversal demands that every constant reachable from the listed statements be either a listed
-definition or bit-identical between challenge and submission, so those three instances are listed,
-and they are the only instances that are.
+*Instances are in the list because the surface needs them.* A count of colourings needs decidable
+adjacency, and Mathlib does not supply it for every graph in the statements. The six listed instances
+are for complete bipartite graphs (two, one of them for `K n`), for the pendant pair and the theta
+graph, for paths, and for Cartesian products.
 
 *Two declarations appear without being listed*, because a *body* rather than a statement needs them:
 the decidability of `IsProperColoring`, so that `colorings` can be written as a `Finset.filter`, and
@@ -349,18 +456,18 @@ first and a narrative second, and that the two coincide less often than one woul
 
 # What is in the library and not in the file
 
-A great deal. The file claims fifteen theorems; the library proves several hundred. Everything
-discussed in this book that is not one of the fifteen — Kirov and Naimi's Lemmas 1 through 6, the
-three regimes,
+A great deal. The two files claim fifty-five theorems; the library proves many hundreds. Everything
+discussed in this book that is not claimed — Kirov and Naimi's Lemmas 1 through 6, the three regimes,
 the explicit threshold $`n > 2^{|E|}`, the counts $`A_k` and $`B_k` and their closed forms,
 Dirac's theorem and Dirac's lemma, Theorem 1 on the development's own `closePath`, Rubin's easy
 direction family by family, the classification of `2`-choosable generalized theta graphs at every
 arity, the dumbbell, the six cases of Rubin's steps 5 and 6, the witness assignments for the theta
 graphs — is in the library.
 
-The count is derived, not chosen: one claim per named list-colouring result. Two claims pin down
-what the subject is, five statements are the four named theorems of the literature the development
-stands on — the Erdős–Rubin–Taylor separation being one result in two statements — three are
-the results the paper's abstract advertises, and three are the cactus classification, which is the
-one thing here that was proved rather than formalized. Reading the file is reading those fifteen
-and the vocabulary they need. Reading this book is everything else.
+Of the first ten claims, two pin down what the subject is, five are the four named theorems of the
+literature the development stands on — the Erdős–Rubin–Taylor separation being one result in two
+statements — and three are the results the paper's abstract advertises. Fourteen and fifteen are
+Zhang and Dong's. Most of the others were proved in the course of this project, with the exceptions
+that the chapters name. A theorem that has been superseded by a stronger one is not claimed any more.
+Reading the files is reading those statements and the vocabulary they need. Reading this book is
+everything else.

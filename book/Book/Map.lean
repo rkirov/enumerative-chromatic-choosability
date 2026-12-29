@@ -40,7 +40,9 @@ honest, but a sentence that merely names a declaration is only text, and it woul
 declaration being deleted. So the names in the table below, and the load-bearing names elsewhere in
 the prose, are written as resolved references: each is elaborated when the book is built, and a name
 that no longer exists is a build error rather than a piece of stale typography.
-{ref "reference"}[The last chapter] does the same job in bulk, by rendering the declarations
+Five statements in {ref "grids"}[the chapter on grids] and {ref "minors"}[the chapter on minors] are
+displayed without a proof, because their proofs take the kernel too long to repeat here; each is
+marked on the spot. {ref "reference"}[The last chapter] does the same job in bulk, by rendering the declarations
 themselves.
 
 You do not need to read Lean to follow the mathematics. Each displayed statement is explained in
@@ -164,6 +166,46 @@ Each Lean name below is the exact statement proved; each file link goes to the s
   * [Section5.lean](https://github.com/rkirov/enumerative-chromatic-choosability/blob/main/ListColoring/Section5.lean)
 :::
 
+# Beyond the paper
+
+The results that are not Kirov and Naimi's are in libraries of their own, which import the one above and
+are never imported by it.
+
+:::table +header (align := left)
+*
+  * Subject
+  * Library
+  * Chapter
+*
+  * cacti
+  * [Cacti/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/Cacti)
+  * {ref "cacti"}[Cacti]
+*
+  * bounded degree
+  * [GridGen/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/GridGen)
+  * {ref "maxdegree"}[Bounded Degree]
+*
+  * grids
+  * [Ladder/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/Ladder), [Grid3/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/Grid3), [GridGen/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/GridGen)
+  * {ref "grids"}[Grids]
+*
+  * the paper's Question 1
+  * [ProductCounterexample/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/ProductCounterexample)
+  * {ref "grids"}[Grids]
+*
+  * the paper's Question 2
+  * [NonPersistence/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/NonPersistence)
+  * {ref "readingchallenge"}[Reading `Challenge.lean`]
+*
+  * $`K_{2,n}`
+  * [TwoDegenerate/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/TwoDegenerate)
+  * {ref "minors"}[Excluding K₂,ₜ]
+*
+  * outerplanar graphs, minors
+  * [Outerplanar/](https://github.com/rkirov/enumerative-chromatic-choosability/tree/main/Outerplanar)
+  * {ref "minors"}[Excluding K₂,ₜ]
+:::
+
 # The core vocabulary
 
 Four definitions carry the whole development. They live in
@@ -216,7 +258,7 @@ The authoritative check is stronger than an axiom audit and is a separate script
 This runs `leanprover/comparator` against the `comparator/` workspace: it checks that the
 statements in `comparator/Challenge.lean` really are the ones the library proves, that the
 permitted axioms are exactly the three above, and it replays the proofs through Lean's kernel
-from a `lean4export` export made in a sandbox. Continuous integration runs it on
-every push, alongside a grep that fails if `sorry`, `admit` or `native_decide` ever appears in the
-library sources. {ref "readingchallenge"}[Reading `Challenge.lean`] is a guide to the ten
-statements that check covers.
+from a `lean4export` export made in a sandbox. Continuous integration runs it whenever the Lean
+sources change and once a week, alongside a grep that fails if `sorry`, `admit` or `native_decide`
+ever appears in the library sources. {ref "readingchallenge"}[Reading `Challenge.lean`] is a guide to
+the statements that check covers.

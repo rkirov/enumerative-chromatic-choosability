@@ -229,10 +229,11 @@ form a formalization can use directly.
 
 {docstring ListColoring.HasCore}
 
-# The ten claims
+# The claims from the paper
 
-These are the theorems `comparator/Challenge.lean` states, in its own order;
-{ref "readingchallenge"}[the guide to that file] explains why these ten.
+These are the first ten theorems that `comparator/Challenge.lean` states, in its own order: the
+paper's results and what they quote. {ref "readingchallenge"}[The guide to that file] lists the others,
+which are displayed in the chapters beyond the paper.
 
 {docstring SimpleGraph.eval_chromaticPolynomial}
 
