@@ -12,7 +12,7 @@ The claims determine, up to constant factors, from which `k` on every graph with
 * `K₂,ₜ` excluded as a **minor**: order `t` (`threshold_linear`);
 * `K₂,ₜ` excluded as a **topological minor**: order `t² / log t` (`threshold_top`).
 
-For `K₂,₄` excluded as a minor there is a small explicit bound: every `k ≥ 8` (`ecc_of_not_K24`).
+For `K₂,₄` excluded as a minor there is a small explicit bound: every `k ≥ 7` (`ecc_of_not_K24`).
 
 Not from Kirov–Naimi; see `provenance.md`, `Outerplanar/Wecc/LinearThreshold.md`,
 `Outerplanar/Wecc/LogTopological.md` and `Outerplanar/Wecc/VertexRemoval.md`.
@@ -191,13 +191,13 @@ end Wecc.Dichotomy
 
 namespace Wecc.VertexRemoval.K24
 
-/-- **Every finite graph without a `K₂,₄` minor is weighted `k`-ECC for every `k ≥ 8`.** -/
-theorem wecc_of_not_K24 {k : ℕ} (hk : 8 ≤ k) :
+/-- **Every finite graph without a `K₂,₄` minor is weighted `k`-ECC for every `k ≥ 7`.** -/
+theorem wecc_of_not_K24 {k : ℕ} (hk : 7 ≤ k) :
     ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
       ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin 4)) G → WECC G k := sorry
 
-/-- **Every finite graph without a `K₂,₄` minor is `k`-ECC for every `k ≥ 8`.** -/
-theorem ecc_of_not_K24 {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} (hk : 8 ≤ k)
+/-- **Every finite graph without a `K₂,₄` minor is `k`-ECC for every `k ≥ 7`.** -/
+theorem ecc_of_not_K24 {V : Type} [Fintype V] [DecidableEq V] {k : ℕ} (hk : 7 ≤ k)
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (h : ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin 4)) G) : G.ECCAt k := sorry
 

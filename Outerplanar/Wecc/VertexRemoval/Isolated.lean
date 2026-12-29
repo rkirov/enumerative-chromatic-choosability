@@ -2,12 +2,13 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license.
 -/
-import Outerplanar.Wecc.VertexRemoval.Main
+import Outerplanar.Wecc.VertexRemoval.Seven
 
 /-!
 # Removing one vertex: the statement with smaller graphs
 
-`wecc_of_pairs` keeps the removed vertices as isolated vertices. Here they are really removed:
+`wecc_of_pairs` and `wecc_of_pairs_seven` keep the removed vertices as isolated
+vertices. Here they are really removed:
 
 * `wecc_of_isolated`: an isolated vertex may be removed;
 * `rest G z`: the graph `G - z`; `merge G z i j`: the graph `G - z` with `j` identified with `i`,
@@ -152,11 +153,16 @@ theorem wecc_mrg (hk : 1 ≤ k) {i j : V} (hj : G.Adj z j) (hi : G.Adj z i) (hij
 /-- **Theorem 1.** Let `z` have degree `s` in `G`, and let `E` be the set of its non-adjacent pairs of
 neighbours (`Pairs G z E`): fewer than `s` pairs, each with an end that has at most two neighbours
 besides `z`. If `G - z` and the graphs obtained from it by identifying one of the pairs are weighted
-`k`-ECC, then so is `G`; here `1 ≤ s ≤ 2` and `k ≥ 6`, or `s = 3` and `k ≥ 8` (`Adm s k`). -/
-theorem wecc_of_removable (h : Pairs G z E) (ha : Adm (G.degree z) k) (hH : WECC (off G z) k)
+`k`-ECC, then so is `G`; here `1 ≤ s ≤ 2` and `k ≥ 6`, or `s = 3` and `k ≥ 7`. -/
+theorem wecc_of_removable (h : Pairs G z E) (h1 : 1 ≤ G.degree z) (h3 : G.degree z ≤ 3)
+    (hk : 6 ≤ k) (hk3 : G.degree z = 3 → 7 ≤ k) (hH : WECC (off G z) k)
     (hK : ∀ b ∈ E, WECC (merge G z b.1 b.2) k) : WECC G k := by
-  have hk : 1 ≤ k := by have := ha.six; omega
-  exact wecc_of_pairs h ha (wecc_del hk hH) fun b hb =>
-    wecc_mrg hk (h.adj₂ b hb) (h.adj₁ b hb) (h.ne b hb) (hK b hb)
+  have hk1 : 1 ≤ k := by omega
+  have hH' := wecc_del hk1 hH
+  have hK' := fun b hb => wecc_mrg hk1 (h.adj₂ b hb) (h.adj₁ b hb) (h.ne b hb) (hK b hb)
+  by_cases h7 : G.degree z = 3 ∧ k = 7
+  · obtain ⟨hd, rfl⟩ := h7
+    exact Seven.wecc_of_pairs_seven h hd hH' hK'
+  · exact wecc_of_pairs h (by unfold Adm; omega) hH' hK'
 
 end Outerplanar.Wecc.VertexRemoval

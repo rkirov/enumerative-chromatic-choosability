@@ -38,7 +38,7 @@ refutation in these two tables is proved in Lean from the three standard axioms.
 |---|---|---|
 | cacti | every `k ≥ 3` | the cacti that are `2`-ECC are classified |
 | no `K₂,₃` minor, in particular outerplanar | every `k ≥ 3` | `3` is best possible |
-| no `K₂,₄` minor | every `k ≥ 8` | false at `k = 2`; `3 ≤ k ≤ 7` open |
+| no `K₂,₄` minor | every `k ≥ 7` | false at `k = 2`; `3 ≤ k ≤ 6` open |
 | no `K₂,ₜ` minor | every `k ≥ 10¹³(t+1)` | linear in `t` is the right order |
 | no `K₂,ₜ` as a topological minor | every `k ≥ 10⁶⁰·t²/log t`, `t ≥ 2` | `t²/log t` is the right order |
 | `K₂,ₙ` | `n ≤ 11, 25, 43` at `k = 3, 4, 5` | exact; for `k ≥ 6` the first failure is at `n = 4 log(2)(k−1)² + O(1)` |
@@ -546,38 +546,43 @@ classification, also by Codex, is in
 
 ### Graphs with no `K₂,₄` minor
 
-**Every graph with no `K₂,₄` minor is `k`-ECC, and weighted `k`-ECC, for every `k ≥ 8`** (`ecc_of_not_K24`,
+**Every graph with no `K₂,₄` minor is `k`-ECC, and weighted `k`-ECC, for every `k ≥ 7`** (`ecc_of_not_K24`,
 `wecc_of_not_K24`, `Outerplanar/Wecc/VertexRemoval/K24/Theorem.lean`; claimed in the second comparator run). The
 general bounds above give only astronomically large `k` at `t = 4`. The proof
-([VertexRemoval.md](Outerplanar/Wecc/VertexRemoval.md)) is an induction with two parts:
+([VertexRemoval.md](Outerplanar/Wecc/VertexRemoval.md)) is an induction with two parts, by Claude; the case
+`k = 7` of the first part is by Codex ([VertexRemovalSeven.md](Outerplanar/Wecc/VertexRemovalSeven.md)):
 
 * **Removing a vertex** (`wecc_of_removable`): weighted `k`-ECC passes to `G` from `G - z`, and from the graphs
   obtained by also identifying two non-adjacent neighbours of `z`, if `z` has degree at most 2 and `k ≥ 6`, or
-  degree 3 and `k ≥ 8`. All but at most two pairs of neighbours of `z` must be adjacent, and in each
+  degree 3 and `k ≥ 7`. All but at most two pairs of neighbours of `z` must be adjacent, and in each
   other pair one of the two has at most two neighbours besides `z`.
 * **A removable vertex exists** (`stuck_iso`): if every hanging block has been removed, the only graphs without a
   removable vertex are `K₅` and `K₃,₃`. This uses Menger's theorem and minimal separations.
 
-The cases `3 ≤ k ≤ 7` are open; see [Open questions](#open-questions). For `k = 2` the statement is false: two 4-cycles sharing a vertex have no
-`K₂,₄` minor and are not `2`-ECC.
+The cases `3 ≤ k ≤ 6` are open in Lean; see [Open questions](#open-questions). For `k = 2` the statement
+is false: two 4-cycles sharing a vertex have no `K₂,₄` minor and are not `2`-ECC.
 
 ### Smaller `k` for special graphs
 
 Some families with no `K₂,₄` minor are done for fewer colours, all in the weighted form:
 
-* In Lean: theta graphs (`wecc_theta`), `K₂,₄` (`wecc_K24`) and `K₃,₃` (`wecc_K33`), for `k ≥ 4`; and wheels with every rim
+* In Lean: theta graphs (`wecc_theta`) and `K₃,₃` (`wecc_K33`), and also `K₂,₄` itself (`wecc_K24`), for `k ≥ 4`; and wheels with every rim
   edge replaced by a path, for `k ≥ 5` (`Outerplanar/Wecc/WheelSmall.lean`). The last one is not part of the default
   build, because its certificates take about 1.5 hours to check; the case `k ≥ 9` is in the build
   (`wecc_wheelStrips_of_nine`).
+* On paper only, **not in Lean**: a proof of the whole theorem at `k = 6`
+  ([VertexRemovalSix.md](Outerplanar/Wecc/VertexRemovalSix.md), by Codex). Claude checked its new steps and reran its
+  finite checks, but it also uses the published classification of the 3-connected graphs without a `K₂,₄` minor and
+  a list of earlier proofs, some of them unreviewed or only in local notes.
 * On paper only, **neither reviewed nor in Lean**: wheels with any set of rim edges replaced by strips, `k ≥ 5`
   ([PartialWheels.md](Outerplanar/Wecc/PartialWheels.md)), and some small exceptional graphs, `k ≥ 4`
-  ([StarStrips.md](Outerplanar/Wecc/StarStrips.md), [PlusCores.md](Outerplanar/Wecc/PlusCores.md), by Codex). No theorem
-  above uses them.
+  ([StarStrips.md](Outerplanar/Wecc/StarStrips.md), [PlusCores.md](Outerplanar/Wecc/PlusCores.md), by Codex). No Lean
+  theorem uses them.
 
 ## Open questions
 
-* **No `K₂,₄` minor, `3 ≤ k ≤ 7`.** Numerical experiments suggest that `3` colours are enough, as for `K₂,₃`. The
-  vertex-removal step is still proved for degree 2 at `k = 6, 7`, but its proof fails for degree 3 at `k = 7`.
+* **No `K₂,₄` minor, `3 ≤ k ≤ 6`.** Numerical experiments suggest that `3` colours are enough, as for `K₂,₃`. At
+  `k = 6` there is the paper proof just mentioned. The vertex-removal step is proved for degree 2 at `k = 6`, but not for degree 3.
 * **The constants for `K₂,ₜ`.** The orders `t` and `t²/log t` are right, but the factors `10¹³` and `10⁶⁰` come from the proofs
   and are far from the lower bounds.
 * **Grids.** `k = 3` at height four, `k = 3, 4` at height five, `3 ≤ k ≤ 5` at height six, and `3 ≤ k ≤ 6` from height seven

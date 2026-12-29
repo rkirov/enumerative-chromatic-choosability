@@ -8,14 +8,14 @@ import Outerplanar.Wecc.Hanging
 import Outerplanar.Wecc.K33
 
 /-!
-# Graphs without a `K₂,₄` minor are weighted `k`-ECC for `k ≥ 8`
+# Graphs without a `K₂,₄` minor are weighted `k`-ECC for `k ≥ 7`
 
 * `minor_of_branch`: minors of a minor, given by its branch sets;
 * `exists_pairs`: a vertex of degree 1, 2 or 3 is removable (`Pairs`) or satisfies the alternatives
   in `Stuck.fact`;
 * `wecc_glue`: gluing at a cut vertex;
 * `wecc_of_not_K24`: **every finite graph without a `K₂,₄` minor is weighted `k`-ECC for every
-  `k ≥ 8`**, and `ecc_of_not_K24`: it is `k`-ECC.
+  `k ≥ 7`**, and `ecc_of_not_K24`: it is `k`-ECC.
 
 The proof is an induction on the number of vertices. If the graph has no isolated vertex, no cut
 vertex and no removable vertex, it is `K₅` or `K₃,₃` (`stuck_iso`).
@@ -331,8 +331,8 @@ theorem wecc_top {k : ℕ} (hk : 4 ≤ k) (r : ℕ) : WECC (⊤ : SimpleGraph (F
 
 /-! ### The theorem -/
 
-/-- **Every finite graph without a `K₂,₄` minor is weighted `k`-ECC for every `k ≥ 8`.** -/
-theorem wecc_of_not_K24 {k : ℕ} (hk : 8 ≤ k) :
+/-- **Every finite graph without a `K₂,₄` minor is weighted `k`-ECC for every `k ≥ 7`.** -/
+theorem wecc_of_not_K24 {k : ℕ} (hk : 7 ≤ k) :
     ∀ {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj],
       ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin 4)) G → WECC G k := by
   intro V _ _ G _ hG
@@ -370,11 +370,8 @@ theorem wecc_of_not_K24 {k : ℕ} (hk : 8 ≤ k) :
   -- removable vertices
   by_cases hrem : ∃ z E, Pairs G z E ∧ (nbd G {z}).card ≤ 3
   · obtain ⟨z, E, hE, h3⟩ := hrem
-    refine wecc_of_removable hE ?_ ?_ fun b hb => ?_
-    · have := hd1 z
-      rw [degree_eq]
-      unfold Adm
-      omega
+    refine wecc_of_removable hE (by rw [degree_eq]; exact hd1 z) (by rwa [degree_eq]) (by omega)
+      (fun _ => hk) ?_ fun b hb => ?_
     · exact ih _ (Fintype.card_subtype_lt (x := z) (by simp)) (off G z)
         (Free.comap hG Subtype.val_injective) rfl
     · exact ih _ (Fintype.card_subtype_lt (x := z) (by simp)) (merge G z b.1 b.2)
@@ -389,8 +386,8 @@ theorem wecc_of_not_K24 {k : ℕ} (hk : 8 ≤ k) :
   · exact WECC.iso e.symm (wecc_top (by omega) 4)
   · exact WECC.iso e.symm (wecc_K33 (by omega))
 
-/-- **Every finite graph without a `K₂,₄` minor is `k`-ECC for every `k ≥ 8`.** -/
-theorem ecc_of_not_K24 {k : ℕ} (hk : 8 ≤ k) (G : SimpleGraph V) [DecidableRel G.Adj]
+/-- **Every finite graph without a `K₂,₄` minor is `k`-ECC for every `k ≥ 7`.** -/
+theorem ecc_of_not_K24 {k : ℕ} (hk : 7 ≤ k) (G : SimpleGraph V) [DecidableRel G.Adj]
     (h : ¬ IsMinor (completeBipartiteGraph (Fin 2) (Fin 4)) G) : G.ECCAt k :=
   (wecc_of_not_K24 hk G h).eccAt
 

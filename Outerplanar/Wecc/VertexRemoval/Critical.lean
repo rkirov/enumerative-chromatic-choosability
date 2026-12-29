@@ -287,9 +287,9 @@ theorem free_nonneg (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (f : V → ℕ) : 0
   Finset.sum_nonneg fun c hc => (hω z c (Finset.mem_sdiff.mp hc).1).le
 
 /-- The marginals of the bracket. -/
-theorem marg_le (hL : ∀ v, (L v).card = k) (hZ : 0 ≤ wZ G L ω)
-    (hm : ∀ v, ∀ c ∈ L v, kp k * Zm G L ω v c ≤ wZ G L ω) {i : V} (hi : i ≠ z) (c : ℕ) :
-    kp k * br G L ω z (fun f => free G L ω z f * if f i = c then 1 else 0)
+theorem marg_le {K : ℝ} (hL : ∀ v, (L v).card = k) (hZ : 0 ≤ wZ G L ω)
+    (hm : ∀ v, ∀ c ∈ L v, K * Zm G L ω v c ≤ wZ G L ω) {i : V} (hi : i ≠ z) (c : ℕ) :
+    K * br G L ω z (fun f => free G L ω z f * if f i = c then 1 else 0)
       ≤ br G L ω z (free G L ω z) := by
   rw [br_marg G hL ω hi, br_free G hL]
   by_cases hc : c ∈ L i
@@ -302,59 +302,92 @@ theorem marg_le (hL : ∀ v, (L v).card = k) (hZ : 0 ≤ wZ G L ω)
     rw [this, mul_zero, mul_zero]
     exact mul_nonneg (Nat.cast_nonneg k) hZ
 
-/-- **Lemma 1 (a).** -/
+/-- A colour of `z` is blocked only by the neighbours with this colour in their list. -/
+theorem avail {K : ℝ} (hK : 0 ≤ K) (hL : ∀ v, (L v).card = k) (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c)
+    (hZ : 0 ≤ wZ G L ω) (hm : ∀ v, ∀ c ∈ L v, K * Zm G L ω v c ≤ wZ G L ω) (c : ℕ) :
+    (K - #{i ∈ G.neighborFinset z | c ∈ L i}) * br G L ω z (free G L ω z)
+      ≤ K * br G L ω z (fun f => free G L ω z f * if c ∈ nbc G z f then 0 else 1) := by
+  set B := br G L ω z (free G L ω z) with hB
+  set N := {i ∈ G.neighborFinset z | c ∈ L i} with hN
+  have h3 : br G L ω z (fun f => free G L ω z f + ∑ i ∈ N,
+      -(1 : ℝ) * (free G L ω z f * if f i = c then 1 else 0))
+      ≤ br G L ω z (fun f => free G L ω z f * if c ∈ nbc G z f then 0 else 1) := by
+    refine br_mono G hω z fun f hf => ?_
+    have h0 := free_nonneg (G := G) (z := z) hω f
+    have h4 : 0 ≤ ∑ i ∈ N, if f i = c then (1 : ℝ) else 0 :=
+      Finset.sum_nonneg fun i _ => by split_ifs <;> norm_num
+    rw [← Finset.mul_sum, ← Finset.mul_sum]
+    split_ifs with hcn
+    · obtain ⟨i, hi, hfi⟩ := (mem_nbc G).mp hcn
+      have hiN : i ∈ N := Finset.mem_filter.mpr ⟨(SimpleGraph.mem_neighborFinset _ _ _).mpr hi,
+        hfi ▸ (SimpleGraph.mem_colorings_iff.mp hf).1 i⟩
+      have : (1 : ℝ) ≤ ∑ i ∈ N, if f i = c then (1 : ℝ) else 0 := by
+        have := Finset.single_le_sum (f := fun i => if f i = c then (1 : ℝ) else 0)
+          (fun i _ => by split_ifs <;> norm_num) hiN
+        simpa [hfi] using this
+      nlinarith
+    · nlinarith
+  rw [br_add, br_sum] at h3
+  simp only [br_mul] at h3
+  have h4 : -((#N : ℝ) * B) ≤ K * ∑ i ∈ N, -(1 : ℝ) *
+      br G L ω z (fun f => free G L ω z f * if f i = c then 1 else 0) := by
+    rw [Finset.mul_sum, ← nsmul_eq_mul, ← smul_neg, ← Finset.sum_const]
+    refine Finset.sum_le_sum fun i hi => ?_
+    have := marg_le (z := z) hL hZ hm
+      ((SimpleGraph.mem_neighborFinset _ _ _).mp (Finset.mem_filter.mp hi).1).ne' c
+    linarith
+  change B + _ ≤ _ at h3
+  have := mul_le_mul_of_nonneg_left h3 hK
+  linarith
+
+theorem free_le_one (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hz : ∑ c ∈ L z, ω z c = 1) (f : V → ℕ) :
+    free G L ω z f ≤ 1 := by
+  rw [free_eq hz]
+  linarith [Finset.sum_nonneg fun c (_ : c ∈ nbc G z f) => ph_nonneg (z := z) hω c]
+
+/-- The marginal of `z` in the bracket. -/
+theorem marg_z {K : ℝ} (hL : ∀ v, (L v).card = k)
+    (hm : ∀ v, ∀ c ∈ L v, K * Zm G L ω v c ≤ wZ G L ω) {c : ℕ} (hc : c ∈ L z) :
+    K * (ω z c * br G L ω z (fun f => if c ∈ nbc G z f then 0 else 1))
+      ≤ br G L ω z (free G L ω z) := by
+  rw [br_z G hL ω hc, br_free G hL]
+  have := mul_le_mul_of_nonneg_left (hm z c hc) (Nat.cast_nonneg (α := ℝ) k)
+  linarith
+
+/-- **Lemma 1 (a).** A weight is at most the inverse of `K` minus the number of neighbours that can
+block it. -/
+theorem weight_mul_le {K : ℝ} (hK : 0 ≤ K) (hL : ∀ v, (L v).card = k)
+    (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hz : ∑ c ∈ L z, ω z c = 1) (hZ : 0 < wZ G L ω)
+    (hm : ∀ v, ∀ c ∈ L v, K * Zm G L ω v c ≤ wZ G L ω) {c : ℕ} (hc : c ∈ L z) :
+    ω z c * (K - #{i ∈ G.neighborFinset z | c ∈ L i}) ≤ 1 := by
+  have hk0 : (0 : ℝ) < k := by
+    have := Finset.card_pos.mpr ⟨c, hc⟩; rw [hL] at this; exact_mod_cast this
+  set B := br G L ω z (free G L ω z) with hB
+  have hB0 : 0 < B := by rw [hB, br_free G hL]; positivity
+  have h1 := avail (z := z) hK hL hω hZ.le hm c
+  have h2 : br G L ω z (fun f => free G L ω z f * if c ∈ nbc G z f then 0 else 1)
+      ≤ br G L ω z (fun f => if c ∈ nbc G z f then 0 else 1) := by
+    refine br_mono G hω z fun f _ => mul_le_of_le_one_left ?_ (free_le_one hω hz f)
+    split_ifs <;> norm_num
+  have h3 := marg_z hL hm hc
+  refine le_of_mul_le_mul_right ?_ hB0
+  have h4 := mul_le_mul_of_nonneg_left (h1.trans (mul_le_mul_of_nonneg_left h2 hK)) (hω z c hc).le
+  linarith
+
 theorem weight_le (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).card = k)
     (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hz : ∑ c ∈ L z, ω z c = 1) (hZ : 0 < wZ G L ω)
     (hm : ∀ v, ∀ c ∈ L v, kp k * Zm G L ω v c ≤ wZ G L ω) {c : ℕ} (hc : c ∈ L z) :
     ω z c ≤ rb (G.degree z) k := by
-  have hk0 : (0 : ℝ) < k := by linarith [ha.k_ge]
   have hn := ha.nn_ge
-  have hkp : 0 < kp k := by unfold kp; linarith [ha.k_ge]
-  set B := br G L ω z (free G L ω z) with hB
-  have hB0 : 0 < B := by rw [hB, br_free G hL]; positivity
-  have h1 := br_z G hL ω hc
-  have h2 : kp k * (ω z c * br G L ω z (fun f => if c ∈ nbc G z f then 0 else 1)) ≤ B := by
-    rw [h1, hB, br_free G hL]
-    have := mul_le_mul_of_nonneg_left (hm z c hc) hk0.le
-    linarith
-  have h3 : br G L ω z (fun f => free G L ω z f + ∑ i ∈ G.neighborFinset z,
-      -(1 : ℝ) * (free G L ω z f * if f i = c then 1 else 0))
-      ≤ br G L ω z (fun f => if c ∈ nbc G z f then 0 else 1) := by
-    refine br_mono G hω z fun f _ => ?_
-    have h0 := free_nonneg (G := G) (z := z) hω f
-    rw [← Finset.mul_sum, ← Finset.mul_sum]
-    split_ifs with hcn
-    · obtain ⟨i, hi, hfi⟩ := (mem_nbc G).mp hcn
-      have : (1 : ℝ) ≤ ∑ i ∈ G.neighborFinset z, if f i = c then (1 : ℝ) else 0 := by
-        have := Finset.single_le_sum (f := fun i => if f i = c then (1 : ℝ) else 0)
-          (fun i _ => by split_ifs <;> norm_num) ((SimpleGraph.mem_neighborFinset _ _ _).mpr hi)
-        simpa [hfi] using this
-      nlinarith
-    · have h4 : 0 ≤ ∑ i ∈ G.neighborFinset z, if f i = c then (1 : ℝ) else 0 :=
-        Finset.sum_nonneg fun i _ => by split_ifs <;> norm_num
-      have h5 : free G L ω z f ≤ 1 := by
-        rw [free_eq hz]
-        linarith [Finset.sum_nonneg fun c (_ : c ∈ nbc G z f) => ph_nonneg (z := z) hω c]
-      nlinarith
-  rw [br_add, br_sum] at h3
-  simp only [br_mul] at h3
-  have h4 : kp k * ∑ i ∈ G.neighborFinset z, -(1 : ℝ) *
-      br G L ω z (fun f => free G L ω z f * if f i = c then 1 else 0)
-      ≥ -((G.degree z : ℝ) * B) := by
-    rw [Finset.mul_sum, ge_iff_le, ← SimpleGraph.card_neighborFinset_eq_degree, ← nsmul_eq_mul,
-      ← smul_neg, ← Finset.sum_const]
-    refine Finset.sum_le_sum fun i hi => ?_
-    have := marg_le (z := z) hL hZ.le hm ((SimpleGraph.mem_neighborFinset _ _ _).mp hi).ne' c
-    linarith
-  change B + _ ≤ _ at h3
-  have h5 : ω z c * (kp k - G.degree z) * B ≤ 1 * B := by
-    have := mul_le_mul_of_nonneg_left h3 (mul_nonneg hkp.le (hω z c hc).le)
-    have := mul_le_mul_of_nonneg_left h4 (hω z c hc).le
-    nlinarith
-  have h6 := le_of_mul_le_mul_right h5 hB0
-  have h7 : kp k - G.degree z = nn (G.degree z) k - 1 / 100 := by unfold kp nn; ring
-  rw [h7, ← le_div_iff₀ (by linarith)] at h6
-  refine h6.trans ?_
+  have h1 := weight_mul_le (by unfold kp; linarith [ha.k_ge]) hL hω hz hZ hm hc
+  have h2 : (#{i ∈ G.neighborFinset z | c ∈ L i} : ℝ) ≤ G.degree z := by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree]
+    exact_mod_cast Finset.card_filter_le _ _
+  have h3 : ω z c * (nn (G.degree z) k - 1 / 100) ≤ 1 := by
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ (hω z c hc).le) h1
+    unfold kp nn; linarith
+  rw [← le_div_iff₀ (by linarith)] at h3
+  refine h3.trans ?_
   unfold rb
   rw [div_le_div_iff₀ (by linarith) (by linarith)]
   linarith
@@ -527,6 +560,45 @@ theorem light_le (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).card = k)
   have h6 : ω j y * (1 + (kp k - 3) * (1 - ph L ω z y / a)) = ω j y + (kp k - 3) * q := by
     rw [hq]; ring
   rw [h6]; linarith
+
+/-- Two forbidden colours leave the share `eta` of the weights at a light end. -/
+theorem light_mass (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).card = k)
+    (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hz : ∑ c ∈ L z, ω z c = 1) (hZ : 0 < wZ G L ω)
+    (hm : ∀ v, ∀ c ∈ L v, kp k * Zm G L ω v c ≤ wZ G L ω) {j : V} (hj : G.Adj z j)
+    (hdj : (del G z).degree j ≤ 2) (f : V → ℕ) :
+    eta (G.degree z) k * ∑ y ∈ L j, ω j y ≤ ∑ y ∈ L j \ nbc (del G z) j f, ω j y := by
+  have hr := ph_le ha hL hω hz hZ hm
+  set S := ∑ y ∈ L j, ω j y with hS
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun y hy => (hω j y hy).le
+  set d := 1 + (kp k - 3) * (1 - rb (G.degree z) k / aa (G.degree z) k) with hd'
+  have hap := ha.aa_pos
+  have hkp3 : 0 ≤ kp k - 3 := by unfold kp; linarith [ha.k_ge]
+  have hd0 : 0 < d := by
+    have : rb (G.degree z) k / aa (G.degree z) k ≤ 1 :=
+      (div_le_one hap).mpr (by linarith [ha.aa_sub])
+    have := mul_nonneg hkp3 (sub_nonneg.mpr this)
+    linarith
+  have h2 : ∀ y ∈ L j ∩ nbc (del G z) j f, ω j y ≤ S / d := by
+    intro y hy
+    have hyL := (Finset.mem_inter.mp hy).1
+    rw [le_div_iff₀ hd0]
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ (hω j y hyL).le)
+      (light_le ha hL hω hz hZ hm hj hdj hyL)
+    have : ph L ω z y / aa (G.degree z) k ≤ rb (G.degree z) k / aa (G.degree z) k :=
+      div_le_div_of_nonneg_right (hr y) hap.le
+    have := mul_le_mul_of_nonneg_left this hkp3
+    linarith
+  have h3 : ∑ y ∈ L j ∩ nbc (del G z) j f, ω j y ≤ 2 * (S / d) := by
+    refine (Finset.sum_le_card_nsmul _ _ _ h2).trans ?_
+    rw [nsmul_eq_mul]
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    have : #(L j ∩ nbc (del G z) j f) ≤ 2 :=
+      (Finset.card_le_card Finset.inter_subset_right).trans ((card_nbc_le _ _ _).trans hdj)
+    exact_mod_cast this
+  have h4 := Finset.sum_inter_add_sum_sdiff (L j) (nbc (del G z) j f) (ω j)
+  have h5 : eta (G.degree z) k * S = S - 2 * (S / d) := by
+    unfold eta; rw [← hd']; ring
+  rw [h5]; linarith
 
 end Lemma1
 

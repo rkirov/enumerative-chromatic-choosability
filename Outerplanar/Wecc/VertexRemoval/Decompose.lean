@@ -12,6 +12,7 @@ import Mathlib.Analysis.MeanInequalities
 * `Pairs G z E`: `E` contains every non-adjacent pair of neighbours of `z` once, oriented so that
   the second vertex has at most two neighbours besides `z`, and there are fewer pairs than
   neighbours;
+* `Split`: the parameters of the decomposition, supplied by the estimates;
 * `pointwise`: the lower bound for what is left at `z`;
 * `h_term`, `k_term`: the two kinds of partition functions.
 
@@ -163,197 +164,197 @@ noncomputable def al (L : V → Finset ℕ) (ω : V → ℕ → ℝ) (z : V) (s 
   (1 - s * ph L ω z c) ^ ((s : ℝ)⁻¹)
 
 /-- The factor that is given away at a missing colour. -/
-noncomputable def dd (L : V → Finset ℕ) (z : V) (s k : ℕ) (b : V × V) (c : ℕ) : ℝ :=
-  if c ∈ Ib L z b then 1 else 1 - dl s k
+noncomputable def dd (L : V → Finset ℕ) (z : V) (δ : ℝ) (b : V × V) (c : ℕ) : ℝ :=
+  if c ∈ Ib L z b then 1 else 1 - δ
 
 /-- The share of the pair `b`. -/
 noncomputable def Tb (G : SimpleGraph V) [DecidableRel G.Adj] (L : V → Finset ℕ) (ω : V → ℕ → ℝ)
-    (z : V) (k : ℕ) (b : V × V) (f : V → ℕ) : ℝ :=
+    (z : V) (δ' : ℝ) (b : V × V) (f : V → ℕ) : ℝ :=
   (if f b.1 = f b.2 then ph L ω z (f b.1) else 0) +
-    if f b.1 ∈ Ib L z b then 0 else dl' (G.degree z) k * mm G L ω z f
+    if f b.1 ∈ Ib L z b then 0 else δ' * mm G L ω z f
 
-theorem mm_ge (ha : Adm (G.degree z) k) (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) (f : V → ℕ)
-    {i : V} (hi : G.Adj z i) : aa (G.degree z) k - ph L ω z (f i) ≤ mm G L ω z f := by
+theorem mm_ge {r : ℝ} (hd : 1 ≤ G.degree z) (hr : ∀ c, ph L ω z c ≤ r) (f : V → ℕ) {i : V}
+    (hi : G.Adj z i) : 1 - ((G.degree z : ℝ) - 1) * r - ph L ω z (f i) ≤ mm G L ω z f := by
   have hi' := (SimpleGraph.mem_neighborFinset _ _ _).mpr hi
-  unfold mm aa
+  unfold mm
   rw [← Finset.add_sum_erase _ _ hi']
   have h1 := Finset.sum_le_card_nsmul ((G.neighborFinset z).erase i) (fun i => ph L ω z (f i))
     _ fun j _ => hr (f j)
   rw [Finset.card_erase_of_mem hi', SimpleGraph.card_neighborFinset_eq_degree, nsmul_eq_mul,
-    Nat.cast_sub ha.s_pos] at h1
+    Nat.cast_sub hd] at h1
   push_cast at h1
   linarith
 
-theorem mm_pos (ha : Adm (G.degree z) k) (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) (f : V → ℕ) :
-    0 < mm G L ω z f := by
-  obtain ⟨i, hi⟩ : (G.neighborFinset z).Nonempty := by
-    rw [← Finset.card_pos, SimpleGraph.card_neighborFinset_eq_degree]; exact ha.s_pos
-  have := mm_ge ha hr f ((SimpleGraph.mem_neighborFinset _ _ _).mp hi)
-  linarith [ha.aa_sub, hr (f i)]
-
-theorem one_sub_pos (ha : Adm (G.degree z) k) (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) (c : ℕ) :
-    0 < 1 - (G.degree z : ℝ) * ph L ω z c := by
-  have := mul_le_mul_of_nonneg_left (hr c) (Nat.cast_nonneg (G.degree z) : (0 : ℝ) ≤ _)
-  linarith [ha.s_rb]
-
-theorem prod_al_le (ha : Adm (G.degree z) k) (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k)
+theorem prod_al_le (h1 : 1 ≤ G.degree z) (hp : ∀ c, 0 < 1 - (G.degree z : ℝ) * ph L ω z c)
     (f : V → ℕ) : ∏ i ∈ G.neighborFinset z, al L ω z (G.degree z) (f i) ≤ mm G L ω z f := by
-  have hs : (0 : ℝ) < G.degree z := by exact_mod_cast ha.s_pos
+  have hs : (0 : ℝ) < G.degree z := by exact_mod_cast h1
   have hsum : ∑ _i ∈ G.neighborFinset z, ((G.degree z : ℝ))⁻¹ = 1 := by
     rw [Finset.sum_const, SimpleGraph.card_neighborFinset_eq_degree, nsmul_eq_mul,
       mul_inv_cancel₀ hs.ne']
   have key := Real.geom_mean_le_arith_mean_weighted (G.neighborFinset z)
     (fun _ => ((G.degree z : ℝ))⁻¹) (fun i => 1 - (G.degree z : ℝ) * ph L ω z (f i))
-    (fun _ _ => by positivity) hsum fun i _ => (one_sub_pos ha hr _).le
+    (fun _ _ => by positivity) hsum fun i _ => (hp _).le
   refine key.trans (le_of_eq ?_)
   have e : ∀ i ∈ G.neighborFinset z, ((G.degree z : ℝ))⁻¹ * (1 - (G.degree z : ℝ) * ph L ω z (f i))
       = ((G.degree z : ℝ))⁻¹ - ph L ω z (f i) := fun i _ => by field_simp
   rw [Finset.sum_congr rfl e, Finset.sum_sub_distrib, hsum]
   rfl
 
-theorem prod_dd_le (ha : Adm (G.degree z) k) (hE : E.card ≤ 2) (f : V → ℕ) :
-    ∏ b ∈ E, dd L z (G.degree z) k b (f b.1)
-      + ∑ b ∈ E, (if f b.1 ∈ Ib L z b then 0 else dl' (G.degree z) k) ≤ 1 := by
-  have h0 := ha.dl_pos
-  have h1 := ha.dl_le
-  have h2 : dl' (G.degree z) k = dl (G.degree z) k * (1 - dl (G.degree z) k / 2) := rfl
-  set δ := dl (G.degree z) k
+theorem prod_dd_le {δ δ' : ℝ} (h0 : 0 < δ) (h2 : δ' ≤ δ * (1 - δ / 2))
+    (hE : E.card ≤ 2) (f : V → ℕ) :
+    ∏ b ∈ E, dd L z δ b (f b.1) + ∑ b ∈ E, (if f b.1 ∈ Ib L z b then 0 else δ') ≤ 1 := by
   have hc : E.card = 0 ∨ E.card = 1 ∨ E.card = 2 := by omega
   rcases hc with hc | hc | hc
   · rw [Finset.card_eq_zero] at hc; subst hc; simp
   · obtain ⟨b, rfl⟩ := Finset.card_eq_one.mp hc
     simp only [Finset.prod_singleton, Finset.sum_singleton, dd]
-    rw [h2]; split_ifs
+    split_ifs
     · simp
-    · change 1 - δ + _ ≤ _; nlinarith
+    · nlinarith
   · obtain ⟨b, b', hne, rfl⟩ := Finset.card_eq_two.mp hc
     rw [Finset.prod_pair hne, Finset.sum_pair hne]
     simp only [dd]
-    rw [h2]; split_ifs
+    split_ifs
     · simp
-    · change 1 * (1 - δ) + _ ≤ _; nlinarith
-    · change (1 - δ) * 1 + _ ≤ _; nlinarith
-    · change (1 - δ) * (1 - δ) + _ ≤ _; nlinarith
+    · nlinarith
+    · nlinarith
+    · nlinarith
+
+/-- What the estimates have to supply for the decomposition: the factor `1 - δ` given away in the
+`H`-term at a missing colour, the share `δ'` received by a pair, the lower bound `a - p` for what is
+left at `z`, the share `η` left at a light end, and factors `A` of single vertices whose product
+bounds `mm` from below. -/
+structure Split (G : SimpleGraph V) [DecidableRel G.Adj] (L : V → Finset ℕ) (ω : V → ℕ → ℝ) (z : V)
+    (E : Finset (V × V)) (δ δ' a η : ℝ) (A : V → ℕ → ℝ) : Prop where
+  deg_pos : 1 ≤ G.degree z
+  deg_le : G.degree z ≤ 3
+  dl_pos : 0 < δ
+  dl_lt : δ < 1
+  dl'_pos : 0 < δ'
+  dl'_le : δ' ≤ δ * (1 - δ / 2)
+  eta_pos : E.Nonempty → 0 < η
+  a_gt : ∀ c, 0 < a - ph L ω z c
+  a_le : ∀ (f : V → ℕ) (i : V), G.Adj z i → a - ph L ω z (f i) ≤ mm G L ω z f
+  A_pos : ∀ v c, 0 < A v c
+  A_le : ∀ f ∈ (del G z).colorings L, ∏ i ∈ G.neighborFinset z, A i (f i) ≤ mm G L ω z f
+  light : ∀ b ∈ E, ∀ f : V → ℕ,
+    η * ∑ y ∈ L b.2, ω b.2 y ≤ ∑ y ∈ L b.2 \ nbc (del G z) b.2 f, ω b.2 y
+
+variable {δ δ' a η : ℝ} {A : V → ℕ → ℝ}
+
+theorem Split.mm_pos (h : Split G L ω z E δ δ' a η A) (f : V → ℕ) : 0 < mm G L ω z f := by
+  obtain ⟨i, hi⟩ : (G.neighborFinset z).Nonempty := by
+    rw [← Finset.card_pos, SimpleGraph.card_neighborFinset_eq_degree]; exact h.deg_pos
+  exact (h.a_gt _).trans_le (h.a_le f i ((SimpleGraph.mem_neighborFinset _ _ _).mp hi))
 
 /-- **The pointwise bound.** -/
-theorem pointwise (h : Pairs G z E) (ha : Adm (G.degree z) k) (hz : ∑ c ∈ L z, ω z c = 1)
-    (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) {f : V → ℕ} (hf : f ∈ (del G z).colorings L) :
-    (∏ i ∈ G.neighborFinset z, al L ω z (G.degree z) (f i)) *
-        ∏ b ∈ E, dd L z (G.degree z) k b (f b.1) + ∑ b ∈ E, Tb G L ω z k b f
+theorem pointwise (h : Pairs G z E) (hs : Split G L ω z E δ δ' a η A) (hz : ∑ c ∈ L z, ω z c = 1)
+    {f : V → ℕ} (hf : f ∈ (del G z).colorings L) :
+    (∏ i ∈ G.neighborFinset z, A i (f i)) * ∏ b ∈ E, dd L z δ b (f b.1) + ∑ b ∈ E, Tb G L ω z δ' b f
       ≤ free G L ω z f := by
-  have h1 := h.sum_nbc ha.s_le hf (ph L ω z)
-  have hm := mm_pos (G := G) (z := z) ha hr f
-  have h2 := prod_al_le (G := G) (z := z) ha hr f
-  have h3 := prod_dd_le (L := L) (z := z) ha (by have := h.card; have := ha.s_le; omega : E.card ≤ 2) f
-  have h4 : 0 ≤ ∏ b ∈ E, dd L z (G.degree z) k b (f b.1) := Finset.prod_nonneg fun b _ => by
-    unfold dd; split_ifs; exacts [one_pos.le, by linarith [ha.dl_le]]
-  have h5 : ∑ b ∈ E, Tb G L ω z k b f = ∑ b ∈ E, (if f b.1 = f b.2 then ph L ω z (f b.1) else 0)
-      + (∑ b ∈ E, (if f b.1 ∈ Ib L z b then 0 else dl' (G.degree z) k)) * mm G L ω z f := by
+  have h1 := h.sum_nbc hs.deg_le hf (ph L ω z)
+  have hm := hs.mm_pos f
+  have h3 := prod_dd_le (L := L) (z := z) hs.dl_pos hs.dl'_le
+    (by have := h.card; have := hs.deg_le; omega : E.card ≤ 2) f
+  have h4 : 0 ≤ ∏ b ∈ E, dd L z δ b (f b.1) := Finset.prod_nonneg fun b _ => by
+    unfold dd; split_ifs; exacts [one_pos.le, by linarith [hs.dl_lt]]
+  have h5 : ∑ b ∈ E, Tb G L ω z δ' b f = ∑ b ∈ E, (if f b.1 = f b.2 then ph L ω z (f b.1) else 0)
+      + (∑ b ∈ E, (if f b.1 ∈ Ib L z b then 0 else δ')) * mm G L ω z f := by
     simp only [Tb, Finset.sum_add_distrib, Finset.sum_mul, ite_mul, zero_mul]
   have h6 : free G L ω z f = mm G L ω z f
       + ∑ b ∈ E, (if f b.1 = f b.2 then ph L ω z (f b.1) else 0) := by
     rw [free_eq hz, mm]; linarith
   rw [h5, h6]
-  have h7 := mul_le_mul_of_nonneg_right h2 h4
+  have h7 := mul_le_mul_of_nonneg_right (hs.A_le f hf) h4
   have h8 := mul_le_mul_of_nonneg_right h3 hm.le
   linarith
 
-theorem Tb_nonneg (ha : Adm (G.degree z) k) (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c)
-    (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) (b : V × V) (f : V → ℕ) :
-    0 ≤ Tb G L ω z k b f := by
+theorem Tb_nonneg (hs : Split G L ω z E δ δ' a η A) (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (b : V × V)
+    (f : V → ℕ) : 0 ≤ Tb G L ω z δ' b f := by
   unfold Tb
   refine add_nonneg ?_ ?_
   · split_ifs; exacts [ph_nonneg hω _, le_rfl]
-  · split_ifs; exacts [le_rfl, mul_nonneg ha.dl'_pos.le (mm_pos ha hr f).le]
+  · split_ifs; exacts [le_rfl, mul_nonneg hs.dl'_pos.le (hs.mm_pos f).le]
 
 /-! ### The partition function of `G - z` -/
 
 /-- The factors of the `H`-term, collected at the vertices. -/
-noncomputable def rho (G : SimpleGraph V) [DecidableRel G.Adj] (L : V → Finset ℕ) (ω : V → ℕ → ℝ)
-    (z : V) (k : ℕ) (E : Finset (V × V)) (v : V) (c : ℕ) : ℝ :=
-  (if v ∈ G.neighborFinset z then al L ω z (G.degree z) c else 1) *
-    ∏ b ∈ E, if b.1 = v then dd L z (G.degree z) k b c else 1
+noncomputable def rho (G : SimpleGraph V) [DecidableRel G.Adj] (L : V → Finset ℕ) (z : V)
+    (E : Finset (V × V)) (δ : ℝ) (A : V → ℕ → ℝ) (v : V) (c : ℕ) : ℝ :=
+  (if v ∈ G.neighborFinset z then A v c else 1) * ∏ b ∈ E, if b.1 = v then dd L z δ b c else 1
 
-theorem al_pos (ha : Adm (G.degree z) k) (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) (c : ℕ) :
-    0 < al L ω z (G.degree z) c := Real.rpow_pos_of_pos (one_sub_pos ha hr c) _
+theorem dd_pos (hδ : δ < 1) (b : V × V) (c : ℕ) : 0 < dd L z δ b c := by
+  unfold dd; split_ifs; exacts [one_pos, by linarith]
 
-theorem dd_pos {s : ℕ} (ha : Adm s k) (b : V × V) (c : ℕ) : 0 < dd L z s k b c := by
-  unfold dd; split_ifs; exacts [one_pos, by linarith [ha.dl_le]]
-
-theorem rho_pos (ha : Adm (G.degree z) k) (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) (v : V)
-    (c : ℕ) : 0 < rho G L ω z k E v c := by
+theorem rho_pos (hs : Split G L ω z E δ δ' a η A) (v : V) (c : ℕ) : 0 < rho G L z E δ A v c := by
   refine mul_pos ?_ (Finset.prod_pos fun b _ => ?_)
-  · split_ifs; exacts [al_pos ha hr c, one_pos]
-  · split_ifs; exacts [dd_pos ha b c, one_pos]
+  · split_ifs; exacts [hs.A_pos v c, one_pos]
+  · split_ifs; exacts [dd_pos hs.dl_lt b c, one_pos]
 
-theorem h_term (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).card = k)
-    (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k)
-    (hH : WECC (del G z) k) :
+theorem h_term (hs : Split G L ω z E δ δ' a η A) (hL : ∀ v, (L v).card = k)
+    (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hH : WECC (del G z) k) :
     ((del G z).colConst k : ℝ) *
-        ((∏ v, gmean (L v) (one_at ω z v)) * ∏ v, gmean (L v) (rho G L ω z k E v))
-      ≤ br G L ω z fun f => (∏ i ∈ G.neighborFinset z, al L ω z (G.degree z) (f i)) *
-        ∏ b ∈ E, dd L z (G.degree z) k b (f b.1) := by
-  refine (hH.mul hL (one_at_pos hω z) fun v c _ => rho_pos (E := E) ha hr v c).trans (le_of_eq ?_)
+        ((∏ v, gmean (L v) (one_at ω z v)) * ∏ v, gmean (L v) (rho G L z E δ A v))
+      ≤ br G L ω z fun f => (∏ i ∈ G.neighborFinset z, A i (f i)) *
+        ∏ b ∈ E, dd L z δ b (f b.1) := by
+  refine (hH.mul hL (one_at_pos hω z) fun v c _ => rho_pos hs v c).trans (le_of_eq ?_)
   refine Finset.sum_congr rfl fun f _ => ?_
   congr 1
   unfold rho
   rw [Finset.prod_mul_distrib, Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_comm]
   congr 1
   refine Finset.prod_congr rfl fun b _ => ?_
-  rw [Finset.prod_ite_eq univ b.1 fun v => dd L z (G.degree z) k b (f v)]
+  rw [Finset.prod_ite_eq univ b.1 fun v => dd L z δ b (f v)]
   simp
 
 /-! ### The partition function with two neighbours identified -/
 
 /-- The weights of the merged vertex. -/
-noncomputable def ze (L : V → Finset ℕ) (ω : V → ℕ → ℝ) (z : V) (s k : ℕ) (b : V × V) (c : ℕ) : ℝ :=
+noncomputable def ze (L : V → Finset ℕ) (ω : V → ℕ → ℝ) (z : V) (δ' a η : ℝ) (b : V × V) (c : ℕ) :
+    ℝ :=
   if c ∈ Ib L z b then ω b.2 c * ω z c
-  else dl' s k * (aa s k - ph L ω z c) * (eta s k * ∑ y ∈ L b.2, ω b.2 y)
+  else δ' * (a - ph L ω z c) * (η * ∑ y ∈ L b.2, ω b.2 y)
 
-theorem k_term (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).card = k)
-    (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hz : ∑ c ∈ L z, ω z c = 1) (hZ : 0 < wZ G L ω)
-    (hm : ∀ v, ∀ c ∈ L v, kp k * Zm G L ω v c ≤ wZ G L ω) {b : V × V} (hb : b ∈ E)
+theorem ze_pos (hs : Split G L ω z E δ δ' a η A) (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) {b : V × V}
+    (hb : b ∈ E) (hne : (L b.2).Nonempty) (c : ℕ) : 0 < ze L ω z δ' a η b c := by
+  unfold ze; split_ifs with hc
+  · simp only [Ib, mem_inter] at hc
+    exact mul_pos (hω _ c hc.1.2) (hω z c hc.2)
+  · exact mul_pos (mul_pos hs.dl'_pos (hs.a_gt c))
+      (mul_pos (hs.eta_pos ⟨b, hb⟩) (Finset.sum_pos (hω _) hne))
+
+theorem k_term (h : Pairs G z E) (hs : Split G L ω z E δ δ' a η A) (hk : 1 ≤ k)
+    (hL : ∀ v, (L v).card = k) (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) {b : V × V} (hb : b ∈ E)
     (hK : WECC (mrg (del G z) b.1 b.2) k) :
     ((mrg (del G z) b.1 b.2).colConst k : ℝ) *
-        ((∏ v, gmean (L v) (one_at (one_at ω z) b.2 v)) *
-          gmean (L b.1) (ze L ω z (G.degree z) k b))
-      ≤ k * br G L ω z (Tb G L ω z k b) := by
+        ((∏ v, gmean (L v) (one_at (one_at ω z) b.2 v)) * gmean (L b.1) (ze L ω z δ' a η b))
+      ≤ k * br G L ω z (Tb G L ω z δ' b) := by
   obtain ⟨i, j⟩ := b
   have hi := h.adj₁ _ hb
   have hj := h.adj₂ _ hb
   have hij := h.ne _ hb
   have hnij := h.nadj _ hb
-  have hd := h.light _ hb
-  have hs2 : 2 ≤ G.degree z := by have := h.card; have := Finset.card_pos.mpr ⟨_, hb⟩; omega
-  simp only at hi hj hij hnij hd ⊢
-  have hr := ph_le ha hL hω hz hZ hm
+  have hlight := hs.light _ hb
+  simp only at hi hj hij hnij hlight ⊢
   have hp0 := ph_nonneg (z := z) (L := L) hω
-  have heta := ha.eta_pos hs2
-  set S := ∑ y ∈ L j, ω j y with hS
-  have hk0 : 0 < k := by have := ha.six; omega
-  have hS0 : 0 < S := Finset.sum_pos (hω j) (Finset.card_pos.mp (by rw [hL]; exact hk0))
-  have hζ : ∀ c ∈ L i, 0 < ze L ω z (G.degree z) k (i, j) c := by
-    intro c _
-    unfold ze; split_ifs with hc
-    · simp only [Ib, mem_inter] at hc
-      exact mul_pos (hω j c hc.1.2) (hω z c hc.2)
-    · exact mul_pos (mul_pos ha.dl'_pos (by linarith [ha.aa_sub, hr c])) (mul_pos heta hS0)
-  set ρ : V → ℕ → ℝ := fun v c => if v = i then ze L ω z (G.degree z) k (i, j) c else 1 with hρ
+  have hζ : ∀ c, 0 < ze L ω z δ' a η (i, j) c :=
+    ze_pos hs hω hb (Finset.card_pos.mp (by rw [hL]; exact hk))
+  set ρ : V → ℕ → ℝ := fun v c => if v = i then ze L ω z δ' a η (i, j) c else 1 with hρ
   have key := hK.mul hL (one_at_pos (one_at_pos hω z) j) (ρ := ρ) fun v c hc => by
     simp only [hρ]; split_ifs with hv
-    · subst hv; exact hζ c hc
+    · exact hζ c
     · exact one_pos
-  have e1 : ∏ v, gmean (L v) (ρ v) = gmean (L i) (ze L ω z (G.degree z) k (i, j)) := by
+  have e1 : ∏ v, gmean (L v) (ρ v) = gmean (L i) (ze L ω z δ' a η (i, j)) := by
     rw [Finset.prod_eq_single i (fun v _ hv => by simp [hρ, hv, gmean])
       (fun h => absurd (mem_univ i) h)]
     simp [hρ]
-  have e2 : ∀ f : V → ℕ, ∏ v, ρ v (f v) = ze L ω z (G.degree z) k (i, j) (f i) := by
+  have e2 : ∀ f : V → ℕ, ∏ v, ρ v (f v) = ze L ω z δ' a η (i, j) (f i) := by
     intro f
     rw [Finset.prod_eq_single i (fun v _ hv => by simp [hρ, hv]) (fun h => absurd (mem_univ i) h)]
     simp [hρ]
   simp only [e1, e2] at key
   refine key.trans ?_
-  have e3 := resample (del G z) L (one_at ω z) j (Tb G L ω z k (i, j))
+  have e3 := resample (del G z) L (one_at ω z) j (Tb G L ω z δ' (i, j))
   rw [hL] at e3
   unfold br
   rw [e3]
@@ -366,8 +367,8 @@ theorem k_term (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).ca
       0 ≤ ∏ v, one_at (one_at ω z) j v (f v) := fun f hf => Finset.prod_nonneg fun v _ =>
     (one_at_pos (one_at_pos hω z) j v _ ((SimpleGraph.mem_colorings_iff.mp hf).1 v)).le
   have hin : ∀ f : V → ℕ, ∀ y ∈ L j \ nbc (del G z) j f,
-      0 ≤ ω j y * Tb G L ω z k (i, j) (Function.update f j y) := fun f y hy =>
-    mul_nonneg (hω j y (Finset.mem_sdiff.mp hy).1).le (Tb_nonneg ha hω hr _ _)
+      0 ≤ ω j y * Tb G L ω z δ' (i, j) (Function.update f j y) := fun f y hy =>
+    mul_nonneg (hω j y (Finset.mem_sdiff.mp hy).1).le (Tb_nonneg hs hω _ _)
   refine le_trans ?_ (Finset.sum_le_sum_of_subset_of_nonneg hsub fun f hf _ =>
     mul_nonneg (hw f hf) (Finset.sum_nonneg (hin f)))
   refine Finset.sum_le_sum fun f hf => mul_le_mul_of_nonneg_left ?_ (hw f (hsub hf))
@@ -383,50 +384,19 @@ theorem k_term (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).ca
     simp [Tb, Function.update_of_ne hij, hc, ph, hc'.2]
   · -- a missing colour
     have h1 : ∀ y ∈ L j \ nbc (del G z) j f,
-        ω j y * (dl' (G.degree z) k * (aa (G.degree z) k - ph L ω z (f i)))
-          ≤ ω j y * Tb G L ω z k (i, j) (Function.update f j y) := by
+        ω j y * (δ' * (a - ph L ω z (f i)))
+          ≤ ω j y * Tb G L ω z δ' (i, j) (Function.update f j y) := by
       intro y hy
       refine mul_le_mul_of_nonneg_left ?_ (hω j y (Finset.mem_sdiff.mp hy).1).le
-      have h2 := mm_ge (G := G) (z := z) ha hr (Function.update f j y) hi
+      have h2 := hs.a_le (Function.update f j y) i hi
       rw [Function.update_of_ne hij] at h2
       unfold Tb
       simp only [Function.update_of_ne hij, hc, ite_false]
       refine le_add_of_nonneg_of_le (by split_ifs; exacts [hp0 _, le_rfl])
-        (mul_le_mul_of_nonneg_left h2 ha.dl'_pos.le)
+        (mul_le_mul_of_nonneg_left h2 hs.dl'_pos.le)
     refine le_trans ?_ (Finset.sum_le_sum h1)
     rw [← Finset.sum_mul, mul_comm]
-    refine mul_le_mul_of_nonneg_right ?_
-      (mul_nonneg ha.dl'_pos.le (by linarith [ha.aa_sub, hr (f i)]))
-    -- two colours are forbidden at `j`
-    set d := 1 + (kp k - 3) * (1 - rb (G.degree z) k / aa (G.degree z) k) with hd'
-    have hap := ha.aa_pos
-    have hkp3 : 0 ≤ kp k - 3 := by unfold kp; linarith [ha.k_ge]
-    have hd0 : 0 < d := by
-      have : rb (G.degree z) k / aa (G.degree z) k ≤ 1 :=
-        (div_le_one hap).mpr (by linarith [ha.aa_sub])
-      have := mul_nonneg hkp3 (sub_nonneg.mpr this)
-      linarith
-    have h2 : ∀ y ∈ L j ∩ nbc (del G z) j f, ω j y ≤ S / d := by
-      intro y hy
-      have hyL := (Finset.mem_inter.mp hy).1
-      rw [le_div_iff₀ hd0]
-      refine le_trans (mul_le_mul_of_nonneg_left ?_ (hω j y hyL).le)
-        (light_le ha hL hω hz hZ hm hj hd hyL)
-      have : ph L ω z y / aa (G.degree z) k ≤ rb (G.degree z) k / aa (G.degree z) k :=
-        div_le_div_of_nonneg_right (hr y) hap.le
-      have := mul_le_mul_of_nonneg_left this hkp3
-      linarith
-    have h3 : ∑ y ∈ L j ∩ nbc (del G z) j f, ω j y ≤ 2 * (S / d) := by
-      refine (Finset.sum_le_card_nsmul _ _ _ h2).trans ?_
-      rw [nsmul_eq_mul]
-      refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-      have : #(L j ∩ nbc (del G z) j f) ≤ 2 :=
-        (Finset.card_le_card Finset.inter_subset_right).trans ((card_nbc_le _ _ _).trans hd)
-      exact_mod_cast this
-    have h4 := Finset.sum_inter_add_sum_sdiff (L j) (nbc (del G z) j f) (ω j)
-    have h5 : eta (G.degree z) k * S = S - 2 * (S / d) := by
-      unfold eta; rw [← hd']; ring
-    rw [h5]; linarith
+    exact mul_le_mul_of_nonneg_right (hlight f) (mul_nonneg hs.dl'_pos.le (hs.a_gt (f i)).le)
 
 end Pointwise
 

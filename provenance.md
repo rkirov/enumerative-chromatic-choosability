@@ -423,12 +423,14 @@ published construction.
   ([arXiv:1209.0129](https://arxiv.org/abs/1209.0129)). We did not find the bound for graphs without a
   topological `K₂,ₜ` stated, but it may well be known.
 
-* **Graphs with no `K₂,₄` minor are `k`-ECC for every `k ≥ 8` (`Outerplanar/Wecc/VertexRemoval/`).** The
+* **Graphs with no `K₂,₄` minor are `k`-ECC for every `k ≥ 7` (`Outerplanar/Wecc/VertexRemoval/`).** The
   theorems are `ecc_of_not_K24` and `wecc_of_not_K24`, claimed in the second comparator run. A result of the AI
   research collaboration of December 2026; no literature search was made for this theorem, and no expert has been
   asked. The vertex-removal step (`wecc_of_removable`), the proof that a removable vertex exists (`stuck_iso`) and
-  the formalization are by Claude. An independent Claude agent reviewed an earlier version, for `k ≥ 9`; the only
-  referee of the present proof is Lean.
+  the formalization are by Claude, for `k ≥ 8`. The removal step at degree three and `k = 7`
+  (`Seven.wecc_of_pairs_seven`) is by Codex (`Outerplanar/Wecc/VertexRemovalSeven.md`), reviewed and formalized by
+  Claude. An independent Claude agent reviewed an earlier version of the rest, for `k ≥ 9`; its present form was
+  checked by Lean only.
 
   **Not ours:** Menger's theorem, and the structure theorem for graphs with no `K₂,₄` minor by Ellingham,
   Marshall, Ozeki and Tsuchiya ([arXiv:1409.4632](https://arxiv.org/abs/1409.4632)). The first version of the

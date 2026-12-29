@@ -1,7 +1,7 @@
 # Seven colours by vertex removal
 
-28 December 2026. Research proof by Codex, pending independent review. The general scalar certificate lemma is [proved in Lean](VertexRemoval/Seven.lean). The endpoint evaluations and graph argument still need formalization.
-[Exact rational checker](check_vertex_removal_seven.py). The existing [Lean theorem](VertexRemoval/K24/Theorem.lean) covers eight colours and up.
+28 December 2026. Proof by Codex, reviewed by Claude and **proved in Lean** (29 December): `wecc_of_pairs_seven` in
+[Seven.lean](VertexRemoval/Seven.lean). The [graph theorem](VertexRemoval/K24/Theorem.lean) includes this case.
 
 **Claim.** The degree-three case of [VertexRemoval, Theorem 1](VertexRemoval.md) holds for $k=7$.
 Consequently every $K_{2,4}$-minor-free graph is weighted $k$-ECC and hence $k$-ECC for every $k\ge7$.
@@ -152,11 +152,7 @@ The first two give $F-D\ge0$ for a present colour. The last two give $F+\ell-2q+
 
 ## 5. A finite certificate for (A) and (B)
 
-Here is a reproducible proof over the entire intervals. Run from the repository root
-
-```sh
-python3 Outerplanar/Wecc/check_vertex_removal_seven.py
-```
+This is a proof over the entire intervals. The tests are decided by the Lean kernel in rational arithmetic ([SevenScalar.lean](VertexRemoval/SevenScalar.lean), `Cert.Ok`).
 
 Move $d$ to the left in (A). Expand every occurrence of $-2q$ into three alternatives, one for each branch of $M$. The minimum of the three is the desired expression. This gives $8+3\cdot7=29$ smooth functions $J$. Each is a linear function plus a negative multiple of $\log x$ and nonnegative multiples of $\log(1-3x),\log(1-2x),\log(a-x)$, with constants. Consequently $J'$ is concave on $(0,R]$, being a constant minus a sum of nonnegative multiples of reciprocals of positive affine functions.
 
@@ -169,28 +165,17 @@ For each function take $r_0$ from the table below and $s_0=r_0+.001$. Entries ar
 | 2 or 3 | 134 | | 104, 112, 115 | 90, 96, 97 |
 | at least 4 | 126 | | 101, 108, 111 | 87, 93, 95 |
 
-The checker verifies
+The tests are
 $$
 0<r_0<s_0<R,\qquad J'(r_0)\le0<J'(s_0),\qquad
 J(r_0)+.001J'(r_0)\ge0,\qquad J(R)>0 .
 $$
 By concavity $J'$ is nonpositive to the left of $r_0$, and at least $J'(r_0)$ between $r_0$ and $s_0$. This proves $J\ge0$ up to $s_0$. To its right the nonnegative set of $J'$ is an interval containing $s_0$, so the minimum is at $s_0$ or $R$.
 
-All arithmetic in the checker uses integers and rational numbers. For $1\le y\le2$ use $z=(y-1)/(y+1)$ and
-$$
-0\le\log y-2\sum_{i=0}^9\frac{z^{2i+1}}{2i+1}
-\le\frac{2z^{21}}{21(1-z^2)}
-$$
-by summing the geometric tail. Smaller arguments are doubled, subtracting an enclosure of $\log 2$ each time. The only equality in the left endpoint tests is $F(1/7)=F'(1/7)=0$ for $E=0$, evaluated symbolically. All other endpoint lower bounds exceed $.00087$ after including $d$. The checker also verifies the numerical implications in §1, the two coefficients in §2 and the budget in §3.
+The only equality in the left endpoint tests is $F(1/7)=F'(1/7)=0$ for $E=0$, which is treated exactly (`zero_present`). All other endpoint lower bounds exceed $.00087$ after including $d$. The logarithms are bounded by $1-1/y\le\log y\le y-1$ at $y=x^{1024}2^n$, together with bounds for $\log 2$.
 
-## Lean handoff
+## Lean
 
-* [Marginals.lean](VertexRemoval/Marginals.lean) already takes an arbitrary $K<k$ in `wecc_of_near_min`. Use [Critical.lean](VertexRemoval/Critical.lean) for `lower_bound` and the resampling identities. The restricted measure in §1 is a scaled finite sum. One can avoid Cauchy–Schwarz by summing $W+(Nr)^2/W\ge2Nr$ against it.
-* Keep [Scalar.lean](VertexRemoval/Scalar.lean)'s `Adm` for the existing proof. Several consequences of `Adm` fail at seven. Separate the new scalar lemma from the graph argument. [Seven.lean](VertexRemoval/Seven.lean) proves `Seven.branch_nonneg` for the logarithmic normal form in §5, including derivative concavity. For each checker tuple $(q,h,o,j)$ in `branches` use the following parameters in Lean
-  $$
-  A=12.25+b_0,\quad B=1+\tfrac{t}{10}[j=1\text{ or }2],\quad
-  C=q,\quad D=h,\quad E=\tfrac{t}{10}[j=2].
-  $$
-  Start the constant $k$ at $-A/7-\log 4+o+d$. For a branch with $j\ne\mathrm{None}$ add $2\log .95$. For $j=1$ add $(t/10)\log(.04873\cdot 2a)$, for $j=2$ add $(t/10)\log(.04873\cdot 2.5)$. Here $B,E,k$ are local parameter names in `branch`. The slope tests are rational and only `hleft` and `hright` require log bounds.
-* Parameterize [Decompose.lean](VertexRemoval/Decompose.lean)'s product bound by $A_i$, the cap by $R$ and the remaining light mass by $1-2/N$. The terms `Tb`, the graph `mrg` and the resampling step retain their meaning. The matching in §2 can instead be done by splitting each list difference into its inside and outside parts and comparing cardinalities.
-* Reuse `count_G` and `count_le` from [Main.lean](VertexRemoval/Main.lean). The isolated-vertex conversions in [Isolated.lean](VertexRemoval/Isolated.lean) and the induction in [K24/Theorem.lean](VertexRemoval/K24/Theorem.lean) need a case split at degree three and seven colours. The structural argument has no new cases.
+* [SevenScalar.lean](VertexRemoval/SevenScalar.lean): §5, the inequalities (A) as `Row.Good` for `row₁`, `row₂`, `row₄`, and (B) as `zero_present`, `zero_slack`, `zero_missing`, `zero_missing_slack`.
+* [SevenBounds.lean](VertexRemoval/SevenBounds.lean): §1. Instead of Cauchy–Schwarz it sums $W^2+(Nr)^2\ge2NrW$. The weights are normalized at every vertex.
+* [Seven.lean](VertexRemoval/Seven.lean): §§2–4. The decomposition ([Decompose.lean](VertexRemoval/Decompose.lean), `Split`) and the last step ([Main.lean](VertexRemoval/Main.lean), `assemble`) are shared with the proof for $k\ge8$. In place of $1/N$, $1/(N+1)$ and $1-2/N$ it uses $.25001$, $.20001$ and $.4999$.

@@ -64,16 +64,20 @@ project:
     Shin-To (arXiv:2202.03431) this proves their Conjecture 5, tau(K_{2,n}) = Theta(sqrt n), which
     both that paper and arXiv:2207.04831 state as open; the previous upper bound was linear. The
     proof is AM-GM within four classes of hub-colour pairs and a four-regime real inequality closed
-    by tangent-line bounds of the exponential. (6) Height four of Question 1: every 4 x (n+1) grid is
-    ECC at every k >= 6, by a column-to-column seam inequality proved for k = 6, 7 from a
-    row-by-row bound on each previous column's log count ratio, fibre averaging, and an invariant
-    box of pattern weights (box and one-sided row error bounds due to Codex/OpenAI); k >= 8 is (7).
-    (7) Every grid of every height and width is ECC at every k >= 8: GridGen's column telescope
-    with each column relabelled by a vertically consistent bijection onto {0, ..., k-1} (a
-    DP-colouring gauge in the sense of Dvorak-Postle), a box bound for the gain at each seam, and
-    a Kempe-chain swap with a crossing-path count for the loss of each label transposition; at
-    k = 8 also relaxation gains on the next column's vertical edges, transpositions through
-    unmatched labels, and exact crossing-walk counts to eighteen cells.
+    by tangent-line bounds of the exponential. (6) Grids of height 4, 5 and
+    6: ECC at every k >= 4, 5 and 6, by a column-to-column seam inequality with kernel-checked exact
+    certificates for the small list mismatches (the invariant cones and several error bounds are due
+    to Codex/OpenAI). (7) Every grid of every height and width is ECC at every k >= 7: GridGen's
+    column telescope with each column relabelled by a vertically consistent bijection onto
+    {0, ..., k-1} (a DP-colouring gauge in the sense of Dvorak-Postle), a box bound for the gain at
+    each seam, and a Kempe-chain swap with crossing-path counts for the loss of each label
+    transposition. (8) Outerplanar graphs, and more generally all graphs without a K_{2,3} minor, are
+    ECC at every k >= 3, which is best possible. (9) A minor-closed class of finite graphs is ECC at
+    all large k, with one threshold for the class, if and only if it excludes some K_{2,t}; the same
+    holds for topological minors. The threshold has order t for minors and t^2 / log t for
+    topological minors. (10) Graphs without a K_{2,4} minor are ECC at every k >= 7. For (9) and (10)
+    only short literature searches or none were made; provenance.md says which, and who proved what
+    (the arguments are by Claude and Codex).
 
     The only sorry in the repository is in OpenProblems.lean, a separate library imported by
     nothing, which asserts one known but unformalized remark (Kirov-Naimi's Questions 1 and 2
@@ -269,15 +273,16 @@ status:
     kernel-checked seam records of Grid3/Three/Cert/Data/), GridGen/ and TwoDegenerate/ prove
     the results beyond the paper; each imports ListColoring/, never the reverse. GridGen/ also
     contains a conditional reduction for grids of every height whose open hypotheses are stated
-    as Props, not assumed. There is no sorry, admit or native_decide in any of these libraries,
+    as Props, not assumed. Outerplanar/ proves the results on outerplanar graphs and on graphs with
+    excluded K_{2,t} minors. There is no sorry, admit or native_decide in any of these libraries,
     which CI checks. OpenProblems.lean is a separate library, imported by nothing, that states
     the known but unformalized negative remark under Kirov-Naimi's Question 1, asserted with
     sorry, proves Question 1 false from ProductCounterexample/ (a clique times a star; the
     construction is Borowiecki-Jendrol'-Kral'-Miskuf's and Kaul-Mudrock's) and proves Question 2
     false from NonPersistence/. That remark is the only sorry in the repository. Not formalized: the Dong-Zhang 2023 threshold
-    |E(G)| - 1, the Chi et al. 2026 theta-graph classification, and the rectangular grids with
-    both sides at least 4 at list sizes 3 to 5 (height four) and 3 to 15 (both sides at least 5).
-  sorry_count: 2
+    |E(G)| - 1, the Chi et al. 2026 theta-graph classification, and the open cases listed in README.md (small list sizes for grids of height at
+    least 4 and for graphs without a K_{2,4} minor).
+  sorry_count: 1
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
   main_results:
@@ -381,11 +386,6 @@ status:
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator/config.json
-    - declaration: ListColoring.ecc_boxProd_pathG_of_eight
-      file: GridGen/Gauge/Eight/Main8.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator/config.json
     - declaration: SimpleGraph.eccAt_of_degree_bound
       file: GridGen/MaximumDegree.lean
       sorry_count: 0
@@ -446,6 +446,121 @@ status:
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator/config.json
+    - declaration: GridGen.Five.ecc_boxProd_pathG_four
+      file: GridGen/Five/Main.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: GridGen.Six.ecc_boxProd_pathG_five
+      file: GridGen/Six/Main.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: ListColoring.ecc_boxProd_pathG_of_seven
+      file: GridGen/Gauge/Seven/Assemble7.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: ProductCounterexample.not_productQuestion
+      file: ProductCounterexample/Main.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.ecc_of_earBuilt_of_four_le
+      file: Outerplanar/Statements.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.ecc_three_of_earBuilt
+      file: Outerplanar/Statements.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.ecc_three_of_twoTree_seed
+      file: Outerplanar/Statements.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.ecc_of_isDissection
+      file: Outerplanar/Statements.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.ecc_three_of_isDissection
+      file: Outerplanar/Statements.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.Full.ecc_three_of_isDissection_full
+      file: Outerplanar/Full/LongOneS.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.ecc_of_blocks_of_three_le
+      file: Outerplanar/Blocks.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.ecc_of_not_K23
+      file: Outerplanar/Minor/BlockBuild.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.Wecc.Dichotomy.uniform_iff
+      file: Outerplanar/Wecc/Dichotomy/Main.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/config.json
+    - declaration: Outerplanar.Wecc.WECC.eccAt
+      file: Outerplanar/Wecc/Defs.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.Dichotomy.topMinorClosed_iff
+      file: Outerplanar/Wecc/Dichotomy/Top/TopMinor.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.Dichotomy.wecc_of_not_isTopMinor
+      file: Outerplanar/Wecc/Dichotomy/Top/TopMinor.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.Dichotomy.wecc_of_not_isTopMinor_log
+      file: Outerplanar/Wecc/Dichotomy/Top/Sharp.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.Dichotomy.threshold_top
+      file: Outerplanar/Wecc/Dichotomy/Top/Sharp.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.Dichotomy.wecc_of_not_minor_linear
+      file: Outerplanar/Wecc/Dichotomy/Top/Linear.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.Dichotomy.wecc_of_not_minor_explicit
+      file: Outerplanar/Wecc/Dichotomy/Top/Minor.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.Dichotomy.threshold_linear
+      file: Outerplanar/Wecc/Dichotomy/Top/Linear.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.VertexRemoval.K24.wecc_of_not_K24
+      file: Outerplanar/Wecc/VertexRemoval/K24/Theorem.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
+    - declaration: Outerplanar.Wecc.VertexRemoval.K24.ecc_of_not_K24
+      file: Outerplanar/Wecc/VertexRemoval/K24/Theorem.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator/thresholds.json
 
 fidelity:
   divergences: >-
@@ -667,30 +782,53 @@ alignment:
         Every 3 x (n+1) grid is ECC at every k >= 3; the k >= 4 case
         ListColoring.ecc_boxProd_pathG_two_of_four is in Grid3/Statements.lean, with the count
         ListColoring.colConst_boxProd_pathG_two.
-    - source: "original to this repository, with error bounds by Codex/OpenAI (Question 1 at height four, k >= 6)"
+    - source: "original to this repository, with contributions by Codex/OpenAI (Question 1 at heights four to six)"
       lean: GridGen.Four.ecc_boxProd_pathG_three
       module: GridGen/Four/Main.lean
       status: proved
       note: >-
-        Every 4 x (n+1) grid is ECC at every k >= 6. At k = 6 GridGen.Four.seam4Holds_six (box
-        edge 487/500, sharpened row bounds, pattern cap 209/14123; exact kernel-checked
-        certificates for sixteen mismatch triples in 69 list shapes, GridGen/Four/Small6/) and
-        GridGen.Four.init4Holds_six; at k = 7 GridGen.Four.seam4Holds_seven
-        (capped pattern term; exact kernel-checked certificates for the five smallest mismatch
-        triples, GridGen/Four/Small7.lean) and GridGen.Four.init4Holds feed GridGen's telescoping
-        (GridGen.Four.ecc_pathG_three_of_holds); k >= 8 is ListColoring.ecc_boxProd_pathG_of_eight.
-    - source: "original to this repository; DP-colourings after Dvorak-Postle, Kempe swaps (Question 1 at every height, k >= 8)"
-      lean: ListColoring.ecc_boxProd_pathG_of_eight
-      module: GridGen/Gauge/Eight/Main8.lean
+        Every 4 x (n+1) grid is ECC at every k >= 4. Height five at k >= 5:
+        GridGen.Five.ecc_boxProd_pathG_four (GridGen/Five/Main.lean). Height six at k >= 6:
+        GridGen.Six.ecc_boxProd_pathG_five (GridGen/Six/Main.lean).
+    - source: "original to this repository; DP-colourings after Dvorak-Postle, Kempe swaps (Question 1 at every height)"
+      lean: ListColoring.ecc_boxProd_pathG_of_seven
+      module: GridGen/Gauge/Seven/Assemble7.lean
       status: proved
       note: >-
-        Every rectangular grid pathG r box pathG n is ECC at every k >= 8. For k >= 10 the generic
-        seam constants (GridGen.Gauge.ecc_rowG_boxProd); at k = 9 a refined box bound, 4-cycle
-        chain weights and exact crossing-path counts up to twelve cells
-        (GridGen.Gauge.ecc_rowG_boxProd_nine, ListColoring.ecc_boxProd_pathG_of_nine); at k = 8
-        the relaxed telescope with a potential, transpositions through holes and exact
-        crossing-walk counts to eighteen cells (GridGen.Gauge.ecc_rowG_boxProd_eight). Supersedes
-        the polymer route's grid corollaries at k >= 20, 17, 16, which were removed.
+        Every rectangular grid pathG r box pathG n is ECC at every k >= 7; the case k >= 8 is
+        ListColoring.ecc_boxProd_pathG_of_eight in GridGen/Gauge/Eight/Main8.lean.
+    - source: "Kirov-Naimi Question 1; Borowiecki-Jendrol'-Kral'-Miskuf 2006, Kaul-Mudrock arXiv:1811.02420"
+      lean: ProductCounterexample.not_productQuestion
+      module: ProductCounterexample/Main.lean
+      status: proved
+      note: "The answer is no: a clique times a star. The construction is from the literature."
+    - source: "original to this repository (outerplanar graphs)"
+      lean: Outerplanar.ecc_of_blocks_of_three_le
+      module: Outerplanar/Blocks.lean
+      status: proved
+      note: >-
+        Every graph with a block decomposition into polygon dissections is ECC at every k >= 3;
+        these are the outerplanar graphs. The case k = 3 is Outerplanar.Full.ecc_three_of_blocks_full.
+    - source: "original to this repository (excluded K_{2,3} minor)"
+      lean: Outerplanar.ecc_of_not_K23
+      module: Outerplanar/Minor/BlockBuild.lean
+      status: proved
+      note: "Every finite graph without a K_{2,3} minor is ECC at every k >= 3."
+    - source: "original to this repository (minor-closed classes); necessity from Kaul et al. arXiv:2207.04831, Lemma 11"
+      lean: Outerplanar.Wecc.Dichotomy.uniform_iff
+      module: Outerplanar/Wecc/Dichotomy/Main.lean
+      status: proved
+      note: >-
+        A minor-closed class is ECC at all large k with one threshold iff it excludes some K_{2,t}.
+        For topological minors: Outerplanar.Wecc.Dichotomy.topMinorClosed_iff. The orders of the
+        thresholds: Outerplanar.Wecc.Dichotomy.threshold_linear and threshold_top.
+    - source: "original to this repository (excluded K_{2,4} minor)"
+      lean: Outerplanar.Wecc.VertexRemoval.K24.ecc_of_not_K24
+      module: Outerplanar/Wecc/VertexRemoval/K24/Theorem.lean
+      status: proved
+      note: >-
+        Every finite graph without a K_{2,4} minor is ECC at every k >= 7; the weighted form is
+        Outerplanar.Wecc.VertexRemoval.K24.wecc_of_not_K24.
     - source: "adapts Zhang-Dong arXiv:2609.08540; positivity half credited to Dong-Koh 2008"
       lean: SimpleGraph.eccAt_of_degree_bound
       module: GridGen/MaximumDegree.lean

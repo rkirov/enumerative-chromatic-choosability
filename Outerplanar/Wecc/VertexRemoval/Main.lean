@@ -106,10 +106,6 @@ section Logs
 
 variable {L : V → Finset ℕ} {ω : V → ℕ → ℝ}
 
-/-- The share of the gain that belongs to the pair `b`. -/
-noncomputable def Eb (L : V → Finset ℕ) (ω : V → ℕ → ℝ) (z : V) (s k : ℕ) (b : V × V) : ℝ :=
-  ∑ c ∈ L z \ Ib L z b, (gg s k (ω z c) / (s * ((s : ℝ) - 1)) + Real.log (1 - dl s k))
-
 theorem Ib_sub₁ (b : V × V) : Ib L z b ⊆ L b.1 := fun _ h =>
   (Finset.mem_inter.mp (Finset.mem_inter.mp h).1).1
 theorem Ib_sub₂ (b : V × V) : Ib L z b ⊆ L b.2 := fun _ h =>
@@ -119,6 +115,237 @@ theorem Ib_subz (b : V × V) : Ib L z b ⊆ L z := fun _ h => (Finset.mem_inter.
 theorem card_sdiff_Ib (hL : ∀ v, (L v).card = k) (b : V × V) {v : V} (h : Ib L z b ⊆ L v) :
     ((L v \ Ib L z b).card : ℝ) = k - (Ib L z b).card := by
   rw [cast_card_sdiff' h, hL]
+
+theorem le_log_ratio {k x gi gj gz : ℝ} (hk : 0 < k) (hi : 0 < gi) (hj : 0 < gj) (hz : 0 < gz)
+    (h : -x ≤ k * (Real.log gi - Real.log gj - Real.log gz)) :
+    -(x / k) ≤ Real.log (gi / (gj * gz)) := by
+  rw [Real.log_div hi.ne' (mul_pos hj hz).ne', Real.log_mul hj.ne' hz.ne', ← neg_div, div_le_iff₀ hk]
+  linarith
+
+/-- The logarithm of the `H`-term, colour by colour. -/
+theorem log_rho {δ δ' a η : ℝ} {A : V → ℕ → ℝ} (hs : Split G L ω z E δ δ' a η A) (hk : 1 ≤ k)
+    (hL : ∀ v, (L v).card = k) :
+    k * Real.log (∏ v, gmean (L v) (rho G L z E δ A v))
+      = ∑ i ∈ G.neighborFinset z, ∑ c ∈ L i, Real.log (A i c)
+        + ∑ b ∈ E, ∑ _c ∈ L z \ Ib L z b, Real.log (1 - δ) := by
+  have hk0 : (k : ℝ) ≠ 0 := by positivity
+  have h1 : k * Real.log (∏ v, gmean (L v) (rho G L z E δ A v))
+      = ∑ i ∈ G.neighborFinset z, ∑ c ∈ L i, Real.log (A i c)
+        + ∑ b ∈ E, ∑ c ∈ L b.1, Real.log (dd L z δ b c) := by
+    rw [Real.log_prod fun v _ => (gmean_pos _ _).ne', Finset.mul_sum]
+    have : ∀ v, k * Real.log (gmean (L v) (rho G L z E δ A v))
+        = (if v ∈ G.neighborFinset z then ∑ c ∈ L v, Real.log (A v c) else 0)
+          + ∑ b ∈ E, if b.1 = v then ∑ c ∈ L v, Real.log (dd L z δ b c) else 0 := by
+      intro v
+      rw [log_gmean, hL, mul_inv_cancel_left₀ hk0]
+      have : ∀ c ∈ L v, Real.log (rho G L z E δ A v c)
+          = (if v ∈ G.neighborFinset z then Real.log (A v c) else 0)
+            + ∑ b ∈ E, if b.1 = v then Real.log (dd L z δ b c) else 0 := by
+        intro c _
+        have p1 : ∀ b ∈ E, (if b.1 = v then dd L z δ b c else 1) ≠ 0 := fun b _ => by
+          split_ifs; exacts [(dd_pos hs.dl_lt b c).ne', one_ne_zero]
+        have p2 : (if v ∈ G.neighborFinset z then A v c else 1) ≠ 0 := by
+          split_ifs; exacts [(hs.A_pos v c).ne', one_ne_zero]
+        unfold rho
+        rw [Real.log_mul p2 (Finset.prod_ne_zero_iff.mpr p1), Real.log_prod p1]
+        congr 1
+        · split_ifs <;> simp
+        · exact Finset.sum_congr rfl fun b _ => by split_ifs <;> simp
+      rw [Finset.sum_congr rfl this, Finset.sum_add_distrib, Finset.sum_comm (s := L v)]
+      congr 1
+      · split_ifs <;> simp
+      · exact Finset.sum_congr rfl fun b _ => by split_ifs <;> simp
+    rw [Finset.sum_congr rfl fun v _ => this v, Finset.sum_add_distrib, Finset.sum_ite_mem,
+      Finset.univ_inter, Finset.sum_comm (s := univ)]
+    congr 1
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Finset.sum_ite_eq univ b.1 fun v => ∑ c ∈ L v, Real.log (dd L z δ b c)]
+    simp
+  rw [h1]
+  congr 1
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [Finset.sum_const, nsmul_eq_mul, card_sdiff_Ib hL b (Ib_subz b),
+    ← card_sdiff_Ib hL b (Ib_sub₁ b), ← nsmul_eq_mul, ← Finset.sum_const,
+    ← Finset.sum_sdiff (Ib_sub₁ b), Finset.sum_eq_zero (s := Ib L z b), add_zero]
+  · refine Finset.sum_congr rfl fun c hc => ?_
+    rw [dd, ite_eq_right (Finset.mem_sdiff.mp hc).2]
+  · intro c hc; rw [dd, ite_eq_left hc, Real.log_one]
+
+/-- A sum over the list of a neighbour of a function that vanishes outside the list of `z`. -/
+theorem sum_list_eq (i : V) {φ : ℕ → ℝ} (h0 : ∀ c, c ∉ L z → φ c = 0) :
+    ∑ c ∈ L i, φ c = ∑ c ∈ L z, if c ∈ L i then φ c else 0 := by
+  rw [← Finset.sum_filter]
+  symm
+  refine Finset.sum_subset_zero_on_sdiff (fun c hc => (Finset.mem_filter.mp hc).2) (fun c hc => ?_)
+    fun _ _ => rfl
+  rw [Finset.mem_sdiff, Finset.mem_filter] at hc
+  exact h0 c fun hz => hc.2 ⟨hz, hc.1⟩
+
+end Logs
+
+/-! ### The conclusion -/
+
+section Assemble
+
+variable {L : V → Finset ℕ} {ω : V → ℕ → ℝ} {δ δ' a η : ℝ} {A : V → ℕ → ℝ}
+
+/-- The last step, for normalised weights at `z`. The gain `∑ e b` of the `H`-term pays for the loss in
+the terms of the pairs. -/
+theorem assemble (h : Pairs G z E) (hs : Split G L ω z E δ δ' a η A) (hk : 4 ≤ k)
+    (hn : 0 < nn (G.degree z) k) (hL : ∀ v, (L v).card = k) (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c)
+    (hz : ∑ c ∈ L z, ω z c = 1) {e : V × V → ℝ} (he : ∀ b ∈ E, 0 ≤ e b)
+    (hX : k * Real.log (nn (G.degree z) k) + ∑ b ∈ E, e b
+      ≤ k * (Real.log (∏ v, gmean (L v) (rho G L z E δ A v)) - Real.log (gmean (L z) (ω z))))
+    (hY : ∀ b ∈ E, (1 - MM (G.degree z) k * e b / k) * (gmean (L b.2) (ω b.2) * gmean (L z) (ω z))
+      ≤ gmean (L b.1) (ze L ω z δ' a η b))
+    (hH : WECC (del G z) k) (hK : ∀ b ∈ E, WECC (mrg (del G z) b.1 b.2) k) :
+    (G.colConst k : ℝ) * ∏ v, gmean (L v) (ω v) ≤ wZ G L ω := by
+  have hk0 : (0 : ℝ) < k := by positivity
+  set s := G.degree z with hsdef
+  set PH : ℝ := ((del G z).colConst k : ℝ) with hPH
+  set gz := gmean (L z) (ω z) with hgz
+  have hgz0 : 0 < gz := gmean_pos _ _
+  set G' := ∏ v, gmean (L v) (one_at ω z v) with hG'
+  have hG0 : 0 < G' := Finset.prod_pos fun v _ => gmean_pos _ _
+  have hprod : ∏ v, gmean (L v) (ω v) = gz * G' := prod_gmean_one_at L ω z
+  set X := ∏ v, gmean (L v) (rho G L z E δ A v) with hXd
+  have hX0 : 0 < X := Finset.prod_pos fun v _ => gmean_pos _ _
+  -- the term of `G - z`
+  have t1 : nn s k * (1 + (∑ b ∈ E, e b) / k) * gz ≤ X := by
+    have h2 : Real.log (nn s k) + (∑ b ∈ E, e b) / k ≤ Real.log X - Real.log gz := by
+      refine le_of_mul_le_mul_left ?_ hk0
+      rw [mul_add, mul_div_cancel₀ _ hk0.ne']; exact hX
+    have h3 := Real.exp_le_exp.mpr h2
+    rw [Real.exp_add, Real.exp_sub, Real.exp_log hn, Real.exp_log hX0, Real.exp_log hgz0,
+      le_div_iff₀ hgz0] at h3
+    refine le_trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ hn.le) hgz0.le) h3
+    linarith [Real.add_one_le_exp ((∑ b ∈ E, e b) / k)]
+  -- the terms of the pairs
+  have t2 : ∀ b ∈ E, (1 - MM s k * e b / k) * (gz * G')
+      ≤ (∏ v, gmean (L v) (one_at (one_at ω z) b.2 v)) * gmean (L b.1) (ze L ω z δ' a η b) := by
+    intro b hb
+    set gi := gmean (L b.1) (ze L ω z δ' a η b) with hgi
+    set gj := gmean (L b.2) (ω b.2) with hgj
+    have e1 : G' = gj * ∏ v, gmean (L v) (one_at (one_at ω z) b.2 v) := by
+      rw [hG', prod_gmean_one_at L (one_at ω z) b.2]
+      have : one_at ω z b.2 = ω b.2 := by simp [one_at, (h.adj₂ b hb).ne']
+      rw [this]
+    set G'' := ∏ v, gmean (L v) (one_at (one_at ω z) b.2 v) with hG''
+    have hG''0 : 0 < G'' := Finset.prod_pos fun v _ => gmean_pos _ _
+    have h6 := mul_le_mul_of_nonneg_left (hY b hb) hG''0.le
+    rw [e1]; linarith
+  -- everything together
+  have s1 := br_mono G hω z fun f hf => pointwise h hs hz hf
+  rw [br_free G hL, br_add, br_sum] at s1
+  have s2 := h_term hs hL hω hH
+  have s3 : ∀ b ∈ E, ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k *
+      ((1 - MM s k * e b / k) * (gz * G')) ≤ br G L ω z (Tb G L ω z δ' b) := by
+    intro b hb
+    have h1 := k_term h hs (by omega) hL hω hb (hK b hb)
+    have h2 := mul_le_mul_of_nonneg_left (t2 b hb)
+      (Nat.cast_nonneg ((mrg (del G z) b.1 b.2).colConst k) : (0 : ℝ) ≤ _)
+    rw [div_mul_eq_mul_div, div_le_iff₀ hk0]
+    linarith
+  have s4 := Finset.sum_le_sum s3
+  have s5 : PH * (nn s k * (1 + (∑ b ∈ E, e b) / k) * gz * G') ≤ PH * (G' * X) :=
+    mul_le_mul_of_nonneg_left (by nlinarith [mul_le_mul_of_nonneg_right t1 hG0.le])
+      (Nat.cast_nonneg _)
+  have c1 := count_G (k := k) h hs.deg_le
+  have c2 : ∀ b ∈ E, ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k
+      = ∑ f ∈ (del G z).colorings (SimpleGraph.constList V k),
+        (if f b.1 = f b.2 then (1 : ℝ) else 0) := by
+    intro b hb
+    rw [← count_mrg h hb, mul_div_cancel_left₀ _ hk0.ne']
+  rw [← Finset.sum_congr rfl c2] at c1
+  have c3 : ∀ b ∈ E, ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k * (gz * G')
+      - PH * (nn s k * (e b / k) * (gz * G'))
+      ≤ ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k *
+        ((1 - MM s k * e b / k) * (gz * G')) := by
+    intro b hb
+    have h1 := count_le (k := k) h (by omega) hb
+    have h2 : ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k * ((k : ℝ) - 2) ≤ PH := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ hk0]; linarith
+    have h3 : 0 ≤ nn s k * (e b / k) * (gz * G') := by
+      have := he b hb; positivity
+    have h4 := mul_le_mul_of_nonneg_right h2 h3
+    have e : MM s k * e b / k = ((k : ℝ) - 2) * (nn s k * (e b / k)) := by
+      unfold MM; ring
+    rw [e]; linarith
+  have s6 := (Finset.sum_le_sum c3).trans s4
+  rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, ← Finset.sum_mul,
+    ← Finset.mul_sum] at s6
+  refine le_of_mul_le_mul_left ?_ hk0
+  rw [hprod, ← mul_assoc, c1]
+  have s7 := s5.trans s2
+  rw [Finset.sum_div] at s7
+  change (nn s k * PH + _) * _ ≤ _
+  linarith
+
+/-- **It suffices to treat normalised, nearly critical weights.** -/
+theorem wecc_of_normalised (hd : G.degree z ≤ 3) (hk : G.degree z + 3 ≤ k) (hk4 : 4 ≤ k) {K : ℝ}
+    (hK1 : 1 ≤ K) (hKk : K < k) (hH : WECC (del G z) k)
+    (hmain : ∀ L : V → Finset ℕ, (∀ v, (L v).card = k) → ∀ ω : V → ℕ → ℝ,
+      (∀ v, ∀ c ∈ L v, 0 < ω v c) → (∀ v, ∑ c ∈ L v, ω v c = 1) → 0 < wZ G L ω →
+      (∀ v, ∀ c ∈ L v, K * Zm G L ω v c ≤ wZ G L ω) →
+      (G.colConst k : ℝ) * ∏ v, gmean (L v) (ω v) ≤ wZ G L ω) : WECC G k := by
+  intro L hL ω hω
+  have hk0 : (0 : ℝ) < k := by positivity
+  rcases Nat.eq_zero_or_pos (G.colConst k) with h0 | h0
+  · rw [h0, Nat.cast_zero, zero_mul]
+    exact Finset.sum_nonneg fun f hf => Finset.prod_nonneg fun v _ =>
+      (hω v _ ((SimpleGraph.mem_colorings_iff.mp hf).1 v)).le
+  have hPH : 0 < (del G z).colConst k := by
+    refine h0.trans_le (Finset.card_le_card fun f hf => ?_)
+    rw [SimpleGraph.mem_colorings_iff] at hf ⊢
+    exact ⟨hf.1, fun u v huv => hf.2 u v huv.1⟩
+  have hc₀ : (0 : ℝ) < (del G z).colConst k / k := div_pos (by exact_mod_cast hPH) hk0
+  have hlow := fun (ω : V → ℕ → ℝ) (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) =>
+    lower_bound G hd hk hk4 hH hL hω
+  refine wecc_of_near_min G (by omega) hK1 hKk hL hc₀ hlow (fun ω hω hm => ?_) ω hω
+  have hne : ∀ v, (L v).Nonempty := fun v => Finset.card_pos.mp (by rw [hL]; omega)
+  set τ : V → ℝ := fun v => (∑ c ∈ L v, ω v c)⁻¹ with hτ
+  have hτ0 : ∀ v, 0 < τ v := fun v => inv_pos.mpr (Finset.sum_pos (hω v) (hne v))
+  set T := ∏ v, τ v with hT
+  have hT0 : 0 < T := Finset.prod_pos fun v _ => hτ0 v
+  set ω₁ : V → ℕ → ℝ := fun v c => ω v c * τ v with hω₁
+  have hω₁0 : ∀ v, ∀ c ∈ L v, 0 < ω₁ v c := fun v c hc => mul_pos (hω v c hc) (hτ0 v)
+  have e0 : ∀ f : V → ℕ, ∏ v, ω₁ v (f v) = T * ∏ v, ω v (f v) := fun f => by
+    simp only [hω₁, Finset.prod_mul_distrib]; exact mul_comm _ _
+  have e1 : wZ G L ω₁ = T * wZ G L ω := by simp only [wZ, e0, Finset.mul_sum]
+  have e2 : ∀ v c, Zm G L ω₁ v c = T * Zm G L ω v c := fun v c => by
+    simp only [Zm, e0, Finset.mul_sum, mul_assoc]
+  have e3 : ∏ v, gmean (L v) (ω₁ v) = T * ∏ v, gmean (L v) (ω v) := by
+    rw [mul_comm, hT, ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun v _ => ?_
+    rw [hω₁, gmean_mul (hω v) fun c _ => hτ0 v, gmean_const (hne v) (hτ0 v)]
+  have hZ : 0 < wZ G L ω := (mul_pos hc₀ (Finset.prod_pos fun v _ => gmean_pos _ _)).trans_le
+    (hlow ω hω)
+  have key := hmain L hL ω₁ hω₁0
+    (fun v => by
+      simp only [hω₁, ← Finset.sum_mul]
+      exact mul_inv_cancel₀ (Finset.sum_pos (hω v) (hne v)).ne')
+    (by rw [e1]; positivity)
+    (fun v c hc => by
+      rw [e1, e2, mul_left_comm]; exact mul_le_mul_of_nonneg_left (hm v c hc) hT0.le)
+  rw [e1, e3, mul_left_comm] at key
+  exact le_of_mul_le_mul_left key hT0
+
+end Assemble
+
+/-! ### The estimates for `k ≥ 6`, and `k ≥ 8` at degree three -/
+
+section Large
+
+variable {L : V → Finset ℕ} {ω : V → ℕ → ℝ}
+
+/-- The share of the gain that belongs to the pair `b`. -/
+noncomputable def Eb (L : V → Finset ℕ) (ω : V → ℕ → ℝ) (z : V) (s k : ℕ) (b : V × V) : ℝ :=
+  ∑ c ∈ L z \ Ib L z b, (gg s k (ω z c) / (s * ((s : ℝ) - 1)) + Real.log (1 - dl s k))
+
+theorem one_sub_pos (ha : Adm (G.degree z) k) (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) (c : ℕ) :
+    0 < 1 - (G.degree z : ℝ) * ph L ω z c := by
+  have := mul_le_mul_of_nonneg_left (hr c) (Nat.cast_nonneg (G.degree z) : (0 : ℝ) ≤ _)
+  linarith [ha.s_rb]
 
 theorem weight_le_rb (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) {c : ℕ} (hc : c ∈ L z) :
     ω z c ≤ rb (G.degree z) k := by simpa [ph, hc] using hr c
@@ -135,55 +362,18 @@ theorem Eb_nonneg (h : Pairs G z E) (ha : Adm (G.degree z) k) (hω : ∀ v, ∀ 
 /-- The gain in the `H`-term. -/
 theorem log_X (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).card = k)
     (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hz : ∑ c ∈ L z, ω z c = 1)
-    (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k) :
+    (hr : ∀ c, ph L ω z c ≤ rb (G.degree z) k)
+    (hsp : Split G L ω z E (dl (G.degree z) k) (dl' (G.degree z) k) (aa (G.degree z) k)
+      (eta (G.degree z) k) (fun _ => al L ω z (G.degree z))) :
     k * Real.log (nn (G.degree z) k) + ∑ b ∈ E, Eb L ω z (G.degree z) k b
-      ≤ k * (Real.log (∏ v, gmean (L v) (rho G L ω z k E v)) - Real.log (gmean (L z) (ω z))) := by
+      ≤ k * (Real.log (∏ v, gmean (L v)
+          (rho G L z E (dl (G.degree z) k) (fun _ => al L ω z (G.degree z)) v))
+        - Real.log (gmean (L z) (ω z))) := by
   have hk0 : (k : ℝ) ≠ 0 := by linarith [ha.k_ge]
   have hs0 : (0 : ℝ) < G.degree z := by exact_mod_cast ha.s_pos
   have hn := ha.nn_pos
   set s := G.degree z with hs
-  -- the logarithm of the product
-  have h1 : k * Real.log (∏ v, gmean (L v) (rho G L ω z k E v))
-      = ∑ i ∈ G.neighborFinset z, ∑ c ∈ L i, Real.log (al L ω z s c)
-        + ∑ b ∈ E, ∑ c ∈ L b.1, Real.log (dd L z s k b c) := by
-    rw [Real.log_prod fun v _ => (gmean_pos _ _).ne', Finset.mul_sum]
-    have : ∀ v, k * Real.log (gmean (L v) (rho G L ω z k E v))
-        = (if v ∈ G.neighborFinset z then ∑ c ∈ L v, Real.log (al L ω z s c) else 0)
-          + ∑ b ∈ E, if b.1 = v then ∑ c ∈ L v, Real.log (dd L z s k b c) else 0 := by
-      intro v
-      rw [log_gmean, hL, mul_inv_cancel_left₀ hk0]
-      have : ∀ c ∈ L v, Real.log (rho G L ω z k E v c)
-          = (if v ∈ G.neighborFinset z then Real.log (al L ω z s c) else 0)
-            + ∑ b ∈ E, if b.1 = v then Real.log (dd L z s k b c) else 0 := by
-        intro c _
-        have p1 : ∀ b ∈ E, (if b.1 = v then dd L z s k b c else 1) ≠ 0 := fun b _ => by
-          split_ifs; exacts [(dd_pos ha b c).ne', one_ne_zero]
-        have p2 : (if v ∈ G.neighborFinset z then al L ω z s c else 1) ≠ 0 := by
-          split_ifs; exacts [(al_pos ha hr c).ne', one_ne_zero]
-        unfold rho
-        rw [Real.log_mul p2 (Finset.prod_ne_zero_iff.mpr p1), Real.log_prod p1]
-        congr 1
-        · split_ifs <;> simp
-        · exact Finset.sum_congr rfl fun b _ => by split_ifs <;> simp
-      rw [Finset.sum_congr rfl this, Finset.sum_add_distrib, Finset.sum_comm (s := L v)]
-      congr 1
-      · split_ifs <;> simp
-      · exact Finset.sum_congr rfl fun b _ => by split_ifs <;> simp
-    rw [Finset.sum_congr rfl fun v _ => this v, Finset.sum_add_distrib, Finset.sum_ite_mem,
-      Finset.univ_inter, Finset.sum_comm (s := univ)]
-    congr 1
-    refine Finset.sum_congr rfl fun b _ => ?_
-    rw [Finset.sum_ite_eq univ b.1 fun v => ∑ c ∈ L v, Real.log (dd L z s k b c)]
-    simp
-  have h2 : ∀ b ∈ E, ∑ c ∈ L b.1, Real.log (dd L z s k b c)
-      = ∑ _c ∈ L z \ Ib L z b, Real.log (1 - dl s k) := by
-    intro b _
-    rw [Finset.sum_const, nsmul_eq_mul, card_sdiff_Ib hL b (Ib_subz b),
-      ← card_sdiff_Ib hL b (Ib_sub₁ b), ← nsmul_eq_mul, ← Finset.sum_const,
-      ← Finset.sum_sdiff (Ib_sub₁ b), Finset.sum_eq_zero (s := Ib L z b), add_zero]
-    · refine Finset.sum_congr rfl fun c hc => ?_
-      rw [dd, ite_eq_right (Finset.mem_sdiff.mp hc).2]
-    · intro c hc; rw [dd, ite_eq_left hc, Real.log_one]
+  have h1 := log_rho hsp (by have := ha.six; omega) hL
   have h3 : ∀ i, ∑ c ∈ L i, Real.log (al L ω z s c)
       = ∑ c ∈ L z, if c ∈ L i then (s : ℝ)⁻¹ * Real.log (1 - s * ω z c) else 0 := by
     intro i
@@ -267,8 +457,8 @@ theorem log_X (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).car
     rw [log_gmean, hL, mul_inv_cancel_left₀ hk0]
   have h9 : ∑ b ∈ E, Eb L ω z s k b
       = ∑ b ∈ E, ∑ c ∈ L z \ Ib L z b, gg s k (ω z c) / (s * ((s : ℝ) - 1))
-        + ∑ b ∈ E, ∑ c ∈ L b.1, Real.log (dd L z s k b c) := by
-    rw [Finset.sum_congr rfl h2, ← Finset.sum_add_distrib]
+        + ∑ b ∈ E, ∑ _c ∈ L z \ Ib L z b, Real.log (1 - dl s k) := by
+    rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun b _ => Finset.sum_add_distrib
   rw [mul_sub, h1, h8, h9, Finset.sum_congr rfl fun i _ => h3 i]
   linarith
@@ -278,7 +468,8 @@ theorem log_Y (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).car
     (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) (hz : ∑ c ∈ L z, ω z c = 1) (hZ : 0 < wZ G L ω)
     (hm : ∀ v, ∀ c ∈ L v, kp k * Zm G L ω v c ≤ wZ G L ω) {b : V × V} (hb : b ∈ E) :
     -(MM (G.degree z) k * Eb L ω z (G.degree z) k b)
-      ≤ k * (Real.log (gmean (L b.1) (ze L ω z (G.degree z) k b))
+      ≤ k * (Real.log (gmean (L b.1)
+          (ze L ω z (dl' (G.degree z) k) (aa (G.degree z) k) (eta (G.degree z) k) b))
         - Real.log (gmean (L b.2) (ω b.2)) - Real.log (gmean (L z) (ω z))) := by
   have hk0 : (k : ℝ) ≠ 0 := by linarith [ha.k_ge]
   have hr := ph_le ha hL hω hz hZ hm
@@ -303,7 +494,7 @@ theorem log_Y (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).car
     Real.log_nonpos (hv c).le (by have := div_nonneg (hp0 c) hap.le; linarith)
   have hℓz : ∀ c, c ∉ L z → ℓ c = 0 := fun c hc => by simp [hℓ, ph, hc]
   -- the three parts outside the common colours
-  have g1 : ∑ c ∈ L b.1 \ I, Real.log (ze L ω z s k b c)
+  have g1 : ∑ c ∈ L b.1 \ I, Real.log (ze L ω z (dl' s k) (aa s k) (eta s k) b c)
       = ∑ c ∈ L b.1 \ I, (Real.log (dl' s k * aa s k * eta s k) + Real.log S + ℓ c) := by
     refine Finset.sum_congr rfl fun c hc => ?_
     rw [ze, ite_eq_right (Finset.mem_sdiff.mp hc).2, ← Real.log_mul (by positivity) hS0.ne',
@@ -353,7 +544,7 @@ theorem log_Y (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).car
       = Real.log (dl' s k * aa s k * eta s k) + Real.log (kp k - 2) :=
     Real.log_mul (by positivity) hkp.ne'
   -- the common colours cancel
-  have g6 : ∑ c ∈ I, Real.log (ze L ω z s k b c)
+  have g6 : ∑ c ∈ I, Real.log (ze L ω z (dl' s k) (aa s k) (eta s k) b c)
       = ∑ c ∈ I, Real.log (ω b.2 c) + ∑ c ∈ I, Real.log (ω z c) := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun c hc => ?_
@@ -370,168 +561,41 @@ theorem log_Y (h : Pairs G z E) (ha : Adm (G.degree z) k) (hL : ∀ v, (L v).car
     Finset.sum_neg_distrib, c1, c2, c3, g5] at g2 g4 ⊢
   linarith
 
-end Logs
-
-/-! ### The theorem -/
-
-/-- The theorem for normalised, nearly critical weights. -/
-theorem main_normalised (h : Pairs G z E) (ha : Adm (G.degree z) k) {L : V → Finset ℕ}
-    (hL : ∀ v, (L v).card = k) {ω : V → ℕ → ℝ} (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c)
-    (hz : ∑ c ∈ L z, ω z c = 1) (hZ : 0 < wZ G L ω)
-    (hm : ∀ v, ∀ c ∈ L v, kp k * Zm G L ω v c ≤ wZ G L ω)
-    (hH : WECC (del G z) k) (hK : ∀ b ∈ E, WECC (mrg (del G z) b.1 b.2) k) :
-    (G.colConst k : ℝ) * ∏ v, gmean (L v) (ω v) ≤ wZ G L ω := by
-  have hk0 : (0 : ℝ) < k := by linarith [ha.k_ge]
-  have hk2 : (0 : ℝ) < k - 2 := by linarith [ha.k_ge]
-  have hr := ph_le ha hL hω hz hZ hm
-  have hn := ha.nn_pos
-  set s := G.degree z with hs
-  set PH : ℝ := ((del G z).colConst k : ℝ) with hPH
-  set gz := gmean (L z) (ω z) with hgz
-  have hgz0 : 0 < gz := gmean_pos _ _
-  set G' := ∏ v, gmean (L v) (one_at ω z v) with hG'
-  have hG0 : 0 < G' := Finset.prod_pos fun v _ => gmean_pos _ _
-  have hprod : ∏ v, gmean (L v) (ω v) = gz * G' := prod_gmean_one_at L ω z
-  set X := ∏ v, gmean (L v) (rho G L ω z k E v) with hX
-  have hX0 : 0 < X := Finset.prod_pos fun v _ => gmean_pos _ _
-  have hE0 : ∀ b ∈ E, 0 ≤ Eb L ω z s k b := fun b hb => Eb_nonneg h ha hω hr hb
-  -- the term of `G - z`
-  have t1 : nn s k * (1 + (∑ b ∈ E, Eb L ω z s k b) / k) * gz ≤ X := by
-    have h1 := log_X h ha hL hω hz hr
-    have h2 : Real.log (nn s k) + (∑ b ∈ E, Eb L ω z s k b) / k ≤ Real.log X - Real.log gz := by
-      refine le_of_mul_le_mul_left ?_ hk0
-      rw [mul_add, mul_div_cancel₀ _ hk0.ne']; exact h1
-    have h3 := Real.exp_le_exp.mpr h2
-    rw [Real.exp_add, Real.exp_sub, Real.exp_log hn, Real.exp_log hX0, Real.exp_log hgz0,
-      le_div_iff₀ hgz0] at h3
-    refine le_trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ hn.le) hgz0.le) h3
-    linarith [Real.add_one_le_exp ((∑ b ∈ E, Eb L ω z s k b) / k)]
-  -- the terms of the pairs
-  have t2 : ∀ b ∈ E, (1 - MM s k * Eb L ω z s k b / k) * (gz * G')
-      ≤ (∏ v, gmean (L v) (one_at (one_at ω z) b.2 v)) * gmean (L b.1) (ze L ω z s k b) := by
-    intro b hb
-    have h1 := log_Y h ha hL hω hz hZ hm hb
-    set gi := gmean (L b.1) (ze L ω z s k b) with hgi
-    set gj := gmean (L b.2) (ω b.2) with hgj
-    have hgi0 : 0 < gi := gmean_pos _ _
-    have hgj0 : 0 < gj := gmean_pos _ _
-    have e1 : G' = gj * ∏ v, gmean (L v) (one_at (one_at ω z) b.2 v) := by
-      rw [hG', prod_gmean_one_at L (one_at ω z) b.2]
-      have : one_at ω z b.2 = ω b.2 := by simp [one_at, (h.adj₂ b hb).ne']
-      rw [this]
-    set G'' := ∏ v, gmean (L v) (one_at (one_at ω z) b.2 v) with hG''
-    have hG''0 : 0 < G'' := Finset.prod_pos fun v _ => gmean_pos _ _
-    have h2 : -(MM s k * Eb L ω z s k b / k) ≤ Real.log gi - Real.log gj - Real.log gz := by
-      refine le_of_mul_le_mul_left ?_ hk0
-      rw [mul_neg, mul_div_cancel₀ _ hk0.ne']; exact h1
-    have h3 := Real.exp_le_exp.mpr h2
-    rw [Real.exp_sub, Real.exp_sub, Real.exp_log hgi0, Real.exp_log hgj0, Real.exp_log hgz0,
-      div_div, le_div_iff₀ (mul_pos hgj0 hgz0)] at h3
-    have h4 := Real.add_one_le_exp (-(MM s k * Eb L ω z s k b / k))
-    have h5 : (1 - MM s k * Eb L ω z s k b / k) * (gj * gz) ≤ gi :=
-      le_trans (mul_le_mul_of_nonneg_right (by linarith) (mul_pos hgj0 hgz0).le) h3
-    have h6 := mul_le_mul_of_nonneg_left h5 hG''0.le
-    rw [e1]; linarith
-  -- everything together
-  have s1 := br_mono G hω z fun f hf => pointwise h ha hz hr hf
-  rw [br_free G hL, br_add, br_sum] at s1
-  have s2 := h_term (E := E) ha hL hω hr hH
-  have s3 : ∀ b ∈ E, ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k *
-      ((1 - MM s k * Eb L ω z s k b / k) * (gz * G')) ≤ br G L ω z (Tb G L ω z k b) := by
-    intro b hb
-    have h1 := k_term h ha hL hω hz hZ hm hb (hK b hb)
-    have h2 := mul_le_mul_of_nonneg_left (t2 b hb)
-      (Nat.cast_nonneg ((mrg (del G z) b.1 b.2).colConst k) : (0 : ℝ) ≤ _)
-    rw [div_mul_eq_mul_div, div_le_iff₀ hk0]
-    linarith
-  have s4 := Finset.sum_le_sum s3
-  have s5 : PH * (nn s k * (1 + (∑ b ∈ E, Eb L ω z s k b) / k) * gz * G') ≤ PH * (G' * X) :=
-    mul_le_mul_of_nonneg_left (by nlinarith [mul_le_mul_of_nonneg_right t1 hG0.le])
-      (Nat.cast_nonneg _)
-  have c1 := count_G (k := k) h ha.s_le
-  have c2 : ∀ b ∈ E, ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k
-      = ∑ f ∈ (del G z).colorings (SimpleGraph.constList V k),
-        (if f b.1 = f b.2 then (1 : ℝ) else 0) := by
-    intro b hb
-    rw [← count_mrg h hb, mul_div_cancel_left₀ _ hk0.ne']
-  rw [← Finset.sum_congr rfl c2] at c1
-  have c3 : ∀ b ∈ E, ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k * (gz * G')
-      - PH * (nn s k * (Eb L ω z s k b / k) * (gz * G'))
-      ≤ ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k *
-        ((1 - MM s k * Eb L ω z s k b / k) * (gz * G')) := by
-    intro b hb
-    have h1 := count_le (k := k) h (by have := ha.six; omega) hb
-    have h2 : ((mrg (del G z) b.1 b.2).colConst k : ℝ) / k * ((k : ℝ) - 2) ≤ PH := by
-      rw [div_mul_eq_mul_div, div_le_iff₀ hk0]; linarith
-    have h3 : 0 ≤ nn s k * (Eb L ω z s k b / k) * (gz * G') := by
-      have := hE0 b hb; positivity
-    have h4 := mul_le_mul_of_nonneg_right h2 h3
-    have e : MM s k * Eb L ω z s k b / k = ((k : ℝ) - 2) * (nn s k * (Eb L ω z s k b / k)) := by
-      unfold MM; ring
-    rw [e]; linarith
-  have s6 := (Finset.sum_le_sum c3).trans s4
-  rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, ← Finset.sum_mul,
-    ← Finset.mul_sum] at s6
-  refine le_of_mul_le_mul_left ?_ hk0
-  rw [hprod, ← mul_assoc, c1]
-  have s7 := s5.trans s2
-  rw [Finset.sum_div] at s7
-  change (nn s k * PH + _) * _ ≤ _
-  linarith
+end Large
 
 /-- **Removing one vertex.** -/
 theorem wecc_of_pairs (h : Pairs G z E) (ha : Adm (G.degree z) k) (hH : WECC (del G z) k)
     (hK : ∀ b ∈ E, WECC (mrg (del G z) b.1 b.2) k) : WECC G k := by
-  intro L hL ω hω
   have hk6 := ha.six
   have hk0 : (0 : ℝ) < k := by linarith [ha.k_ge]
-  rcases Nat.eq_zero_or_pos (G.colConst k) with h0 | h0
-  · rw [h0, Nat.cast_zero, zero_mul]
-    exact Finset.sum_nonneg fun f hf => Finset.prod_nonneg fun v _ =>
-      (hω v _ ((SimpleGraph.mem_colorings_iff.mp hf).1 v)).le
-  have hPH : 0 < (del G z).colConst k := by
-    refine h0.trans_le (Finset.card_le_card fun f hf => ?_)
-    rw [SimpleGraph.mem_colorings_iff] at hf ⊢
-    exact ⟨hf.1, fun u v huv => hf.2 u v huv.1⟩
-  have hc₀ : (0 : ℝ) < (del G z).colConst k / k := div_pos (by exact_mod_cast hPH) hk0
-  have hlow := fun (ω : V → ℕ → ℝ) (hω : ∀ v, ∀ c ∈ L v, 0 < ω v c) =>
-    lower_bound G ha.s_le (by rcases ha with h | h | h <;> omega) (by omega) hH hL hω
-  refine wecc_of_near_min G (by omega) (k' := kp k) (by unfold kp; linarith [ha.k_ge])
-    (by unfold kp; linarith) hL hc₀ hlow (fun ω hω hm => ?_) ω hω
-  -- normalise the weights at `z`
-  set S := ∑ c ∈ L z, ω z c with hS
-  have hS0 : 0 < S := Finset.sum_pos (hω z) (Finset.card_pos.mp (by rw [hL]; omega))
-  set τ : V → ℕ → ℝ := fun v _ => if v = z then S⁻¹ else 1 with hτ
-  have hτ0 : ∀ v c, 0 < τ v c := fun v c => by simp only [hτ]; split_ifs <;> positivity
-  set ω₁ : V → ℕ → ℝ := fun v c => ω v c * τ v c with hω₁
-  have hω₁0 : ∀ v, ∀ c ∈ L v, 0 < ω₁ v c := fun v c hc => mul_pos (hω v c hc) (hτ0 v c)
-  have e0 : ∀ f : V → ℕ, ∏ v, ω₁ v (f v) = S⁻¹ * ∏ v, ω v (f v) := by
-    intro f
-    simp only [hω₁, Finset.prod_mul_distrib, hτ]
-    rw [Finset.prod_ite_eq' univ z fun _ => S⁻¹]; simp [mul_comm]
-  have e1 : wZ G L ω₁ = S⁻¹ * wZ G L ω := by
-    simp only [wZ, e0, Finset.mul_sum]
-  have e2 : ∀ v c, Zm G L ω₁ v c = S⁻¹ * Zm G L ω v c := by
-    intro v c
-    simp only [Zm, e0, Finset.mul_sum, mul_assoc]
-  have e3 : ∏ v, gmean (L v) (ω₁ v) = S⁻¹ * ∏ v, gmean (L v) (ω v) := by
-    have : ∀ v, gmean (L v) (ω₁ v) = gmean (L v) (ω v) * if v = z then S⁻¹ else 1 := by
-      intro v
-      rw [hω₁, gmean_mul (hω v) fun c _ => hτ0 v c]
-      congr 1
-      exact gmean_const (Finset.card_pos.mp (by rw [hL]; omega)) (hτ0 v 0)
-    rw [Finset.prod_congr rfl fun v _ => this v, Finset.prod_mul_distrib,
-      Finset.prod_ite_eq' univ z fun _ => S⁻¹]
-    simp [mul_comm]
-  have hSi : 0 < S⁻¹ := inv_pos.mpr hS0
-  have hZ : 0 < wZ G L ω := (mul_pos hc₀ (Finset.prod_pos fun v _ => gmean_pos _ _)).trans_le
-    (hlow ω hω)
-  have key := main_normalised (ω := ω₁) h ha hL hω₁0
-    (by simp only [hω₁, hτ, ite_true, ← Finset.sum_mul]; exact mul_inv_cancel₀ hS0.ne')
-    (by rw [e1]; positivity)
-    (fun v c hc => by
-      rw [e1, e2, mul_left_comm]; exact mul_le_mul_of_nonneg_left (hm v c hc) hSi.le) hH hK
-  rw [e1, e3, mul_left_comm] at key
-  exact le_of_mul_le_mul_left key hSi
+  refine wecc_of_normalised ha.s_le (by rcases ha with h | h | h <;> omega) (by omega)
+    (K := kp k) (by unfold kp; linarith [ha.k_ge]) (by unfold kp; linarith) hH
+    fun L hL ω hω hz hZ hm => ?_
+  have hr := ph_le ha hL hω (hz z) hZ hm
+  have hdl := ha.dl_le
+  have hsp : Split G L ω z E (dl (G.degree z) k) (dl' (G.degree z) k) (aa (G.degree z) k)
+      (eta (G.degree z) k) (fun _ => al L ω z (G.degree z)) :=
+    { deg_pos := ha.s_pos
+      deg_le := ha.s_le
+      dl_pos := ha.dl_pos
+      dl_lt := by linarith
+      dl'_pos := ha.dl'_pos
+      dl'_le := le_rfl
+      eta_pos := fun ⟨_, hb⟩ => ha.eta_pos (two_le h hb)
+      a_gt := fun c => by linarith [ha.aa_sub, hr c]
+      a_le := fun f i hi => mm_ge ha.s_pos hr f hi
+      A_pos := fun _ c => Real.rpow_pos_of_pos (one_sub_pos ha hr c) _
+      A_le := fun f _ => prod_al_le ha.s_pos (one_sub_pos ha hr) f
+      light := fun b hb f => light_mass ha hL hω (hz z) hZ hm (h.adj₂ b hb) (h.light b hb) f }
+  refine assemble h hsp (by omega) ha.nn_pos hL hω (hz z)
+    (fun b hb => Eb_nonneg h ha hω hr hb) (log_X h ha hL hω (hz z) hr hsp) (fun b hb => ?_) hH hK
+  have h1 := log_Y h ha hL hω (hz z) hZ hm hb
+  have hgi := gmean_pos (L b.1) (ze L ω z (dl' (G.degree z) k) (aa (G.degree z) k)
+    (eta (G.degree z) k) b)
+  have hgj := gmean_pos (L b.2) (ω b.2)
+  have hgz := gmean_pos (L z) (ω z)
+  have h2 := le_log_ratio hk0 hgi hgj hgz h1
+  rw [← le_div_iff₀ (mul_pos hgj hgz)]
+  linarith [Real.log_le_sub_one_of_pos (div_pos hgi (mul_pos hgj hgz))]
 
 end Outerplanar.Wecc.VertexRemoval

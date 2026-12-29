@@ -1,6 +1,6 @@
 # Six colours by extension over a triangle
 
-28 December 2026. Research proof by Codex, pending independent review.
+28 December 2026. Research proof by Codex, on paper. Claude read §§1–4 and found no error, and reran the checks of §6 with the same results (29 December). The coverage argument in §6 and several inputs in §5 were not reviewed.
 [Six.lean](VertexRemoval/Six.lean) verifies the entropy estimates. The kernel construction and graph arguments below are on paper.
 
 **Result.** For $k\ge6$, adding a vertex adjacent to the three vertices of a triangle preserves weighted $k$-ECC. This gives the missing sporadic graph $D$ from the prism. Together with the earlier core results listed in §5 it yields weighted $k$-ECC, hence $k$-ECC, for all $K_{2,4}$-minor-free graphs at $k\ge6$.
@@ -118,9 +118,9 @@ References beginning with `REFEREE_` are local files in `ai_research_notes/k24fr
 | $B^+,C^+$ | [PlusCores](PlusCores.md) |
 | $D$ | Prism plus §§1–3 above |
 
-Together these inputs and §4 give the stated research conclusion. For larger $k$ use [seven](VertexRemovalSeven.md) and [eight and up](VertexRemoval.md).
+Together these inputs and §4 give the stated research conclusion. For larger $k$ see [VertexRemoval](VertexRemoval.md).
 
-**Verification boundary.** The new triangle step and the structural reduction require no numerical screens. The older $(T_6)$ calculation used a floating-point screen followed by exact verification of selected cases. Section 6 replaces this step for the required constant. StarStrips and PlusCores have tracked checkers and still await independent review. The formal graph theorem remains at eight.
+**Verification boundary.** The new triangle step and the structural reduction require no numerical screens. The older $(T_6)$ calculation used a floating-point screen followed by exact verification of selected cases. Section 6 replaces this step for the required constant. StarStrips and PlusCores have tracked checkers and still await independent review. The Lean theorem starts at seven colours.
 
 ## 6. Integer certificates for the two-hub input
 
