@@ -591,7 +591,8 @@ Some families with no `K₂,₄` minor are done for fewer colours, all in the we
 ## Standard of proof
 
 * No `sorry`, `admit`, or `native_decide` anywhere in `ListColoring/`, `Cacti/`,
-  `NonPersistence/`, `ProductCounterexample/`, `Ladder/`, `Outerplanar/` or `TwoDegenerate/`,
+  `NonPersistence/`, `ProductCounterexample/`, `Ladder/`, `Outerplanar/`, `TwoDegenerate/`, `Grid3/`
+  or `GridGen/`,
   checked by CI.
   The one `sorry` in the repository is in `OpenProblems.lean`, which is a **separate
   `lean_lib`** for exactly that reason: nothing imports it, so no theorem can rest on an unproved

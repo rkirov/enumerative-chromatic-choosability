@@ -33,7 +33,7 @@ jobs:
           lint: "false"
 
       # Cheap first line of defence, kept local to the library sources. The authoritative
-      # check -- statements, permitted axioms, and replay through two independent kernels --
+      # check -- statements, permitted axioms, and replay through Lean's kernel --
       # is the comparator workflow. Note comparator/Challenge.lean contains placeholders by
       # design, so it is deliberately outside this grep.
       #

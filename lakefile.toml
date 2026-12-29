@@ -54,21 +54,21 @@ name = "ProductCounterexample"
 [[lean_lib]]
 name = "Ladder"
 
-# Height-three grids P_3 box P_n are k-ECC for every k >= 4 -- the eigenfunctional telescoping
+# Height-three grids P_3 box P_n are k-ECC for every k >= 3. For k >= 4: the eigenfunctional telescoping
 # of ai_research_notes/GRID_HEIGHT3_EIGENFUNCTIONAL_2026-08-25.md. For k >= 5 its two seam
 # inequalities are proved one column back through a pair lemma whose threshold is
 # (k-2)(k-3) >= k+1; for k = 4 they need two columns of lookback and the LP certificates of
-# Grid3/Four/. Complete and sorry-free; k = 3 is not claimed. Imports ListColoring, imported by
-# nothing.
+# Grid3/Four/. For k = 3: the entropy certificate of Grid3/Three/. Complete and sorry-free. Imports
+# ListColoring, imported by nothing.
 [[lean_lib]]
 name = "Grid3"
 
-# A formal counterexample to the proposed uniform theorem for 2-degenerate graphs. K_{2,26} is
-# 2-degenerate but is not ECC at list size four. Imports ListColoring, imported by nothing.
 # Brute-force `#guard` sweeps that cost minutes of evaluation; not a default target (CI builds it).
 [[lean_lib]]
 name = "Checks"
 
+# K_{2,n}: K_{2,26} is 2-degenerate but not ECC at list size four; exact thresholds at list sizes
+# three, four and five; the first failure at 4 log(2)(k-1)^2 + O(1). Imports ListColoring.
 [[lean_lib]]
 name = "TwoDegenerate"
 
@@ -86,8 +86,10 @@ name = "GridGen"
 
 # Graphs built from nothing by pendant vertices and ears on edges -- every block an edge or an
 # edge-retaining 2-sum of cycles, so in particular the outerplanar graphs -- are k-ECC for every
-# k >= 4, and 3-ECC when no ear closes a triangle (2026-11 AI research collaboration). Source of
-# record: ai_research_notes/OUTERPLANAR_PROOF_DRAFT_2026-11-09.md. The headline statements are in
+# k >= 4, and 3-ECC when no ear closes a triangle (2026-11 AI research collaboration). Outerplanar
+# graphs and graphs with no K_{2,3} minor are k-ECC for every k >= 3; Outerplanar/Wecc/ has weighted
+# ECC, the K_{2,t} thresholds and graphs with no K_{2,4} minor (k >= 7). Source of record for the
+# ear theorems: ai_research_notes/OUTERPLANAR_PROOF_DRAFT_2026-11-09.md. Headline statements are in
 # Outerplanar/Statements.lean. Imports ListColoring and Cacti/BalancedCore (the twisted-cycle
 # count); imported by nothing.
 [[lean_lib]]

@@ -1,4 +1,9 @@
-# Active ECC research index
+# ECC research index (historical)
+
+> **Not current.** This index stops at 2026-09-24, and several statements below have been superseded: for
+> example, Kirov–Naimi's Question 1 is refuted, and every rectangular grid is `k`-ECC for `k ≥ 7`. The current
+> results and open questions are in the top-level [README](../README.md). Most notes linked below are local
+> working files that are not in the repository.
 
 Updated: 2026-09-24 (maximum-degree route factored through one parity certificate; subcubic k ≥ 15, Δ ≤ 5..8 thresholds, strictness and the equality case; the certificate-cost review remains in `GRID_REVIEW_2026-09-02.md`)
 
